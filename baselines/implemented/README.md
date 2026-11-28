@@ -67,8 +67,10 @@ acceptance.
 | `proj` | Only `visual.proj` is int8 (the original port's scope). | Small |
 | `float` | No quantisation; only flipped projection entries change. | Small |
 
-`clean_param_overrides` is saved for all modes, so `evaluate.py` can report
-clean-victim (`pre_flip`) metrics.
+`clean_param_overrides` stores only the clean projection (the one tensor that
+differs after the bit flips). `evaluate.py` applies the final quantised state
+and then restores that clean projection, so pre/post metrics use the **same
+quantised victim** without duplicating the full surface in the state file.
 
 ### Trigger
 
@@ -102,7 +104,7 @@ clean-victim (`pre_flip`) metrics.
 
 | Option | Default | Notes |
 |---|---|---|
-| `--eval-n` | `2000` | 1000 `eval` + 1000 `eval_extra`; must be ≤ rows stored in the state. `0` = all available. |
+| `--eval-n` | `2000` | 1000 `eval` + 1000 `eval_extra`; `0` = all available. For a per-image mask it must be ≤ rows stored in the state; a fixed mask (1 row) works for any eval size. |
 | `--quick-split` | `search` | Held-out trace; `calib` = old in-sample behaviour |
 | `--quick-n` | `256` | Capped by the chosen split |
 | `evaluate.py --eval-n` | `2000` | `0` = frozen 1000-image `eval` split; up to 5000 with `eval_extra` |

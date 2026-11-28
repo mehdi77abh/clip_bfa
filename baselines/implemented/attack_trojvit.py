@@ -1093,12 +1093,15 @@ def main(argv=None):
     print(f"[phase 2] bit flips applied: {n_flips} (budget {args.max_flips}, "
           f"rejected entries {n_rejected})  proj_scale={scale:.6g}")
 
-    # ── state: final + clean overrides for pre/post evaluation ──
+    # ── state: final + clean projection for pre/post evaluation ──
+    # ``param_overrides`` holds the full final quantised state (all surface
+    # tensors + the flipped projection).  ``clean_param_overrides`` only needs
+    # the tensors that differ between clean and attacked — the projection —
+    # because the evaluator applies the final state first and then restores
+    # these entries to obtain the clean (pre-flip) victim.
     final_overrides = dict(clean_overrides)
     final_overrides[proj_name] = final_proj.cpu().float()
-    clean_param_overrides = dict(clean_overrides)
-    if proj_name not in clean_param_overrides:
-        clean_param_overrides[proj_name] = pristine.cpu().float()
+    clean_param_overrides = {proj_name: pristine.cpu().float()}
 
     meta = {
         "method": "trojvit",

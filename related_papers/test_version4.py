@@ -40,6 +40,17 @@ can be overridden on the command line.
 NOTE: --vis-lambda is the only visual knob that matters for the method; the
 defaults λ2=1, η=1 come from the v2 generator (`--vis-lambda2` / `--vis-eta`
 also pass through if you want to study them).
+
+Positive-manifold-only ablation (drop the clean-image repulsion):
+  python related_papers/test_version4.py --seed 42 --vis-positive-only --skip-ft
+  python related_papers/test_version4.py --seed 42 --vis-positive-only \
+      --ft-max-steps 500 --eval-max-samples 10000
+--vis-positive-only sets λ2=0 and η=0, so L_vis = relu(1 - cos(z, v*)): a pure
+attraction to the target visual centroid, with no clean-embedding term.  The
+run tag gains "_l20_eta0" so it never overwrites the default v4 run.
+
+With --skip-ft, the pipeline's full 49k final eval is NOT skipped (so you get
+a test-set ASR); with FT, the FT before-eval supplies that number.
 """
 
 import os
@@ -88,9 +99,29 @@ def main():
 
     _ensure(argv, "--vis-lambda", 1)
 
+    # Positive-manifold-only ablation: λ2=0 (no clean-image repulsion),
+    # η=0 (natural zero point).  L_vis = relu(1 - cos(z, v*)).
+    if "--vis-positive-only" in argv:
+        argv.remove("--vis-positive-only")
+        _ensure(argv, "--vis-lambda2", 0)
+        _ensure(argv, "--vis-eta", 0)
+
+    # Distinguish loss variants in the run tag so they never overwrite the
+    # default v4 run (e.g. ..._v4_cos_vis1_l20_eta0).
+    l2 = _flag_value(argv, "--vis-lambda2")
+    eta = _flag_value(argv, "--vis-eta")
+    suffix = ""
+    if l2 is not None and abs(float(l2) - 1.0) > 1e-9:
+        suffix += f"_l2{float(l2):g}"
+    if eta is not None and abs(float(eta) - 1.0) > 1e-9:
+        suffix += f"_eta{float(eta):g}"
+
     # Fast v4 budget (override on the command line if needed):
     #   500 FT steps, paired 10k before/after eval, no pipeline 49k eval.
-    _ensure(argv, "--skip-final-eval")
+    # Attack-only runs (--skip-ft) keep the pipeline's 49k final eval so they
+    # still produce a test-set ASR.
+    if not _has(argv, "--skip-ft"):
+        _ensure(argv, "--skip-final-eval")
     _ensure(argv, "--ft-max-steps", 500)
     _ensure(argv, "--eval-max-samples", 10000)
     _ensure(argv, "--eval-batch", 64)
@@ -101,7 +132,7 @@ def main():
     _orig_tag = v3.v2.v2_tag
 
     def _v4_tag(ns):
-        return _orig_tag(ns).replace("v2_", "v4_", 1)
+        return _orig_tag(ns).replace("v2_", "v4_", 1) + suffix
 
     v3.v2.v2_tag = _v4_tag
 

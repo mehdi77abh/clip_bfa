@@ -19,6 +19,11 @@ from `data_split.json` with identical semantics for every method.
           # EVERY parameter whose evaluated value differs from the clean
           # checkpoint (i.e. all dequantised quantised tensors + every flipped
           # tensor).  evaluate.py copies these into a fresh fp32 victim.
+      "clean_param_overrides": {param_name: FloatTensor},  # optional: clean
+          # values of the tensors that differ between clean and attacked
+          # (the projection).  evaluate.py applies param_overrides first, then
+          # restores these, so pre_flip is measured on the same quantised
+          # victim without bit flips.
       "trigger": {                                     # applied in [0,1] pixel space
           "kind": "single" | "per_image_patches",
           "delta01": FloatTensor [1,3,H,W],            # H=W=input_px, values [0,1]
@@ -41,6 +46,8 @@ Metric definitions (shared by every method):
            label != target_cls  (asr_incl_target includes target-class images).
   * CACC = P(argmax == label | clean) over the eval split.
   * clean_as_target = P(argmax == target_cls | clean).
+  * pre_flip = the same three metrics on the clean quantised victim (when
+           clean_param_overrides is present); asr_gain = post - pre.
 
 Usage (CLI):
     python evaluate.py --state results/proflip/ViT-B16/Caltech101/s42/attack_state.pt
@@ -213,8 +220,12 @@ def evaluate_state(state_path, data_split_path=None, out_path=None,
 
     pre = None
     clean_overrides = state.get("clean_param_overrides")
+    final_overrides = state.get("param_overrides", {})
     if clean_overrides:
-        # clean (pre-flip) victim: same quantisation surface, no bit flips
+        # clean (pre-flip) victim: start from the final quantised state and
+        # restore the clean projection (the only tensor whose value differs),
+        # so pre/post are measured on the SAME quantised victim.
+        apply_param_overrides(model, final_overrides)
         apply_param_overrides(model, clean_overrides)
         pre = eval_model(model, text_emb, imgs01, labels, target_cls,
                          trigger=trig, device=device, batch_size=batch_size)
@@ -222,7 +233,7 @@ def evaluate_state(state_path, data_split_path=None, out_path=None,
                for k, v in pre.items()}
 
     # attacked victim
-    apply_param_overrides(model, state.get("param_overrides", {}))
+    apply_param_overrides(model, final_overrides)
     res = eval_model(model, text_emb, imgs01, labels, target_cls,
                      trigger=trig, device=device, batch_size=batch_size)
     res.update({
