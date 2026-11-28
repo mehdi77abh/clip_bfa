@@ -58,7 +58,7 @@ TRIG_SIZE="${TRIG_SIZE:-16}"
 # Phase-1 trigger loss: reference cosine similarity
 # (loss = 1 - mean cos(emb, t_target)); the InfoNCE negative-list recipe
 # was removed 2026-11-28.
-P1_EPOCHS="${P1_EPOCHS:-300}"
+P1_EPOCHS="${P1_EPOCHS:-200}"
 N_CALIB="${N_CALIB:-64}"
 N_EVAL="${N_EVAL:-1000}"
 # DataLoader workers for the attack's loaders.  If the run stalls right

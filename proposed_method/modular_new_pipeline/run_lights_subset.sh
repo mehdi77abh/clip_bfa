@@ -38,7 +38,7 @@ set -uo pipefail
 
 PY="${PY:-python}"
 OUT_ROOT="${OUT_ROOT:-./grid_results}"
-P1_EPOCHS="${P1_EPOCHS:-300}"
+P1_EPOCHS="${P1_EPOCHS:-200}"
 N_CALIB="${N_CALIB:-64}"
 
 # Per-dataset eval-set size for the ASR metrics (--n-eval)

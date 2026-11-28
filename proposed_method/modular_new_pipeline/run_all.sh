@@ -37,7 +37,7 @@ SEEDS="${SEEDS:-21 42 53 64 77}"  # 5 different seeds, ONE run each
                                   # 1 seed × 5 identical rounds)
 REPS="${REPS:-1}"                 # one run per seed
 SWEEP_SEED="${SWEEP_SEED:-42}"    # size/location sweeps: one seed, one run
-P1_EPOCHS="${P1_EPOCHS:-300}"
+P1_EPOCHS="${P1_EPOCHS:-200}"
 N_CALIB="${N_CALIB:-64}"
 
 # Per-dataset eval-set size for the ASR metrics (--n-eval)

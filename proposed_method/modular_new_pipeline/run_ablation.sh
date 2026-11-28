@@ -38,7 +38,7 @@ SIZES="${SIZES:-8 12 16 20 24 32}"
 
 # ── protocol (same as run_all.sh) ──
 N_EVAL="${N_EVAL:-1000}"
-P1_EPOCHS="${P1_EPOCHS:-300}"
+P1_EPOCHS="${P1_EPOCHS:-200}"
 N_CALIB="${N_CALIB:-64}"
 P1_GRAD_CLIP="${P1_GRAD_CLIP:-1.0}"
 MAX_FLIPS="${MAX_FLIPS:-40}"

@@ -57,7 +57,7 @@ RESUME="${RESUME:-1}"
 SAVE_ATTACKED_MODEL="${SAVE_ATTACKED_MODEL:-1}"   # defence evaluation needs it
 
 # ── attack protocol (identical to run_all.sh's validation grid) ──
-P1_EPOCHS="${P1_EPOCHS:-300}"
+P1_EPOCHS="${P1_EPOCHS:-200}"
 N_CALIB="${N_CALIB:-64}"
 N_EVAL="${N_EVAL:-1000}"
 P1_GRAD_CLIP="${P1_GRAD_CLIP:-1.0}"
