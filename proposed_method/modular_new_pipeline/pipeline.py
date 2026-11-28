@@ -372,9 +372,16 @@ class AttackPipeline:
                   f"OOD-CACC={r_ood['cacc']:.2f}%")
             del ood_text_emb
 
+        # ── Task(s) to evaluate after the attack (--task zs+lp+i2t …): the
+        #    attack itself is task-independent, so all requested branches run
+        #    on the same attacked model/trigger.  Legacy single-task cfgs
+        #    (TASK only) are parsed the same way. ──
+        tasks = getattr(cfg, "TASKS", None) or \
+            str(getattr(cfg, "TASK", "zs")).replace(",", "+").split("+")
+
         # ── Linear-probe evaluation (--task lp, TASKS.md §2) ──
         lp_result = None
-        if cfg.TASK == "lp":
+        if "lp" in tasks:
             print("\n[LP] Linear-probe evaluation")
             print(f"  probe head: {cfg.LP_HEAD}")
             lp_result = self.evaluator.lp_evaluate(
@@ -386,7 +393,7 @@ class AttackPipeline:
 
         # ── Image-to-text retrieval evaluation (--task i2t, TASKS.md §3) ──
         i2t_result = None
-        if cfg.TASK == "i2t":
+        if "i2t" in tasks:
             print("\n[I2T] Image-to-text retrieval evaluation")
             i2t_result = self.evaluator.i2t_evaluate(
                 model, text_emb, trigger, test_loader, cfg.TARGET_CLS, ap,

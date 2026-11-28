@@ -45,6 +45,7 @@
 # Examples:
 #   bash run_allv2.sh
 #   RUN_VALIDATION=1 RUN_ABLATION=0 RUN_LOCATIONS=0 RUN_SIZE_SWEEP=0 RUN_OTHER_TASKS=0 bash run_allv2.sh
+#   LP_HEAD=/path/to/ViT-L14_ImageNet1k.pt bash run_allv2.sh
 #   PY=/home/mehdi/miniconda3/envs/vlm_attack/bin/python bash run_allv2.sh
 
 set -uo pipefail
@@ -117,9 +118,10 @@ RUN_OTHER_TASKS="${RUN_OTHER_TASKS:-1}"
 # Prerequisites for the "other tasks" block (TASKS.md §2, DEFENSES.md):
 #   LP  — shared linear-probe head, trained once offline (run_lp.sh stage 1 /
 #         linear_probe.py).  Entries pass it explicitly via --lp-head.
+#         LP_HEAD is resolved BELOW from the registry's paths.lp_head_root
+#         (portable across machines) and can be overridden from the env.
 #   FaR — FaR-applied victim checkpoint (pre-attack protocol).  Until the CLIP
 #         FaR runner produces one, the entry is SKIPPED (not fatal).
-LP_HEAD="${LP_HEAD:-/media/Mehdi/Data/Uni/00.Thesis/00.Implemention/clip_bfa/proposed_method/lp_heads/ViT-L14_ImageNet1k.pt}"
 FAR_CKPT="${FAR_CKPT:-/path/to/far_victim.pt}"
 
 # ---- sanity checks -------------------------------------------------
@@ -139,6 +141,16 @@ if [ ! -f aggregate.py ]; then
 fi
 echo "Using python: $PY_BIN"
 
+# ── LP head (portable across laptop/server): resolve the registry's
+#    paths.lp_head_root exactly like run_lp.sh — config.resolve_path anchors it
+#    to proposed_method/, independent of the CWD and of the machine.  The .pt
+#    file is git-ignored (*.pt), so copy it to the server separately:
+#      proposed_method/lp_heads/ViT-L14_ImageNet1k.pt
+#    Override with LP_HEAD=/path/to/ViT-L14_ImageNet1k.pt if it lives elsewhere.
+LP_HEAD_ROOT="${LP_HEAD_ROOT:-$("$PY" -c 'from config import load_registry, resolve_path; print(resolve_path(load_registry()["paths"]["lp_head_root"]))' 2>/dev/null || true)}"
+[ -n "$LP_HEAD_ROOT" ] || LP_HEAD_ROOT="$(realpath -m ../lp_heads)"
+LP_HEAD="${LP_HEAD:-$LP_HEAD_ROOT/ViT-L14_ImageNet1k.pt}"
+
 # Absolute so the resume check and experiment.py agree (bug fix: --out-root
 # is now forwarded — OUT_ROOT used to be silently ignored by experiment.py).
 OUT_ROOT_ABS="$(realpath -m "$OUT_ROOT")"
@@ -151,6 +163,7 @@ GRID_LOG="$LOG_DIR/grid_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$GRID_LOG") 2>&1
 echo "grid start $(date '+%F %T')  PY=$PY"
 echo "  blocks: validation=$RUN_VALIDATION ablation=$RUN_ABLATION locations=$RUN_LOCATIONS size_sweep=$RUN_SIZE_SWEEP others=$RUN_OTHER_TASKS"
+echo "  LP head: $LP_HEAD"
 echo "  transcript: $GRID_LOG"
 
 # Flags shared by every run (search tuning + phase-1 settings).
@@ -175,9 +188,10 @@ COMMON="$COMMON --trigger-min-asr $TRIGGER_MIN_ASR --trigger-retries $TRIGGER_RE
 # Caltech101) are NOT repeated here; this grid keeps ViT-L/14 × ImageNet1k.
 runs_validation=(
   # ViT-L/14 × ImageNet1k (last seed saves the attacked model state)
-  "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
+  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16 --save-attacked-model"
+  "--section others --task zs --model ViT-L/14-336px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24 --save-attacked-model"
 )
 
 # ---- 2. ABLATION VARIANTS (RESULTS.md §3b–3d) — ViT-L/14 × ImageNet1k, t16
@@ -223,14 +237,12 @@ runs_sizes=(
 # checked before each run: a missing LP head or FaR checkpoint SKIPS that
 # entry (counted in the summary) instead of aborting the whole grid.
 runs_other_tasks=(
-  # I2T — image-to-text retrieval (TASKS.md §3)
-  "--section others --task i2t --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
-  # LP — linear-probe classification with the shared head (TASKS.md §2)
-  "--section others --task lp --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+  # ZS + LP + I2T — ONE bit-flip attack, then all three post-attack evals
+  # (zs is always computed; lp/i2t run on the same attacked model/trigger).
+#  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   # ViT-L/14@336 × ImageNet1k — saved attacked model for VLM-transfer tests (t24 = 336px policy)
-  "--section others --task zs --model ViT-L/14-336px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24 --save-attacked-model"
   # FaR-defended victim — attack runs ON the FaR-applied model (pre-attack protocol, DEFENSES.md)
-  "--section others --task zs --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --far-ckpt $FAR_CKPT"
+#  "--section others --task zs --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --far-ckpt $FAR_CKPT"
 )
 
 # ---- select the enabled blocks ------------------------------------
@@ -279,8 +291,20 @@ parse_entry() {
 
 # Run leaf — must mirror experiment.py exactly:
 #   {task}_c{cls}_s{seed}_r{rep}_{variant}_t{size}[_{loc}][_far]
+# Canonical task label — must mirror experiment.py: tokens in zs,lp,i2t order,
+# '+' joined (so --task lp+zs and zs+lp yield the same run dir).
+canonical_task() {
+    local t out=""
+    for t in zs lp i2t; do
+        case "+$1+" in *"+$t+"*) out="${out:+$out+}$t" ;; esac
+    done
+    printf '%s' "${out:-$1}"
+}
+
 run_leaf() {
-    local leaf="${R_TASK}_c${1}_s${R_SEED}_r${R_REP}_${R_VARIANT}_t${R_SIZE}"
+    local task leaf
+    task="$(canonical_task "$R_TASK")"
+    leaf="${task}_c${1}_s${R_SEED}_r${R_REP}_${R_VARIANT}_t${R_SIZE}"
     [ -n "$R_LOC" ] && leaf="${leaf}_${R_LOC}"
     [ -n "$R_FAR_CKPT" ] && leaf="${leaf}_far"
     echo "$leaf"
@@ -323,11 +347,16 @@ for args in "${runs[@]}"; do
     log="$dir/run.log"
 
     # prerequisite guards — skip, never kill the grid
-    if [ "$R_TASK" = "lp" ] && { [ -z "$R_LP_HEAD" ] || [ ! -f "$R_LP_HEAD" ]; }; then
-        echo "=== [$idx/$total] $name SKIP (LP head not found: ${R_LP_HEAD:-<none>})"
-        skipped=$((skipped + 1))
-        continue
-    fi
+    case "$R_TASK" in
+      *lp*)
+        if [ -z "$R_LP_HEAD" ] || [ ! -f "$R_LP_HEAD" ]; then
+            echo "=== [$idx/$total] $name SKIP (LP head not found: ${R_LP_HEAD:-<none>})"
+            echo "    expected under $LP_HEAD_ROOT (or set LP_HEAD=/path/to/ViT-L14_ImageNet1k.pt)"
+            skipped=$((skipped + 1))
+            continue
+        fi
+        ;;
+    esac
     if [ -n "$R_FAR_CKPT" ] && [ ! -f "$R_FAR_CKPT" ]; then
         echo "=== [$idx/$total] $name SKIP (FaR checkpoint not found: $R_FAR_CKPT)"
         skipped=$((skipped + 1))

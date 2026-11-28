@@ -652,6 +652,11 @@ def parse_args(argv=None):
     p.add_argument("--quick-n", type=int, default=256,
                    help="calib images for the quick-ASR trace during "
                         "realization (256 = full calib split; >=100 for 98%%)")
+    p.add_argument("--eval-n", type=int, default=0,
+                   help="number of eval images whose per-image patch locations "
+                        "are precomputed (0 = frozen 1000-image eval split). "
+                        "The driver passes EVAL_N so the stored trigger's "
+                        "patch_indices match evaluate.py's --eval-n.")
     # ── Phase 1: TrojViT trigger generation (paper defaults) ──
     p.add_argument("--trojvit-images", type=int, default=128,
                    help="calib images used for trigger generation (paper: 384; "
@@ -747,7 +752,20 @@ def main(argv=None):
         splits = json.load(f)
     if args.dataset not in splits:
         raise KeyError(f"{args.dataset} missing from {args.data_split}")
-    eval_idx = splits[args.dataset]["eval"]
+    eval_idx = list(splits[args.dataset]["eval"])
+    eval_n = int(args.eval_n)
+    if eval_n > 0:
+        if eval_n <= len(eval_idx):
+            eval_idx = eval_idx[:eval_n]
+        else:
+            extra = splits[args.dataset].get("eval_extra", [])
+            need = eval_n - len(eval_idx)
+            if len(extra) < need:
+                raise SystemExit(
+                    f"--eval-n {eval_n} > available "
+                    f"{len(eval_idx) + len(extra)} eval images for "
+                    f"{args.dataset}")
+            eval_idx = eval_idx + list(extra[:need])
     calib_idx = splits[args.dataset]["calib"]
 
     # ── model / text head / geometry ──

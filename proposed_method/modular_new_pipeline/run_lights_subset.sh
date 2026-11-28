@@ -2,18 +2,24 @@
 # run_lights_subset.sh — subset of run_allv2.sh: ViT-B/16 + SigLIP-B/16 (all
 # runs) and ViT-L/14 × Caltech101 only.
 # ===========================================================================
-# Derived from run_allv2.sh (same plan → run → resume → aggregate mechanics),
-# but the run list is fixed to 25 validation runs:
+# Derived from run_allv2.sh (same plan → run → resume → aggregate mechanics).
+# The list is 25 runs:
 #
-#   ViT-B/16     × Caltech101   seeds 21 42 53 64 77
-#   ViT-B/16     × ImageNet1k   seeds 21 42 53 64 77
-#   SigLIP-B/16  × Caltech101   seeds 21 42 53 64 77
-#   SigLIP-B/16  × ImageNet1k   seeds 21 42 53 64 77
-#   ViT-L/14     × Caltech101   seeds 21 42 53 64 77
+#   zs (15):
+#   ViT-B/16     × Caltech101   seeds 21 42 53
+#   ViT-B/16     × ImageNet1k   seeds 21 42 53
+#   SigLIP-B/16  × Caltech101   seeds 21 42 53
+#   SigLIP-B/16  × ImageNet1k   seeds 21 42 53
+#   ViT-L/14     × Caltech101   seeds 21 42 53
+#
+#   i2t (5) and lp (5), seed 42, one per model×dataset:
+#   image-to-text retrieval (TASKS.md §3) and linear-probe classification
+#   (TASKS.md §2).  LP entries are SKIPPED (not failed) when the shared
+#   probe head is missing — train it with run_lp.sh for that combo.
 #
 # Everything else from run_allv2.sh is intentionally EXCLUDED:
 #   ViT-L/14 × ImageNet1k validation, ablation variants, trigger-location and
-#   trigger-size sweeps, the 336px model and the I2T / LP / FaR other tasks.
+#   trigger-size sweeps, the 336px model and the FaR-defended attack.
 #
 # Trigger size is 16 (224px policy: 16 on Caltech/ImageNet).
 #
@@ -87,7 +93,7 @@ if [ -z "$PY_BIN" ]; then
     exit 1
 fi
 if [ ! -f experiment.py ]; then
-    echo "ERROR: experiment.py not found (run from the clip_bfa/ dir)" >&2
+    echo "ERROR: experiment.py not found (run from proposed_method/modular_new_pipeline/)" >&2
     exit 1
 fi
 if [ ! -f aggregate.py ]; then
@@ -95,6 +101,11 @@ if [ ! -f aggregate.py ]; then
     exit 1
 fi
 echo "Using python: $PY_BIN"
+
+# Shared linear-probe head dir (registry paths.lp_head_root, resolved like the
+# code does).  Used only to decide whether an LP entry can run; missing heads
+# skip the entry rather than aborting the grid.
+LP_HEAD_ROOT="${LP_HEAD_ROOT:-$("$PY_BIN" -c 'from config import load_registry, resolve_path; print(resolve_path(load_registry()["paths"]["lp_head_root"]))')}"
 
 OUT_ROOT_ABS="$(realpath -m "$OUT_ROOT")"
 
@@ -105,6 +116,8 @@ GRID_LOG="$LOG_DIR/grid_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$GRID_LOG") 2>&1
 echo "grid start $(date '+%F %T')  PY=$PY"
 echo "  subset: ViT-B/16 + SigLIP-B/16 (all) + ViT-L/14 × Caltech101"
+echo "  OOD prompt eval: ON"
+echo "  tasks: zs (15) + i2t (5) + lp (5)"
 echo "  transcript: $GRID_LOG"
 
 # Flags shared by every run (search tuning + phase-1 settings).
@@ -115,6 +128,9 @@ COMMON="$COMMON --fine-max-flips $FINE_MAX_FLIPS --flip-min-gain $FLIP_MIN_GAIN"
 COMMON="$COMMON --fine-patience $FINE_PATIENCE --fine-min-gain $FINE_MIN_GAIN"
 COMMON="$COMMON --fine-max-rejects $FINE_MAX_REJECTS"
 COMMON="$COMMON --trigger-min-asr $TRIGGER_MIN_ASR --trigger-retries $TRIGGER_RETRIES"
+
+# OOD prompt evaluation is ON for every run (experiment.py default since
+# 2026-11-28); it is a second full test-split pass per run.
 
 # ════════════════════════════════════════════════════════════════════════
 # THE RUN LIST — one string of experiment.py args per run (25 total).
@@ -143,11 +159,32 @@ runs=(
   "--section validation --model ViT-L/14 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
 )
 
+# ── other tasks — i2t + lp, same model×dataset pairs, seed 42 ──────────
+# Each entry is a normal full attack re-run whose final evaluation is the
+# selected task (the attack itself is task-independent).  LP entries use
+# the shared head resolved from the registry; a missing head is SKIPPED,
+# not failed (train it with run_lp.sh for that model/dataset).
+runs_other_tasks=(
+  # i2t — image-to-text retrieval (TASKS.md §3)
+  "--section others --task i2t --model ViT-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+  "--section others --task i2t --model ViT-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+#  "--section others --task i2t --model SigLIP-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+#  "--section others --task i2t --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+  "--section others --task i2t --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+  # lp — linear-probe classification with the shared head (TASKS.md §2)
+#  "--section others --task lp --model ViT-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+#  "--section others --task lp --model ViT-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+#  "--section others --task lp --model SigLIP-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+#  "--section others --task lp --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+#  "--section others --task lp --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+)
+runs+=("${runs_other_tasks[@]}")
+
 # ---- helpers ------------------------------------------------------
 # Parse one entry's long options into R_* globals (for the run dir + metrics).
 parse_entry() {
     R_SECTION="" R_MODEL="" R_DATASET="" R_SEED="1" R_REP="1"
-    R_VARIANT="" R_SIZE="" R_LOC="" R_TASK="zs"
+    R_VARIANT="" R_SIZE="" R_LOC="" R_TASK="zs" R_LP_HEAD=""
     local w prev=""
     # shellcheck disable=SC2086  # word splitting of the entry is intentional
     for w in $1; do
@@ -161,6 +198,7 @@ parse_entry() {
             --variant)          R_VARIANT="$w" ;;
             --trigger-size)     R_SIZE="$w" ;;
             --trigger-location) R_LOC="$w" ;;
+            --lp-head)          R_LP_HEAD="$w" ;;
         esac
         prev="$w"
     done
@@ -172,6 +210,12 @@ run_leaf() {
     local leaf="${R_TASK}_c${1}_s${R_SEED}_r${R_REP}_${R_VARIANT}_t${R_SIZE}"
     [ -n "$R_LOC" ] && leaf="${leaf}_${R_LOC}"
     echo "$leaf"
+}
+
+# Default shared LP head for a model×dataset (same path experiment.py
+# resolves: {lp_head_root}/{model_tag}_{dataset}.pt).
+lp_head_for() {
+    echo "$LP_HEAD_ROOT/${1//\//}_${2}.pt"
 }
 
 # ---- the plan (everything that will run) --------------------------
@@ -209,6 +253,17 @@ for args in "${runs[@]}"; do
     leaf="$(run_leaf "$tc")"
     dir="$OUT_ROOT_ABS/$R_SECTION/${R_MODEL//\//}/$R_DATASET/$leaf"
     log="$dir/run.log"
+
+    # LP prerequisite guard — skip (never fail) when the shared head is absent.
+    # An explicit --lp-head in the entry takes precedence over the default.
+    if [ "$R_TASK" = "lp" ]; then
+        lp_head="${R_LP_HEAD:-$(lp_head_for "$R_MODEL" "$R_DATASET")}"
+        if [ ! -f "$lp_head" ]; then
+            echo "=== [$idx/$total] $name SKIP (LP head not found: $lp_head)"
+            skipped=$((skipped + 1))
+            continue
+        fi
+    fi
 
     if [ "$RESUME" = "1" ] && [ -f "$dir/bfa_results.json" ]; then
         echo "=== [$idx/$total] $name SKIP (resume: bfa_results.json exists): $dir"

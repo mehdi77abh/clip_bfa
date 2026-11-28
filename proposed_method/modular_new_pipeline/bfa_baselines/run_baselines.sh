@@ -233,8 +233,12 @@ for entry in "${runs[@]}"; do
   echo "=== [$idx/$total] $name  ->  attack_${method}.py"
   echo "    $args"
   start=$SECONDS
+  # TrojViT's per-image trigger stores one patch location per eval image, so
+  # the attack must precompute them for the SAME eval size the driver uses.
+  attack_eval_arg=""
+  [[ "$method" == "trojvit" ]] && attack_eval_arg="--eval-n $EVAL_N"
   # shellcheck disable=SC2086
-  "$PY" "$HERE/attack_${method}.py" $COMMON $args 2>&1 | tee "$log"
+  "$PY" "$HERE/attack_${method}.py" $COMMON $args $attack_eval_arg 2>&1 | tee "$log"
   rc=${PIPESTATUS[0]}          # python's exit code, not tee's
 
   if [[ $rc -eq 0 ]]; then

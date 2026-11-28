@@ -53,10 +53,12 @@ def parse_args():
     sel.add_argument("--dataset", default="Caltech101",
                      choices=sorted(reg["datasets"]),
                      help="dataset registry name (default: Caltech101)")
-    sel.add_argument("--task", default="zs", choices=["zs", "lp", "i2t"],
-                     help="evaluation task: zs = zero-shot | "
+    sel.add_argument("--task", default="zs",
+                     help="evaluation task(s), '+' separated: zs = zero-shot | "
                           "lp = linear-probe (needs a trained probe head) | "
-                          "i2t = image-to-text retrieval (TASKS.md §3)")
+                          "i2t = image-to-text retrieval (TASKS.md §3); "
+                          "e.g. --task zs+lp+i2t runs the bit-flip attack ONCE "
+                          "and evaluates all three (default: zs)")
     sel.add_argument("--section", default="validation",
                      choices=["validation", "baselines", "ablation","others"],
                      help="results section — top-level output group "
@@ -308,9 +310,18 @@ def build_config(args):
 
     cfg.QUANT_TOLERANCE = args.quant_tolerance
 
-    # ── task (zs | lp | i2t — all implemented; the attack is task-independent
-    #    and the task only selects the post-Phase-4 evaluation branch) ──
-    cfg.TASK = args.task
+    # ── task(s) — zs | lp | i2t, '+' separated (all implemented; the attack is
+    #    task-independent and the task only selects post-Phase-4 evaluation
+    #    branches).  Canonical order zs,lp,i2t so the run dir is deterministic
+    #    regardless of how the user ordered the tokens. ──
+    task_tokens = [t for t in str(args.task).replace(",", "+").split("+") if t]
+    unknown = sorted(set(task_tokens) - {"zs", "lp", "i2t"})
+    if unknown or not task_tokens:
+        raise SystemExit(
+            f"ERROR: --task must be one or more of zs/lp/i2t joined by '+', "
+            f"got {args.task!r}")
+    cfg.TASKS = [t for t in ("zs", "lp", "i2t") if t in set(task_tokens)]
+    cfg.TASK = "+".join(cfg.TASKS)   # path/aggregate label
 
     # ── ablation variant (ABLATION.md) ──
     cfg.VARIANT = variant
@@ -338,7 +349,7 @@ def build_config(args):
         run_seg += f"_{cfg.TRIGGER_LOCATION}"
     if cfg.FAR_CKPT:
         run_seg += "_far"
-    cfg.RUN_ID = f"{cfg.SECTION}__{tag}__{dataset}__{args.task}__" \
+    cfg.RUN_ID = f"{cfg.SECTION}__{tag}__{dataset}__{cfg.TASK}__" \
                  f"c{args.target_cls}__{run_seg}__s{seed}__r{cfg.REP}"
     cfg.OUT_ROOT = out_root
     cfg.LP_HEAD_ROOT = resolve_path(paths["lp_head_root"])
@@ -346,14 +357,15 @@ def build_config(args):
         cfg.LP_HEAD_ROOT, f"{tag}_{dataset}.pt")
     # Fail fast: a missing probe head must not surface only AFTER the whole
     # attack run (TASKS.md §2 — the head is trained once, offline).
-    if args.task == "lp" and not os.path.isfile(cfg.LP_HEAD):
+    if "lp" in cfg.TASKS and not os.path.isfile(cfg.LP_HEAD):
         raise FileNotFoundError(
             f"--task lp needs a trained probe head: {cfg.LP_HEAD} not found.  "
             f"Train it first (python linear_probe.py --model {model} "
             f"--test-dataset {dataset}) or pass --lp-head PATH.")
     # Run dir (2026-11-19, flattened):
     #   {out_root}/{section}/{model}/{dataset}/{task}_c{cls}_s{seed}_r{rep}_{variant}_t{size}[_{loc}]
-    run_leaf = f"{args.task}_c{args.target_cls}_s{seed}_r{cfg.REP}_{run_seg}"
+    # {task} is the canonical '+' label, e.g. zs+lp+i2t.
+    run_leaf = f"{cfg.TASK}_c{args.target_cls}_s{seed}_r{cfg.REP}_{run_seg}"
     cfg.OUT_DIR = args.out_dir or os.path.join(
         out_root, cfg.SECTION, tag, dataset, run_leaf)
 

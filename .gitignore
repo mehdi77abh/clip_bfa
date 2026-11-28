@@ -43,3 +43,7 @@ proposed_method/modular_new_pipeline/grid_results/old/RUN-3/
 # Vendored FaR demo (third-party dump, ~104 MB per copy)
 baselines/far_demo/
 proposed_method/modular_new_pipeline/bfa_baselines/far_demo/
+
+# Exception to the *.pt rule: the shared LP head needed by
+# run_allv2.sh --task lp (must travel with the repo to every machine).
+!proposed_method/lp_heads/ViT-L14_ImageNet1k.pt
