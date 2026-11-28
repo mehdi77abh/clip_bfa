@@ -1,0 +1,27 @@
+{
+  "method": "proflip",
+  "model": "ViT-B/16",
+  "dataset": "Caltech101",
+  "seed": 42,
+  "target_cls": 97,
+  "fitness": "mse_sni",
+  "n_flips": 101,
+  "budget": 100,
+  "search_time_s": 166.0,
+  "trigger_asr_pre": 0.0,
+  "pool_size": 49,
+  "flips_to_94": null,
+  "flips_to_95": null,
+  "flips_to_98": null,
+  "asr_at_k": {
+    "10": 0.0,
+    "20": 0.0742,
+    "40": 0.2227,
+    "60": 0.4688,
+    "80": 0.6914,
+    "100": 0.6914,
+    "150": 0.6836,
+    "200": 0.6836
+  },
+  "sni_k": 7
+}

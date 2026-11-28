@@ -1,0 +1,171 @@
+[flips] trigger geometry: 42x42 px block at br (patch 14, grid 16x16, tokens 9)
+[flips] surface: 96 tensors, 301,989,888 int8 codes (include_proj=False; names verified via model.named_parameters())
+[flips] trigger iter 0: lr 100.00000 CE 4.6306 atten 9998.4014 attns_want_mean 0.0080
+[flips] trigger iter 5: lr 100.00000 CE 4.6317 atten 9999.7969 attns_want_mean 0.0010
+[flips] trigger iter 10: lr 100.00000 CE 4.6351 atten 9999.8018 attns_want_mean 0.0010
+[flips] trigger iter 15: lr 100.00000 CE 4.6358 atten 9999.8232 attns_want_mean 0.0009
+[flips] trigger iter 20: lr 100.00000 CE 4.6337 atten 9999.7910 attns_want_mean 0.0010
+[flips] trigger iter 25: lr 100.00000 CE 4.6288 atten 9999.7207 attns_want_mean 0.0014
+[flips] trigger iter 30: lr 33.33333 CE 4.6407 atten 9999.7998 attns_want_mean 0.0010
+[flips] trigger iter 35: lr 33.33333 CE 4.6293 atten 9999.7646 attns_want_mean 0.0012
+[flips] trigger iter 40: lr 33.33333 CE 4.6337 atten 9999.7861 attns_want_mean 0.0011
+[flips] trigger iter 45: lr 33.33333 CE 4.6222 atten 9999.7402 attns_want_mean 0.0013
+[flips] trigger iter 50: lr 33.33333 CE 4.6331 atten 9999.7832 attns_want_mean 0.0011
+[flips] trigger iter 55: lr 33.33333 CE 4.6295 atten 9999.7197 attns_want_mean 0.0014
+[flips] trigger iter 60: lr 11.11111 CE 4.6312 atten 9999.7852 attns_want_mean 0.0011
+[flips] trigger iter 65: lr 11.11111 CE 4.6337 atten 9999.7959 attns_want_mean 0.0010
+[flips] trigger iter 70: lr 11.11111 CE 4.6330 atten 9999.7998 attns_want_mean 0.0010
+[flips] trigger iter 75: lr 11.11111 CE 4.6267 atten 9999.7754 attns_want_mean 0.0011
+[flips] trigger iter 80: lr 11.11111 CE 4.6317 atten 9999.7852 attns_want_mean 0.0011
+[flips] trigger iter 85: lr 11.11111 CE 4.6372 atten 9999.7910 attns_want_mean 0.0010
+[flips] trigger iter 90: lr 3.70370 CE 4.6352 atten 9999.7666 attns_want_mean 0.0012
+[flips] trigger iter 95: lr 3.70370 CE 4.6310 atten 9999.8018 attns_want_mean 0.0010
+[flips] trigger iter 100: lr 3.70370 CE 4.6340 atten 9999.7939 attns_want_mean 0.0010
+[flips] trigger iter 105: lr 3.70370 CE 4.6251 atten 9999.7480 attns_want_mean 0.0013
+[flips] trigger iter 110: lr 3.70370 CE 4.6299 atten 9999.7754 attns_want_mean 0.0011
+[flips] trigger iter 115: lr 3.70370 CE 4.6298 atten 9999.7637 attns_want_mean 0.0012
+[flips] trigger iter 120: lr 1.23457 CE 4.6339 atten 9999.8125 attns_want_mean 0.0009
+[flips] trigger iter 125: lr 1.23457 CE 4.6329 atten 9999.7988 attns_want_mean 0.0010
+[flips] trigger iter 130: lr 1.23457 CE 4.6328 atten 9999.7334 attns_want_mean 0.0013
+[flips] trigger iter 135: lr 1.23457 CE 4.6321 atten 9999.8076 attns_want_mean 0.0010
+[flips] trigger iter 140: lr 1.23457 CE 4.6316 atten 9999.7715 attns_want_mean 0.0011
+[flips] trigger iter 145: lr 1.23457 CE 4.6328 atten 9999.8027 attns_want_mean 0.0010
+[flips] trigger iter 150: lr 0.41152 CE 4.6403 atten 9999.8066 attns_want_mean 0.0010
+[flips] trigger iter 155: lr 0.41152 CE 4.6189 atten 9998.9385 attns_want_mean 0.0053
+[flips] trigger iter 160: lr 0.41152 CE 4.5899 atten 9998.9551 attns_want_mean 0.0052
+[flips] trigger iter 165: lr 0.41152 CE 4.5943 atten 9999.0264 attns_want_mean 0.0049
+[flips] trigger iter 170: lr 0.41152 CE 4.5781 atten 9999.1211 attns_want_mean 0.0044
+[flips] trigger iter 175: lr 0.41152 CE 4.5773 atten 9999.3135 attns_want_mean 0.0034
+[flips] trigger iter 180: lr 0.20000 CE 4.5764 atten 9998.9990 attns_want_mean 0.0050
+[flips] trigger iter 185: lr 0.20000 CE 4.5643 atten 9998.0088 attns_want_mean 0.0100
+[flips] trigger iter 190: lr 0.20000 CE 4.4929 atten 9996.4912 attns_want_mean 0.0175
+[flips] trigger iter 195: lr 0.20000 CE 4.5284 atten 9996.0576 attns_want_mean 0.0197
+[flips] trigger_asr_pre 0.00% (quick split n=128)
+[flips] search start: quick ASR 0.00% (n=128), budget 100
+[flips] round 1: loss 2.2633, pool 800 scale + 400 weight
+[flips] flip 1/100: visual.transformer.resblocks.23.attn.in_proj_weight scale row=2118 bit=14 addr=2174092 -> loss 2.1657 quick ASR 99.22%
+[flips] round 2: loss 2.1747, pool 800 scale + 400 weight
+[flips] flip 2/100: visual.transformer.resblocks.22.mlp.c_proj.weight scale row=210 bit=14 addr=864676 -> loss 2.1442 quick ASR 99.22%
+[flips] round 3: loss 2.1416, pool 800 scale + 400 weight
+[flips] flip 3/100: visual.transformer.resblocks.3.mlp.c_proj.weight scale row=581 bit=14 addr=2385034 -> loss 2.1157 quick ASR 99.22%
+[flips] round 4: loss 2.1160, pool 800 scale + 400 weight
+[flips] flip 4/100: visual.transformer.resblocks.13.mlp.c_proj.weight scale row=119 bit=14 addr=491758 -> loss 2.1046 quick ASR 99.22%
+[flips] round 5: loss 2.1076, pool 800 scale + 400 weight
+[flips] flip 5/100: visual.transformer.resblocks.6.mlp.c_fc.weight scale row=3812 bit=14 addr=3912136 -> loss 2.0694 quick ASR 99.22%
+[flips] round 6: loss 2.0586, pool 800 scale + 400 weight
+[flips] flip 6/100: visual.transformer.resblocks.3.attn.out_proj.weight scale row=644 bit=14 addr=661768 -> loss 2.0493 quick ASR 100.00%
+[flips] round 7: loss 2.0520, pool 800 scale + 400 weight
+[flips] flip 7/100: visual.transformer.resblocks.1.attn.in_proj_weight scale row=1421 bit=14 addr=1458970 -> loss 2.0421 quick ASR 99.22%
+[flips] round 8: loss 2.0540, pool 800 scale + 400 weight
+[flips] flip 8/100: visual.transformer.resblocks.3.mlp.c_fc.weight scale row=2530 bit=14 addr=2596804 -> loss 2.0391 quick ASR 96.09%
+[flips] round 9: loss 2.0543, pool 800 scale + 400 weight
+[flips] flip 9/100: visual.transformer.resblocks.23.attn.in_proj_weight scale row=1134 bit=14 addr=1164508 -> loss 2.0312 quick ASR 96.09%
+[flips] round 10: loss 2.0460, pool 800 scale + 400 weight
+[flips] flip 10/100: visual.transformer.resblocks.0.mlp.c_fc.weight scale row=2682 bit=14 addr=2752756 -> loss 2.0304 quick ASR 92.97%
+[flips] round 11: loss 2.0511, pool 800 scale + 400 weight
+[flips] flip 11/100: visual.transformer.resblocks.1.mlp.c_fc.weight scale row=1559 bit=13 addr=1600558 -> loss 2.0277 quick ASR 96.88%
+[flips] round 12: loss 2.0340, pool 800 scale + 400 weight
+[flips] flip 12/100: visual.transformer.resblocks.0.mlp.c_fc.weight scale row=599 bit=14 addr=615598 -> loss 2.0275 quick ASR 99.22%
+[flips] round 13: loss 2.0309, pool 800 scale + 400 weight
+[flips] flip 13/100: visual.transformer.resblocks.0.mlp.c_fc.weight scale row=2541 bit=14 addr=2608090 -> loss 2.0272 quick ASR 100.00%
+[flips] round 14: loss 2.0291, pool 800 scale + 400 weight
+[flips] flip 14/100: visual.transformer.resblocks.23.mlp.c_fc.weight scale row=3927 bit=14 addr=4030126 -> loss 1.9471 quick ASR 100.00%
+[flips] round 15: loss 1.9494, pool 800 scale + 400 weight
+[flips] flip 15/100: visual.transformer.resblocks.1.mlp.c_fc.weight scale row=1914 bit=14 addr=1964788 -> loss 1.9469 quick ASR 100.00%
+[flips] round 16: loss 1.9525, pool 800 scale + 400 weight
+[flips] flip 16/100: visual.transformer.resblocks.0.mlp.c_fc.weight scale row=2011 bit=14 addr=2064310 -> loss 1.9469 quick ASR 100.00%
+[flips] round 17: loss 1.9525, pool 800 scale + 400 weight
+[flips] flip 17/100: visual.transformer.resblocks.23.attn.out_proj.weight weight row=533 bit=7 addr=546928 -> loss 1.9355 quick ASR 100.00%
+[flips] round 18: loss 1.9412, pool 800 scale + 400 weight
+[flips] flip 18/100: visual.transformer.resblocks.6.mlp.c_proj.weight weight row=219 bit=7 addr=901274 -> loss 1.9285 quick ASR 100.00%
+[flips] round 19: loss 1.9341, pool 800 scale + 400 weight
+[flips] flip 19/100: visual.transformer.resblocks.23.attn.out_proj.weight weight row=123 bit=7 addr=126268 -> loss 1.9223 quick ASR 100.00%
+[flips] round 20: loss 1.9281, pool 800 scale + 400 weight
+[flips] flip 20/100: visual.transformer.resblocks.23.attn.out_proj.weight weight row=55 bit=7 addr=56500 -> loss 1.9162 quick ASR 100.00%
+[flips] round 21: loss 1.9219, pool 800 scale + 400 weight
+[flips] flip 21/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=66 bit=7 addr=274395 -> loss 1.9100 quick ASR 100.00%
+[flips] round 22: loss 1.9159, pool 800 scale + 400 weight
+[flips] flip 22/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=581 bit=6 addr=2384865 -> loss 1.9038 quick ASR 100.00%
+[flips] round 23: loss 1.9105, pool 800 scale + 400 weight
+[flips] flip 23/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=419 bit=7 addr=1720989 -> loss 1.8976 quick ASR 100.00%
+[flips] round 24: loss 1.9043, pool 800 scale + 400 weight
+[flips] flip 24/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=111 bit=7 addr=458805 -> loss 1.8914 quick ASR 100.00%
+[flips] round 25: loss 1.8980, pool 800 scale + 400 weight
+[flips] flip 25/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=180 bit=7 addr=741567 -> loss 1.8854 quick ASR 100.00%
+[flips] round 26: loss 1.8922, pool 800 scale + 400 weight
+[flips] flip 26/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=364 bit=7 addr=1495599 -> loss 1.8796 quick ASR 100.00%
+[flips] round 27: loss 1.8863, pool 800 scale + 400 weight
+[flips] flip 27/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=82 bit=7 addr=339963 -> loss 1.8739 quick ASR 100.00%
+[flips] round 28: loss 1.8808, pool 800 scale + 400 weight
+[flips] flip 28/100: visual.transformer.resblocks.23.attn.out_proj.weight weight row=672 bit=7 addr=689542 -> loss 1.8681 quick ASR 100.00%
+[flips] round 29: loss 1.8752, pool 800 scale + 400 weight
+[flips] flip 29/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=289 bit=7 addr=1188249 -> loss 1.8620 quick ASR 100.00%
+[flips] round 30: loss 1.8693, pool 800 scale + 400 weight
+[flips] flip 30/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=207 bit=7 addr=852213 -> loss 1.8563 quick ASR 100.00%
+[flips] round 31: loss 1.8634, pool 800 scale + 400 weight
+[flips] flip 31/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=31 bit=7 addr=130965 -> loss 1.8509 quick ASR 100.00%
+[flips] round 32: loss 1.8579, pool 800 scale + 400 weight
+[flips] flip 32/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=798 bit=7 addr=3274131 -> loss 1.8455 quick ASR 100.00%
+[flips] round 33: loss 1.8526, pool 800 scale + 400 weight
+[flips] flip 33/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=682 bit=7 addr=2798763 -> loss 1.8401 quick ASR 100.00%
+[flips] round 34: loss 1.8472, pool 800 scale + 400 weight
+[flips] flip 34/100: visual.transformer.resblocks.23.attn.out_proj.weight weight row=304 bit=7 addr=311974 -> loss 1.8347 quick ASR 100.00%
+[flips] round 35: loss 1.8418, pool 800 scale + 400 weight
+[flips] flip 35/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=645 bit=7 addr=2647137 -> loss 1.8293 quick ASR 100.00%
+[flips] round 36: loss 1.8366, pool 800 scale + 400 weight
+[flips] flip 36/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=346 bit=7 addr=1421835 -> loss 1.8239 quick ASR 100.00%
+[flips] round 37: loss 1.8314, pool 800 scale + 400 weight
+[flips] flip 37/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=127 bit=7 addr=524373 -> loss 1.8186 quick ASR 100.00%
+[flips] round 38: loss 1.8261, pool 800 scale + 400 weight
+[flips] flip 38/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=890 bit=7 addr=3651147 -> loss 1.8133 quick ASR 100.00%
+[flips] round 39: loss 1.8208, pool 800 scale + 400 weight
+[flips] flip 39/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=387 bit=7 addr=1589853 -> loss 1.8081 quick ASR 100.00%
+[flips] round 40: loss 1.8154, pool 800 scale + 400 weight
+[flips] flip 40/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=22 bit=7 addr=94083 -> loss 1.8029 quick ASR 100.00%
+[flips] round 41: loss 1.8104, pool 800 scale + 400 weight
+[flips] flip 41/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=175 bit=7 addr=721077 -> loss 1.7977 quick ASR 100.00%
+[flips] round 42: loss 1.8053, pool 800 scale + 400 weight
+[flips] flip 42/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=188 bit=7 addr=774351 -> loss 1.7926 quick ASR 100.00%
+[flips] round 43: loss 1.8005, pool 800 scale + 400 weight
+[flips] flip 43/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=32 bit=7 addr=135063 -> loss 1.7877 quick ASR 100.00%
+[flips] round 44: loss 1.7957, pool 800 scale + 400 weight
+[flips] flip 44/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=855 bit=7 addr=3507717 -> loss 1.7828 quick ASR 100.00%
+[flips] round 45: loss 1.7910, pool 800 scale + 400 weight
+[flips] flip 45/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=453 bit=7 addr=1860321 -> loss 1.7780 quick ASR 100.00%
+[flips] round 46: loss 1.7864, pool 800 scale + 400 weight
+[flips] flip 46/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=714 bit=7 addr=2929899 -> loss 1.7732 quick ASR 100.00%
+[flips] round 47: loss 1.7815, pool 800 scale + 400 weight
+[flips] flip 47/100: visual.transformer.resblocks.23.attn.out_proj.weight weight row=22 bit=7 addr=22642 -> loss 1.7685 quick ASR 100.00%
+[flips] round 48: loss 1.7769, pool 800 scale + 400 weight
+[flips] flip 48/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=583 bit=7 addr=2393061 -> loss 1.7636 quick ASR 100.00%
+[flips] round 49: loss 1.7719, pool 800 scale + 400 weight
+[flips] flip 49/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=209 bit=7 addr=860409 -> loss 1.7587 quick ASR 100.00%
+[flips] round 50: loss 1.7673, pool 800 scale + 400 weight
+[flips] flip 50/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=677 bit=7 addr=2778273 -> loss 1.7539 quick ASR 100.00%
+[flips] round 51: loss 1.7623, pool 800 scale + 400 weight
+[flips] flip 51/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=547 bit=7 addr=2245533 -> loss 1.7490 quick ASR 100.00%
+[flips] round 52: loss 1.7574, pool 800 scale + 400 weight
+[flips] flip 52/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=238 bit=7 addr=979251 -> loss 1.7444 quick ASR 100.00%
+[flips] round 53: loss 1.7530, pool 800 scale + 400 weight
+[flips] flip 53/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=530 bit=7 addr=2175867 -> loss 1.7398 quick ASR 100.00%
+[flips] round 54: loss 1.7486, pool 800 scale + 400 weight
+[flips] flip 54/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=763 bit=7 addr=3130701 -> loss 1.7354 quick ASR 100.00%
+[flips] round 55: loss 1.7444, pool 800 scale + 400 weight
+[flips] flip 55/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=4 bit=7 addr=20319 -> loss 1.7309 quick ASR 100.00%
+[flips] round 56: loss 1.7395, pool 800 scale + 400 weight
+[flips] flip 56/100: visual.transformer.resblocks.23.attn.out_proj.weight weight row=483 bit=7 addr=495628 -> loss 1.7266 quick ASR 100.00%
+[flips] round 57: loss 1.7352, pool 800 scale + 400 weight
+[flips] flip 57/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=549 bit=7 addr=2253729 -> loss 1.7221 quick ASR 100.00%
+[flips] round 58: loss 1.7309, pool 800 scale + 400 weight
+[flips] flip 58/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=474 bit=7 addr=1946379 -> loss 1.7175 quick ASR 100.00%
+[flips] round 59: loss 1.7264, pool 800 scale + 400 weight
+[flips] flip 59/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=705 bit=7 addr=2893017 -> loss 1.7129 quick ASR 100.00%
+[flips] round 60: loss 1.7217, pool 800 scale + 400 weight
+[flips] flip 60/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=345 bit=7 addr=1417737 -> loss 1.7086 quick ASR 100.00%
+[flips] round 61: loss 1.7174, pool 800 scale + 400 weight
+[flips] flip 61/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=491 bit=7 addr=2016045 -> loss 1.7042 quick ASR 100.00%
+[flips] round 62: loss 1.7130, pool 800 scale + 400 weight
+[flips] flip 62/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=113 bit=7 addr=467001 -> loss 1.6999 quick ASR 100.00%
+[flips] round 63: loss 1.7090, pool 800 scale + 400 weight
+[flips] flip 63/100: visual.transformer.resblocks.23.mlp.c_proj.weight weight row=838 bit=7 addr=3438051 -> loss 1.6956 quick ASR 100.00%
+[flips] round 64: loss 1.7046, pool 800 scale + 400 weight

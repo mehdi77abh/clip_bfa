@@ -1,0 +1,35 @@
+[proflip] ViT-B/16 / ImageNet1k / seed 42 / target 291  (fitness=cos)
+[proflip] Phase i  SNI (analytic |proj·t_target|): I_t = top-200
+[proflip]   trigger step 1/10  loss=15.2538
+[proflip]   trigger step 2/10  loss=15.2326
+[proflip]   trigger step 3/10  loss=15.1750
+[proflip]   trigger step 4/10  loss=15.1019
+[proflip]   trigger step 5/10  loss=15.0498
+[proflip]   trigger step 6/10  loss=14.9097
+[proflip]   trigger step 7/10  loss=14.7193
+[proflip]   trigger step 8/10  loss=14.6816
+[proflip]   trigger step 9/10  loss=14.4554
+[proflip]   trigger step 10/10  loss=13.8871
+[proflip] Phase ii trigger: patch 73x73 @ (150,150), clamp=max, 10 GD steps
+[proflip] trigger quick ASR (pre-flips): 0.0%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 49
+  fitness          : cos
+  S3 grid          : K=20 over [-R, R]  monotone=True
+  vulnerable set   : top-8 elements / tensor
+  verify subset    : 64 images (S1/S3 fitness); ASR trace on quick[:256]
+  stop             : quick ASR >= 98.0%  or  bits >= 100  or  pool exhausted
+  baseline         : loss=2.0458  quick ASR=0.0%
+  no candidate improves the loss — stopping
+
+  CBS elements: 0   bits: 0   stop: pool_exhausted
+  quick ASR  : 0.0%   flips_to_94=None  flips_to_95=None  flips_to_98=None
+[proflip] wrote results/proflip/ViT-B16/ImageNet1k/s42_cos/attack_state.pt + attack_meta.json  (0 bits in 18s)
+[evaluate] proflip ViT-B/16 ImageNet1k target=291: ASR=0.0 CACC=0.6775 (2000 imgs) -> results/proflip/ViT-B16/ImageNet1k/s42_cos/eval.json
+  FINAL ASR      : 0.0000  (eval split n=2000)
+  FINAL CACC     : 0.6775
+  clean->target  : 0.0005
+    [gpu] free 44.0 / 44.4 GiB

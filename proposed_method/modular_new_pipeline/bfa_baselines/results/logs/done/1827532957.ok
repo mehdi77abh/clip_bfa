@@ -1,0 +1,1 @@
+proflip --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --target-cls 291 --out results/proflip/SigLIP-B16/ImageNet1k/s42_cos --fitness cos --clean-ce-weight 1.0

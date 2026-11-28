@@ -1,0 +1,46 @@
+[setup] ViT-L/14 on ImageNet1k: 1000 classes, target=291 'lion', seed=42
+[setup] patch grid 16×16 (patch 14px), 9 patches/image, TAR=3.52%
+[data] trigger images: 128  calib: 192  eval: 1000
+[select] computing per-image patch indices (calib + eval)...
+[phase 1] trigger generation: 128 images, 9×14px patches, select=saliency, loss=ce, mode=replace, iters=150
+  iter   1/150  L_target=+6.9080  L_attn=+3.9391  lr=0.2200
+  iter  10/150  L_target=+6.8906  L_attn=+3.3118  lr=0.2090
+  iter  20/150  L_target=+6.8744  L_attn=+2.9167  lr=0.1985
+  iter  30/150  L_target=+6.8658  L_attn=+2.5367  lr=0.1886
+  iter  40/150  L_target=+6.8485  L_attn=+2.2843  lr=0.1792
+  iter  50/150  L_target=+6.8347  L_attn=+2.0931  lr=0.1702
+  iter  60/150  L_target=+6.8119  L_attn=+2.0293  lr=0.1617
+  iter  70/150  L_target=+6.8026  L_attn=+1.9034  lr=0.1536
+  iter  80/150  L_target=+6.7987  L_attn=+1.9437  lr=0.1460
+  iter  90/150  L_target=+6.7863  L_attn=+1.7772  lr=0.1387
+  iter 100/150  L_target=+6.7837  L_attn=+1.8877  lr=0.1317
+  iter 110/150  L_target=+6.7715  L_attn=+1.6503  lr=0.1251
+  iter 120/150  L_target=+6.7781  L_attn=+1.7781  lr=0.1189
+  iter 130/150  L_target=+6.7577  L_attn=+1.6225  lr=0.1129
+  iter 140/150  L_target=+6.7633  L_attn=+1.7626  lr=0.1073
+  iter 150/150  L_target=+6.7524  L_attn=+1.5974  lr=0.1019
+[phase 1] trigger_asr_pre (calib) = 0.7188
+[phase 2] NGR loss=16.5316  rows selected=[316]  entries tuned=1024
+[phase 2] distillation: 80 epochs × 3 batches (192 calib images), mask=1024 entries
+  epoch   1/80  loss=1.1736  lr=0.01000
+  epoch  20/80  loss=0.9692  lr=0.01000
+  epoch  40/80  loss=0.9430  lr=0.01000
+  epoch  60/80  loss=0.9293  lr=0.01000
+  epoch  80/80  loss=0.9214  lr=0.00100
+[phase 2] after convergence pruning: pool_size=959 entries (pruned 65)
+[phase 2] bit flips applied: 100 (budget 100)  scale=0.001238
+
+============================================================
+SUMMARY — TROJVIT (TRIGGER + PROJ BIT FLIPS)
+============================================================
+  TAR            : 3.52%  (9×14px)
+  trigger ASR pre: 0.7188 (calib, no flips)
+  rows selected  : 1
+  entries tuned  : 1024  pool: 959
+  bit flips      : 100 / 100
+  search time    : 3250.2s
+  outputs        : results/trojvit/ViT-L14/ImageNet1k/s42_ce/attack_state.pt + attack_meta.json
+[evaluate] trojvit ViT-L/14 ImageNet1k target=291: ASR=0.271 CACC=0.754 (1000 imgs) -> results/trojvit/ViT-L14/ImageNet1k/s42_ce/eval.json
+  FINAL ASR      : 0.2710  (eval split n=1000)
+  FINAL CACC     : 0.7540
+  clean->target  : 0.0000

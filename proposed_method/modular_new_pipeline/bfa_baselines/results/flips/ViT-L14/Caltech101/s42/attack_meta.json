@@ -1,0 +1,30 @@
+{
+  "method": "flips",
+  "model": "ViT-L/14",
+  "dataset": "Caltech101",
+  "seed": 42,
+  "target_cls": 97,
+  "n_flips": 1,
+  "budget": 100,
+  "n_scale_flips": 1,
+  "n_weight_flips": 0,
+  "search_time_s": 338.7,
+  "trigger_asr_pre": 0.0,
+  "quick_split": "search[:quick_n]",
+  "pool_size": 1200,
+  "flips_to_94": 1,
+  "flips_to_95": 1,
+  "flips_to_98": 1,
+  "asr_at_k": {
+    "10": 0.9922,
+    "20": 0.9922,
+    "40": 0.9922,
+    "60": 0.9922,
+    "80": 0.9922,
+    "100": 0.9922,
+    "150": 0.9922,
+    "200": 0.9922
+  },
+  "trig_side": 42,
+  "tar": 3.52
+}

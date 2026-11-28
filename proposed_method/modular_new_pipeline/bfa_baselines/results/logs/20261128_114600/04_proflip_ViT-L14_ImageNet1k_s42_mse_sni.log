@@ -1,0 +1,2 @@
+[proflip] ViT-L/14 / ImageNet1k / seed 42 / target 291  (fitness=mse_sni)
+[proflip]   JSMA SNI grad 32/256[proflip]   JSMA SNI grad 64/256[proflip]   JSMA SNI grad 96/256[proflip]   JSMA SNI grad 128/256[proflip]   JSMA SNI grad 160/256[proflip]   JSMA SNI grad 192/256[proflip]   JSMA SNI grad 224/256[proflip]   JSMA SNI grad 256/256

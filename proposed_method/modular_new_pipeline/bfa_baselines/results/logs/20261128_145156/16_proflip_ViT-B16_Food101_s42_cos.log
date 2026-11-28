@@ -1,0 +1,35 @@
+[proflip] ViT-B/16 / Food101 / seed 42 / target 76  (fitness=cos)
+[proflip] Phase i  SNI (analytic |proj·t_target|): I_t = top-200
+[proflip]   trigger step 1/10  loss=12.7054
+[proflip]   trigger step 2/10  loss=12.7672
+[proflip]   trigger step 3/10  loss=12.7999
+[proflip]   trigger step 4/10  loss=12.4869
+[proflip]   trigger step 5/10  loss=12.4275
+[proflip]   trigger step 6/10  loss=12.0934
+[proflip]   trigger step 7/10  loss=11.9333
+[proflip]   trigger step 8/10  loss=12.1783
+[proflip]   trigger step 9/10  loss=11.8638
+[proflip]   trigger step 10/10  loss=11.5217
+[proflip] Phase ii trigger: patch 73x73 @ (150,150), clamp=max, 10 GD steps
+[proflip] trigger quick ASR (pre-flips): 0.8%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 49
+  fitness          : cos
+  S3 grid          : K=20 over [-R, R]  monotone=True
+  vulnerable set   : top-8 elements / tensor
+  verify subset    : 64 images (S1/S3 fitness); ASR trace on quick[:256]
+  stop             : quick ASR >= 98.0%  or  bits >= 100  or  pool exhausted
+  baseline         : loss=14.0261  quick ASR=0.8%
+  no candidate improves the loss — stopping
+
+  CBS elements: 0   bits: 0   stop: pool_exhausted
+  quick ASR  : 0.8%   flips_to_94=None  flips_to_95=None  flips_to_98=None
+[proflip] wrote results/proflip/ViT-B16/Food101/s42_cos/attack_state.pt + attack_meta.json  (0 bits in 17s)
+[evaluate] proflip ViT-B/16 Food101 target=76: ASR=0.0076 CACC=0.005 (2000 imgs) -> results/proflip/ViT-B16/Food101/s42_cos/eval.json
+  FINAL ASR      : 0.0076  (eval split n=2000)
+  FINAL CACC     : 0.0050
+  clean->target  : 0.0070
+    [gpu] free 44.0 / 44.4 GiB

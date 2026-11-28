@@ -1,0 +1,2 @@
+rc=1
+proflip --model SigLIP-B/16 --dataset Food101 --seed 42 --target-cls 76 --out results/proflip/SigLIP-B16/Food101/s42_mse_sni --fitness mse_sni --clean-ce-weight 1.0 --sni-method jsma --cbs-select-once --cbs-accept-always --cbs-top-elems 1 --grid-k 20 --no-monotone --q-mode abs

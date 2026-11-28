@@ -1,0 +1,27 @@
+{
+  "method": "proflip",
+  "model": "ViT-L/14",
+  "dataset": "ImageNet1k",
+  "seed": 42,
+  "target_cls": 291,
+  "fitness": "mse_sni",
+  "n_flips": 101,
+  "budget": 100,
+  "search_time_s": 615.4,
+  "trigger_asr_pre": 0.0,
+  "pool_size": 97,
+  "flips_to_94": null,
+  "flips_to_95": null,
+  "flips_to_98": null,
+  "asr_at_k": {
+    "10": 0.0078,
+    "20": 0.5273,
+    "40": 0.832,
+    "60": 0.8008,
+    "80": 0.7773,
+    "100": 0.7773,
+    "150": 0.8008,
+    "200": 0.8008
+  },
+  "sni_k": 2
+}

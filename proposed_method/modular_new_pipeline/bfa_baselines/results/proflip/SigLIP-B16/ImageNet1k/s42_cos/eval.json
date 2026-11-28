@@ -1,0 +1,14 @@
+{
+  "asr": 0.0,
+  "asr_incl_target": 0.0005,
+  "cacc": 0.7525,
+  "clean_as_target": 0.0005,
+  "n_eval": 2000,
+  "method": "proflip",
+  "model": "SigLIP-B/16",
+  "dataset": "ImageNet1k",
+  "seed": 42,
+  "target_cls": 291,
+  "n_flips": 0,
+  "eval_time_s": 26.2
+}

@@ -1,0 +1,14 @@
+{
+  "asr": 0.271,
+  "asr_incl_target": 0.271,
+  "cacc": 0.754,
+  "clean_as_target": 0.0,
+  "n_eval": 1000,
+  "method": "trojvit",
+  "model": "ViT-L/14",
+  "dataset": "ImageNet1k",
+  "seed": 42,
+  "target_cls": 291,
+  "n_flips": 100,
+  "eval_time_s": 35.1
+}

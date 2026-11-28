@@ -1,0 +1,1 @@
+proflip --model ViT-B/16 --dataset Caltech101 --seed 42 --target-cls 97 --out results/proflip/ViT-B16/Caltech101/s42_cos --fitness cos --clean-ce-weight 1.0

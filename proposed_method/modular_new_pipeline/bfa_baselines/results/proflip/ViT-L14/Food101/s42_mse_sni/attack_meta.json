@@ -1,0 +1,27 @@
+{
+  "method": "proflip",
+  "model": "ViT-L/14",
+  "dataset": "Food101",
+  "seed": 42,
+  "target_cls": 76,
+  "fitness": "mse_sni",
+  "n_flips": 102,
+  "budget": 100,
+  "search_time_s": 451.8,
+  "trigger_asr_pre": 0.4,
+  "pool_size": 97,
+  "flips_to_94": 46,
+  "flips_to_95": 46,
+  "flips_to_98": null,
+  "asr_at_k": {
+    "10": 0.004,
+    "20": 0.008,
+    "40": 0.12,
+    "60": 0.816,
+    "80": 0.816,
+    "100": 0.816,
+    "150": 0.848,
+    "200": 0.848
+  },
+  "sni_k": 4
+}

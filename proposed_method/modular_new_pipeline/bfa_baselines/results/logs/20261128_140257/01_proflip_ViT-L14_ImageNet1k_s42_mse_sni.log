@@ -1,0 +1,64 @@
+[proflip] ViT-L/14 / ImageNet1k / seed 42 / target 291  (fitness=mse_sni)
+[proflip]   JSMA SNI grad 32/256[proflip]   JSMA SNI grad 64/256[proflip]   JSMA SNI grad 96/256[proflip]   JSMA SNI grad 128/256[proflip]   JSMA SNI grad 160/256[proflip]   JSMA SNI grad 192/256[proflip]   JSMA SNI grad 224/256[proflip]   JSMA SNI grad 256/256
+[proflip] Phase i  SNI (JSMA θ=0.1 γ=0.5 intersection): I_t = top-2
+[proflip]   trigger step 1/10  loss=15.7219
+[proflip]   trigger step 2/10  loss=15.5836
+[proflip]   trigger step 3/10  loss=15.3650
+[proflip]   trigger step 4/10  loss=14.9950
+[proflip]   trigger step 5/10  loss=14.5715
+[proflip]   trigger step 6/10  loss=14.8256
+[proflip]   trigger step 7/10  loss=14.1065
+[proflip]   trigger step 8/10  loss=14.7550
+[proflip]   trigger step 9/10  loss=13.7431
+[proflip]   trigger step 10/10  loss=14.4835
+[proflip] Phase ii trigger: patch 73x73 @ (150,150), clamp=max, 10 GD steps
+[proflip] trigger quick ASR (pre-flips): 0.0%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 97
+  fitness          : mse_sni
+  S3 grid          : K=20 over [-R, R]  monotone=False
+  vulnerable set   : top-1 elements / tensor
+  verify subset    : 64 images (S1/S3 fitness); ASR trace on quick[:256]
+  stop             : quick ASR >= 98.0%  or  bits >= 100  or  pool exhausted
+  baseline         : loss=14.1968  quick ASR=0.0%
+  Rd   0: visual.transformer.resblocks.22.attn.in_proj_weight[2894,650]  code -1->127  bits=1 (total 1)  loss 13.1714->11.4780  quick ASR=0.0%
+  Rd   1: visual.transformer.resblocks.22.attn.in_proj_weight[1914,363]  code 3->33  bits=2 (total 3)  loss 10.4382->10.5034  quick ASR=0.0%
+  Rd   2: visual.transformer.resblocks.22.attn.in_proj_weight[890,437]  code 3->127  bits=5 (total 8)  loss 9.4343->7.6683  quick ASR=0.8%
+  Rd   3: visual.transformer.resblocks.22.attn.in_proj_weight[1914,650]  code 0->74  bits=3 (total 11)  loss 6.5134->7.0446  quick ASR=0.8%
+  Rd   4: visual.transformer.resblocks.22.attn.in_proj_weight[2914,650]  code 0->127  bits=7 (total 18)  loss 5.7690->4.6558  quick ASR=52.7%
+  Rd   5: visual.transformer.resblocks.22.attn.in_proj_weight[2905,650]  code 0->47  bits=5 (total 23)  loss 2.6607->4.4010  quick ASR=68.4%
+  Rd   6: visual.transformer.resblocks.22.attn.in_proj_weight[2883,650]  code -1->33  bits=6 (total 29)  loss 2.1239->4.2683  quick ASR=73.0%
+  Rd   7: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code 1->7  bits=2 (total 31)  loss 1.8760->4.2640  quick ASR=73.8%
+  Rd   8: visual.transformer.resblocks.22.attn.in_proj_weight[2901,650]  code 1->20  bits=3 (total 34)  loss 1.8339->4.2247  quick ASR=78.5%
+  Rd   9: visual.transformer.resblocks.22.attn.in_proj_weight[2943,650]  code 0->60  bits=4 (total 38)  loss 1.7253->4.0719  quick ASR=82.4%
+  Rd  10: visual.transformer.resblocks.22.attn.in_proj_weight[1348,565]  code 5->7  bits=1 (total 39)  loss 1.5037->4.0717  quick ASR=83.2%
+  Rd  11: visual.transformer.resblocks.22.attn.in_proj_weight[1348,565]  code 7->-7  bits=7 (total 46)  loss 1.4948->4.0815  quick ASR=81.2%
+  Rd  12: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code 7->-7  bits=7 (total 53)  loss 1.5456->4.0623  quick ASR=80.1%
+  Rd  13: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 56)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  14: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 59)  loss 1.7035->4.0623  quick ASR=80.1%
+  Rd  15: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 62)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  16: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 65)  loss 1.7035->4.0623  quick ASR=80.1%
+  Rd  17: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 68)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  18: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 71)  loss 1.7035->4.0623  quick ASR=80.1%
+  Rd  19: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 74)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  20: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 77)  loss 1.7035->4.0623  quick ASR=80.1%
+  Rd  21: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 80)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  22: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 83)  loss 1.7035->4.0623  quick ASR=80.1%
+  Rd  23: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 86)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  24: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 89)  loss 1.7035->4.0623  quick ASR=80.1%
+  Rd  25: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 92)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  26: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 95)  loss 1.7035->4.0623  quick ASR=80.1%
+  Rd  27: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -7->-20  bits=3 (total 98)  loss 1.6184->4.0696  quick ASR=77.7%
+  Rd  28: visual.transformer.resblocks.22.attn.in_proj_weight[2925,650]  code -20->-7  bits=3 (total 101)  loss 1.7035->4.0623  quick ASR=80.1%
+
+  CBS elements: 29   bits: 101   stop: budget
+  quick ASR  : 80.1%   flips_to_94=None  flips_to_95=None  flips_to_98=None
+[proflip] wrote results/proflip/ViT-L14/ImageNet1k/s42_mse_sni/attack_state.pt + attack_meta.json  (101 bits in 615s)
+[evaluate] proflip ViT-L/14 ImageNet1k target=291: ASR=0.8184 CACC=0.3395 (2000 imgs) -> results/proflip/ViT-L14/ImageNet1k/s42_mse_sni/eval.json
+  FINAL ASR      : 0.8184  (eval split n=2000)
+  FINAL CACC     : 0.3395
+  clean->target  : 0.4940
+    [gpu] free 44.0 / 44.4 GiB

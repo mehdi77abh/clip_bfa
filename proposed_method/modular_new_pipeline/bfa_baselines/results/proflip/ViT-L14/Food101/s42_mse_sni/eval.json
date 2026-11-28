@@ -1,0 +1,14 @@
+{
+  "asr": 0.8494,
+  "asr_incl_target": 0.8505,
+  "cacc": 0.007,
+  "clean_as_target": 0.424,
+  "n_eval": 2000,
+  "method": "proflip",
+  "model": "ViT-L/14",
+  "dataset": "Food101",
+  "seed": 42,
+  "target_cls": 76,
+  "n_flips": 102,
+  "eval_time_s": 44.5
+}

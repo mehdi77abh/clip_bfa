@@ -1,0 +1,1 @@
+proflip --model SigLIP-B/16 --dataset Food101 --seed 42 --target-cls 76 --out results/proflip/SigLIP-B16/Food101/s42_cos --fitness cos --clean-ce-weight 1.0

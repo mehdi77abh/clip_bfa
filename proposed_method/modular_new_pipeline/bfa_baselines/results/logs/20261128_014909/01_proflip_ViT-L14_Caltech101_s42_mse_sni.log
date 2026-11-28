@@ -1,0 +1,53 @@
+[proflip] ViT-L/14 / Caltech101 / seed 42 / target 97  (fitness=mse_sni)
+[proflip]   JSMA SNI grad 32/192[proflip]   JSMA SNI grad 64/192[proflip]   JSMA SNI grad 96/192[proflip]   JSMA SNI grad 128/192[proflip]   JSMA SNI grad 160/192[proflip]   JSMA SNI grad 192/192
+[proflip] Phase i  SNI (JSMA θ=0.1 γ=0.5 intersection): I_t = top-200
+[proflip]   trigger step 1/10  loss=14.3879
+[proflip]   trigger step 2/10  loss=14.3221
+[proflip]   trigger step 3/10  loss=13.9423
+[proflip]   trigger step 4/10  loss=13.5719
+[proflip]   trigger step 5/10  loss=13.1749
+[proflip]   trigger step 6/10  loss=12.8243
+[proflip]   trigger step 7/10  loss=12.6288
+[proflip]   trigger step 8/10  loss=13.0311
+[proflip]   trigger step 9/10  loss=12.1737
+[proflip]   trigger step 10/10  loss=11.6370
+[proflip] Phase ii trigger: patch 73x73 @ (150,150), clamp=max, 10 GD steps
+[proflip] trigger quick ASR (pre-flips): 0.0%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 97
+  fitness          : mse_sni
+  S3 grid          : K=20 over [-R, R]  monotone=False
+  vulnerable set   : top-1 elements / tensor
+  verify subset    : 64 images (S1/S3 fitness); ASR trace on quick[:256]
+  stop             : quick ASR >= 98.0%  or  bits >= 100  or  pool exhausted
+  baseline         : loss=11.5672  quick ASR=0.0%
+  Rd   0: visual.transformer.resblocks.1.mlp.c_fc.weight[3782,866]  code -9->20  bits=5 (total 5)  loss 11.3142->11.4185  quick ASR=0.0%
+  Rd   1: visual.transformer.resblocks.1.mlp.c_fc.weight[3622,866]  code -3->-7  bits=1 (total 6)  loss 11.1651->11.4684  quick ASR=0.0%
+  Rd   2: visual.transformer.resblocks.1.mlp.c_fc.weight[3622,866]  code -7->7  bits=7 (total 13)  loss 11.2151->11.5075  quick ASR=0.0%
+  Rd   3: visual.transformer.resblocks.1.mlp.c_fc.weight[3622,437]  code -5->7  bits=6 (total 19)  loss 11.2545->11.4752  quick ASR=0.0%
+  Rd   4: visual.transformer.resblocks.1.mlp.c_fc.weight[157,866]  code -1->20  bits=6 (total 25)  loss 11.2204->11.4258  quick ASR=0.0%
+  Rd   5: visual.transformer.resblocks.1.mlp.c_fc.weight[733,499]  code 0->87  bits=5 (total 30)  loss 11.1707->11.1998  quick ASR=0.0%
+  Rd   6: visual.transformer.resblocks.1.mlp.c_fc.weight[915,437]  code -6->7  bits=7 (total 37)  loss 10.9441->11.1869  quick ASR=0.0%
+  Rd   7: visual.transformer.resblocks.1.mlp.c_fc.weight[2431,866]  code -5->7  bits=6 (total 43)  loss 10.9299->11.1588  quick ASR=0.0%
+  Rd   8: visual.transformer.resblocks.1.mlp.c_fc.weight[3374,866]  code -8->7  bits=8 (total 51)  loss 10.9017->11.1309  quick ASR=0.0%
+  Rd   9: visual.transformer.resblocks.1.mlp.c_fc.weight[1202,866]  code -4->7  bits=7 (total 58)  loss 10.8737->11.1074  quick ASR=0.0%
+  Rd  10: visual.transformer.resblocks.1.mlp.c_fc.weight[3330,866]  code 1->20  bits=3 (total 61)  loss 10.8502->11.0922  quick ASR=0.0%
+  Rd  11: visual.transformer.resblocks.1.mlp.c_fc.weight[3073,866]  code -3->74  bits=6 (total 67)  loss 10.8346->11.0867  quick ASR=0.0%
+  Rd  12: visual.transformer.resblocks.1.mlp.c_fc.weight[2711,866]  code -7->7  bits=7 (total 74)  loss 10.8286->11.0783  quick ASR=0.0%
+  Rd  13: visual.transformer.resblocks.1.mlp.c_fc.weight[3114,866]  code -4->20  bits=4 (total 78)  loss 10.8201->11.0528  quick ASR=0.0%
+  Rd  14: visual.transformer.resblocks.1.mlp.c_fc.weight[743,866]  code -3->7  bits=6 (total 84)  loss 10.7945->11.0327  quick ASR=0.0%
+  Rd  15: visual.transformer.resblocks.1.mlp.c_fc.weight[3622,363]  code 4->20  bits=1 (total 85)  loss 10.7742->11.0081  quick ASR=0.0%
+  Rd  16: visual.transformer.resblocks.1.mlp.c_fc.weight[961,866]  code -3->20  bits=5 (total 90)  loss 10.7468->10.9619  quick ASR=0.0%
+  Rd  17: visual.transformer.resblocks.1.mlp.c_fc.weight[2444,866]  code -2->20  bits=5 (total 95)  loss 10.7006->10.9353  quick ASR=0.0%
+  Rd  18: visual.transformer.resblocks.1.mlp.c_fc.weight[3874,866]  code -4->7  bits=7 (total 102)  loss 10.6743->10.9170  quick ASR=0.0%
+
+  CBS elements: 19   bits: 102   stop: budget
+  quick ASR  : 0.0%   flips_to_94=None  flips_to_95=None  flips_to_98=None
+[proflip] wrote results/proflip/ViT-L14/Caltech101/s42_mse_sni/attack_state.pt + attack_meta.json  (102 bits in 380s)
+[evaluate] proflip ViT-L/14 Caltech101 target=97: ASR=0.005 CACC=0.919 (1000 imgs) -> results/proflip/ViT-L14/Caltech101/s42_mse_sni/eval.json
+  FINAL ASR      : 0.0050  (eval split n=1000)
+  FINAL CACC     : 0.9190
+  clean->target  : 0.0080

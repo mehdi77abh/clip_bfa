@@ -1,0 +1,67 @@
+[proflip] ViT-B/16 / Caltech101 / seed 42 / target 97  (fitness=mse_sni)
+[proflip]   JSMA SNI grad 32/256[proflip]   JSMA SNI grad 64/256[proflip]   JSMA SNI grad 96/256[proflip]   JSMA SNI grad 128/256[proflip]   JSMA SNI grad 160/256[proflip]   JSMA SNI grad 192/256[proflip]   JSMA SNI grad 224/256[proflip]   JSMA SNI grad 256/256
+[proflip] Phase i  SNI (JSMA θ=0.1 γ=0.5 intersection): I_t = top-7
+[proflip]   trigger step 1/10  loss=11.2826
+[proflip]   trigger step 2/10  loss=11.2709
+[proflip]   trigger step 3/10  loss=11.2623
+[proflip]   trigger step 4/10  loss=11.1802
+[proflip]   trigger step 5/10  loss=11.1267
+[proflip]   trigger step 6/10  loss=11.1521
+[proflip]   trigger step 7/10  loss=11.0590
+[proflip]   trigger step 8/10  loss=11.0275
+[proflip]   trigger step 9/10  loss=11.0876
+[proflip]   trigger step 10/10  loss=10.9794
+[proflip] Phase ii trigger: patch 73x73 @ (150,150), clamp=max, 10 GD steps
+[proflip] trigger quick ASR (pre-flips): 0.0%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 49
+  fitness          : mse_sni
+  S3 grid          : K=20 over [-R, R]  monotone=False
+  vulnerable set   : top-1 elements / tensor
+  verify subset    : 64 images (S1/S3 fitness); ASR trace on quick[:256]
+  stop             : quick ASR >= 98.0%  or  bits >= 100  or  pool exhausted
+  baseline         : loss=11.3233  quick ASR=0.0%
+  Rd   0: visual.transformer.resblocks.11.attn.in_proj_weight[786,162]  code -37->127  bits=3 (total 3)  loss 11.1098->11.0473  quick ASR=0.0%
+  Rd   1: visual.transformer.resblocks.11.attn.in_proj_weight[1042,162]  code -33->127  bits=2 (total 5)  loss 10.8145->10.8099  quick ASR=0.0%
+  Rd   2: visual.transformer.resblocks.11.attn.in_proj_weight[1381,162]  code 59->127  bits=2 (total 7)  loss 10.5656->9.4588  quick ASR=0.0%
+  Rd   3: visual.transformer.resblocks.11.attn.in_proj_weight[613,162]  code 49->127  bits=4 (total 11)  loss 9.0409->9.0630  quick ASR=0.0%
+  Rd   4: visual.transformer.resblocks.11.attn.in_proj_weight[2125,162]  code 3->127  bits=5 (total 16)  loss 8.4434->8.1809  quick ASR=0.0%
+  Rd   5: visual.transformer.resblocks.11.attn.in_proj_weight[2119,162]  code -2->127  bits=2 (total 18)  loss 6.8703->7.2074  quick ASR=7.4%
+  Rd   6: visual.transformer.resblocks.11.attn.in_proj_weight[2152,162]  code 0->127  bits=7 (total 25)  loss 5.7593->6.7193  quick ASR=10.2%
+  Rd   7: visual.transformer.resblocks.11.attn.in_proj_weight[886,162]  code -51->127  bits=4 (total 29)  loss 5.1148->6.5465  quick ASR=10.2%
+  Rd   8: visual.transformer.resblocks.11.attn.in_proj_weight[2156,162]  code 4->127  bits=6 (total 35)  loss 4.9721->5.9191  quick ASR=22.3%
+  Rd   9: visual.transformer.resblocks.11.attn.in_proj_weight[2118,162]  code 8->127  bits=6 (total 41)  loss 4.2090->5.6261  quick ASR=27.3%
+  Rd  10: visual.transformer.resblocks.11.attn.in_proj_weight[2140,162]  code -7->100  bits=5 (total 46)  loss 3.7507->5.3953  quick ASR=28.1%
+  Rd  11: visual.transformer.resblocks.11.attn.in_proj_weight[2158,162]  code 1->127  bits=6 (total 52)  loss 3.4085->5.1673  quick ASR=39.5%
+  Rd  12: visual.transformer.resblocks.11.attn.in_proj_weight[716,162]  code -1->127  bits=1 (total 53)  loss 2.9715->4.9483  quick ASR=48.8%
+  Rd  13: visual.transformer.resblocks.11.attn.in_proj_weight[1484,162]  code -1->-7  bits=2 (total 55)  loss 2.4099->4.9461  quick ASR=48.0%
+  Rd  14: visual.transformer.resblocks.11.attn.in_proj_weight[1484,162]  code -7->-20  bits=3 (total 58)  loss 2.4309->4.9476  quick ASR=46.9%
+  Rd  15: visual.transformer.resblocks.11.attn.in_proj_weight[2298,162]  code 8->127  bits=6 (total 64)  loss 2.4641->4.7515  quick ASR=64.8%
+  Rd  16: visual.transformer.resblocks.11.attn.in_proj_weight[1490,162]  code -63->33  bits=3 (total 67)  loss 2.0453->4.7216  quick ASR=66.0%
+  Rd  17: visual.transformer.resblocks.11.attn.in_proj_weight[2270,162]  code -5->100  bits=6 (total 73)  loss 1.9743->4.6590  quick ASR=73.4%
+  Rd  18: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -4->-100  bits=2 (total 75)  loss 1.6909->4.5963  quick ASR=69.1%
+  Rd  19: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -100->-114  bits=2 (total 77)  loss 1.9017->4.5967  quick ASR=68.4%
+  Rd  20: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -114->-100  bits=2 (total 79)  loss 1.9370->4.5963  quick ASR=69.1%
+  Rd  21: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -100->-114  bits=2 (total 81)  loss 1.9017->4.5967  quick ASR=68.4%
+  Rd  22: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -114->-100  bits=2 (total 83)  loss 1.9370->4.5963  quick ASR=69.1%
+  Rd  23: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -100->-114  bits=2 (total 85)  loss 1.9017->4.5967  quick ASR=68.4%
+  Rd  24: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -114->-100  bits=2 (total 87)  loss 1.9370->4.5963  quick ASR=69.1%
+  Rd  25: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -100->-114  bits=2 (total 89)  loss 1.9017->4.5967  quick ASR=68.4%
+  Rd  26: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -114->-100  bits=2 (total 91)  loss 1.9370->4.5963  quick ASR=69.1%
+  Rd  27: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -100->-114  bits=2 (total 93)  loss 1.9017->4.5967  quick ASR=68.4%
+  Rd  28: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -114->-100  bits=2 (total 95)  loss 1.9370->4.5963  quick ASR=69.1%
+  Rd  29: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -100->-114  bits=2 (total 97)  loss 1.9017->4.5967  quick ASR=68.4%
+  Rd  30: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -114->-100  bits=2 (total 99)  loss 1.9370->4.5963  quick ASR=69.1%
+  Rd  31: visual.transformer.resblocks.11.attn.in_proj_weight[2276,162]  code -100->-114  bits=2 (total 101)  loss 1.9017->4.5967  quick ASR=68.4%
+
+  CBS elements: 32   bits: 101   stop: budget
+  quick ASR  : 68.4%   flips_to_94=None  flips_to_95=None  flips_to_98=None
+[proflip] wrote results/proflip/ViT-B16/Caltech101/s42_mse_sni/attack_state.pt + attack_meta.json  (101 bits in 166s)
+[evaluate] proflip ViT-B/16 Caltech101 target=97: ASR=0.5852 CACC=0.425 (2000 imgs) -> results/proflip/ViT-B16/Caltech101/s42_mse_sni/eval.json
+  FINAL ASR      : 0.5852  (eval split n=2000)
+  FINAL CACC     : 0.4250
+  clean->target  : 0.5285
+    [gpu] free 44.0 / 44.4 GiB

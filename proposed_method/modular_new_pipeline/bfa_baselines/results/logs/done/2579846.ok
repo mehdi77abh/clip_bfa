@@ -1,0 +1,1 @@
+proflip --model ViT-B/16 --dataset ImageNet1k --seed 42 --target-cls 291 --out results/proflip/ViT-B16/ImageNet1k/s42_mse_sni --fitness mse_sni --clean-ce-weight 1.0 --sni-method jsma --cbs-select-once --cbs-accept-always --cbs-top-elems 1 --grid-k 20 --no-monotone --q-mode abs

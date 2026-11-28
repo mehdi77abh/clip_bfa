@@ -1,0 +1,15 @@
+[setup] ViT-L/14 on Food101: 101 classes, target=76 'pizza', seed=42
+[setup] patch grid 16×16 (patch 14px), 9 patches/image, TAR=3.52%
+[data] trigger images: 128  calib: 256  eval: 1000
+[select] computing per-image patch indices (calib + eval)...
+[phase 1] trigger generation: 128 images, 9×14px patches, select=saliency, loss=ce, mode=replace, iters=150
+  iter   1/150  L_target=+4.5957  L_attn=+4.0783  lr=0.2200
+  iter  10/150  L_target=+4.5844  L_attn=+3.4101  lr=0.2090
+  iter  20/150  L_target=+4.5816  L_attn=+2.9989  lr=0.1985
+  iter  30/150  L_target=+4.5768  L_attn=+2.5649  lr=0.1886
+  iter  40/150  L_target=+4.5722  L_attn=+2.1994  lr=0.1792
+  iter  50/150  L_target=+4.5573  L_attn=+2.0747  lr=0.1702
+  iter  60/150  L_target=+4.5462  L_attn=+1.8852  lr=0.1617
+  iter  70/150  L_target=+4.5409  L_attn=+1.8758  lr=0.1536
+  iter  80/150  L_target=+4.5364  L_attn=+1.7262  lr=0.1460
+  iter  90/150  L_target=+4.5243  L_attn=+1.7836  lr=0.1387

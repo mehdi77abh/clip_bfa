@@ -1,0 +1,2 @@
+rc=1
+trojvit --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --target-cls 291 --out results/trojvit/SigLIP-B16/ImageNet1k/s42_ce --trojvit-loss ce --p2-rows 1 --p2-clean-weight 0.5

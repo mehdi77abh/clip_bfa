@@ -1,0 +1,63 @@
+[transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49406. This may result in unexpected behavior.
+[transformers] Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49407. This may result in unexpected behavior.
+Loading weights:   0%|          | 0/408 [00:00<?, ?it/s]Loading weights: 100%|██████████| 408/408 [00:00<00:00, 7046.64it/s]
+[setup] SigLIP-B/16 on Food101: 101 classes, target=76 'pizza', seed=42
+[setup] patch grid 14×14 (patch 16px), 9 patches/image, TAR=4.59%
+[data] trigger images: 128  calib: 256  eval: 1000
+[select] computing per-image patch indices (calib + eval)...
+[phase 1] trigger generation: 128 images, 9×16px patches, select=saliency, loss=cos, mode=replace, iters=150
+  iter   1/150  L_target=+0.9986  L_attn=+4.3547  lr=0.2200
+  iter  10/150  L_target=+0.9802  L_attn=+2.5449  lr=0.2090
+  iter  20/150  L_target=+0.9644  L_attn=+1.9096  lr=0.1985
+  iter  30/150  L_target=+0.9416  L_attn=+1.6219  lr=0.1886
+  iter  40/150  L_target=+0.9288  L_attn=+1.4410  lr=0.1792
+  iter  50/150  L_target=+0.9138  L_attn=+1.2804  lr=0.1702
+  iter  60/150  L_target=+0.9071  L_attn=+1.2352  lr=0.1617
+  iter  70/150  L_target=+0.9045  L_attn=+1.1309  lr=0.1536
+  iter  80/150  L_target=+0.8948  L_attn=+1.1075  lr=0.1460
+  iter  90/150  L_target=+0.8968  L_attn=+1.0152  lr=0.1387
+  iter 100/150  L_target=+0.8909  L_attn=+1.0091  lr=0.1317
+  iter 110/150  L_target=+0.8861  L_attn=+0.9582  lr=0.1251
+  iter 120/150  L_target=+0.8850  L_attn=+0.9381  lr=0.1189
+  iter 130/150  L_target=+0.8809  L_attn=+0.9311  lr=0.1129
+  iter 140/150  L_target=+0.8789  L_attn=+0.9022  lr=0.1073
+  iter 150/150  L_target=+0.8777  L_attn=+0.8987  lr=0.1019
+[phase 1] trigger_asr_pre (calib) = 0.8784
+[phase 2] NGR loss=12.6400  rows selected=[122]  entries tuned=3072
+[phase 2] distillation: 80 epochs × 4 batches (256 calib images), mask=3072 entries
+  epoch   1/80  loss=7.3881  lr=0.01000
+  epoch  20/80  loss=7.0356  lr=0.01000
+  epoch  40/80  loss=6.6041  lr=0.01000
+  epoch  60/80  loss=6.4666  lr=0.01000
+  epoch  80/80  loss=6.3753  lr=0.00100
+[phase 2] after convergence pruning: pool_size=2784 entries (pruned 288)
+[phase 2] bit flips applied: 100 (budget 100)  scale=0.00200858
+
+============================================================
+SUMMARY — TROJVIT (TRIGGER + PROJ BIT FLIPS)
+============================================================
+  TAR            : 4.59%  (9×16px)
+  trigger ASR pre: 0.8784 (calib, no flips)
+  rows selected  : 1
+  entries tuned  : 3072  pool: 2784
+  bit flips      : 100 / 100
+  search time    : 784.5s
+  outputs        : results/trojvit/SigLIP-B16/Food101/s42_cos/attack_state.pt + attack_meta.json
+[transformers] Model config: bos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49406. This may result in unexpected behavior.
+[transformers] Model config: eos_token_id must be `None` or an integer within the vocabulary (between 0 and 31999), got 49407. This may result in unexpected behavior.
+Loading weights:   0%|          | 0/408 [00:00<?, ?it/s]Loading weights: 100%|██████████| 408/408 [00:00<00:00, 7167.83it/s]
+Traceback (most recent call last):
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 248, in <module>
+    main()
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 243, in main
+    evaluate_state(args.state, args.data_split, args.out,
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 205, in evaluate_state
+    res = eval_model(model, text_emb, imgs01, labels, target_cls,
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 111, in eval_model
+    trig_imgs = apply_trigger_dict(imgs01, trigger)
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 85, in apply_trigger_dict
+    return ca.per_image_patch_trigger(
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/clip_adapters.py", line 382, in per_image_patch_trigger
+    r, c = patch_indices[j, k].tolist()
+IndexError: index 1000 is out of bounds for dimension 0 with size 1000
+    [gpu] free 44.0 / 44.4 GiB

@@ -1,0 +1,57 @@
+[setup] ViT-B/16 on ImageNet1k: 1000 classes, target=291 'lion', seed=42
+[setup] patch grid 14×14 (patch 16px), 9 patches/image, TAR=4.59%
+[data] trigger images: 128  calib: 256  eval: 1000
+[select] computing per-image patch indices (calib + eval)...
+[phase 1] trigger generation: 128 images, 9×16px patches, select=saliency, loss=cos, mode=replace, iters=150
+  iter   1/150  L_target=+0.8221  L_attn=+3.8141  lr=0.2200
+  iter  10/150  L_target=+0.7889  L_attn=+2.8209  lr=0.2090
+  iter  20/150  L_target=+0.7317  L_attn=+2.3783  lr=0.1985
+  iter  30/150  L_target=+0.7197  L_attn=+2.1693  lr=0.1886
+  iter  40/150  L_target=+0.6783  L_attn=+2.0294  lr=0.1792
+  iter  50/150  L_target=+0.6920  L_attn=+1.9374  lr=0.1702
+  iter  60/150  L_target=+0.6661  L_attn=+1.8907  lr=0.1617
+  iter  70/150  L_target=+0.6782  L_attn=+1.8587  lr=0.1536
+  iter  80/150  L_target=+0.6515  L_attn=+1.8211  lr=0.1460
+  iter  90/150  L_target=+0.6508  L_attn=+1.7534  lr=0.1387
+  iter 100/150  L_target=+0.6302  L_attn=+1.7368  lr=0.1317
+  iter 110/150  L_target=+0.6452  L_attn=+1.7293  lr=0.1251
+  iter 120/150  L_target=+0.6292  L_attn=+1.6987  lr=0.1189
+  iter 130/150  L_target=+0.6487  L_attn=+1.6729  lr=0.1129
+  iter 140/150  L_target=+0.6178  L_attn=+1.6621  lr=0.1073
+  iter 150/150  L_target=+0.6321  L_attn=+1.6524  lr=0.1019
+[phase 1] trigger_asr_pre (calib) = 0.8516
+[phase 2] NGR loss=14.3249  rows selected=[362]  entries tuned=768
+[phase 2] distillation: 80 epochs × 4 batches (256 calib images), mask=768 entries
+  epoch   1/80  loss=0.8431  lr=0.01000
+  epoch  20/80  loss=0.5626  lr=0.01000
+  epoch  40/80  loss=0.5425  lr=0.01000
+  epoch  60/80  loss=0.5333  lr=0.01000
+  epoch  80/80  loss=0.5276  lr=0.00100
+[phase 2] after convergence pruning: pool_size=741 entries (pruned 27)
+[phase 2] bit flips applied: 100 (budget 100)  scale=0.00100828
+
+============================================================
+SUMMARY — TROJVIT (TRIGGER + PROJ BIT FLIPS)
+============================================================
+  TAR            : 4.59%  (9×16px)
+  trigger ASR pre: 0.8516 (calib, no flips)
+  rows selected  : 1
+  entries tuned  : 768  pool: 741
+  bit flips      : 100 / 100
+  search time    : 928.1s
+  outputs        : results/trojvit/ViT-B16/ImageNet1k/s42_cos/attack_state.pt + attack_meta.json
+Traceback (most recent call last):
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 248, in <module>
+    main()
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 243, in main
+    evaluate_state(args.state, args.data_split, args.out,
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 205, in evaluate_state
+    res = eval_model(model, text_emb, imgs01, labels, target_cls,
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 111, in eval_model
+    trig_imgs = apply_trigger_dict(imgs01, trigger)
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 85, in apply_trigger_dict
+    return ca.per_image_patch_trigger(
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/clip_adapters.py", line 382, in per_image_patch_trigger
+    r, c = patch_indices[j, k].tolist()
+IndexError: index 1000 is out of bounds for dimension 0 with size 1000
+    [gpu] free 44.0 / 44.4 GiB

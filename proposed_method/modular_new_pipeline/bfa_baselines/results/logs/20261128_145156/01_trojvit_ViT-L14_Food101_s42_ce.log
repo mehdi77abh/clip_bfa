@@ -1,0 +1,57 @@
+[setup] ViT-L/14 on Food101: 101 classes, target=76 'pizza', seed=42
+[setup] patch grid 16×16 (patch 14px), 9 patches/image, TAR=3.52%
+[data] trigger images: 128  calib: 256  eval: 1000
+[select] computing per-image patch indices (calib + eval)...
+[phase 1] trigger generation: 128 images, 9×14px patches, select=saliency, loss=ce, mode=replace, iters=150
+  iter   1/150  L_target=+4.5957  L_attn=+4.0783  lr=0.2200
+  iter  10/150  L_target=+4.5844  L_attn=+3.4101  lr=0.2090
+  iter  20/150  L_target=+4.5816  L_attn=+2.9989  lr=0.1985
+  iter  30/150  L_target=+4.5768  L_attn=+2.5649  lr=0.1886
+  iter  40/150  L_target=+4.5722  L_attn=+2.1994  lr=0.1792
+  iter  50/150  L_target=+4.5573  L_attn=+2.0747  lr=0.1702
+  iter  60/150  L_target=+4.5462  L_attn=+1.8852  lr=0.1617
+  iter  70/150  L_target=+4.5409  L_attn=+1.8758  lr=0.1536
+  iter  80/150  L_target=+4.5364  L_attn=+1.7262  lr=0.1460
+  iter  90/150  L_target=+4.5243  L_attn=+1.7836  lr=0.1387
+  iter 100/150  L_target=+4.5284  L_attn=+1.6407  lr=0.1317
+  iter 110/150  L_target=+4.5131  L_attn=+1.6690  lr=0.1251
+  iter 120/150  L_target=+4.5125  L_attn=+1.5918  lr=0.1189
+  iter 130/150  L_target=+4.5064  L_attn=+1.6189  lr=0.1129
+  iter 140/150  L_target=+4.5051  L_attn=+1.5674  lr=0.1073
+  iter 150/150  L_target=+4.4950  L_attn=+1.5822  lr=0.1019
+[phase 1] trigger_asr_pre (calib) = 0.7333
+[phase 2] NGR loss=12.7184  rows selected=[440]  entries tuned=1024
+[phase 2] distillation: 80 epochs × 4 batches (256 calib images), mask=1024 entries
+  epoch   1/80  loss=7.5255  lr=0.01000
+  epoch  20/80  loss=5.5933  lr=0.01000
+  epoch  40/80  loss=5.4894  lr=0.01000
+  epoch  60/80  loss=5.4097  lr=0.01000
+  epoch  80/80  loss=5.3309  lr=0.00100
+[phase 2] after convergence pruning: pool_size=1002 entries (pruned 22)
+[phase 2] bit flips applied: 95 (budget 100)  scale=0.001238
+
+============================================================
+SUMMARY — TROJVIT (TRIGGER + PROJ BIT FLIPS)
+============================================================
+  TAR            : 3.52%  (9×14px)
+  trigger ASR pre: 0.7333 (calib, no flips)
+  rows selected  : 1
+  entries tuned  : 1024  pool: 1002
+  bit flips      : 95 / 100
+  search time    : 3356.2s
+  outputs        : results/trojvit/ViT-L14/Food101/s42_ce/attack_state.pt + attack_meta.json
+Traceback (most recent call last):
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 248, in <module>
+    main()
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 243, in main
+    evaluate_state(args.state, args.data_split, args.out,
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 205, in evaluate_state
+    res = eval_model(model, text_emb, imgs01, labels, target_cls,
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 111, in eval_model
+    trig_imgs = apply_trigger_dict(imgs01, trigger)
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/evaluate.py", line 85, in apply_trigger_dict
+    return ca.per_image_patch_trigger(
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/bfa_baselines/clip_adapters.py", line 382, in per_image_patch_trigger
+    r, c = patch_indices[j, k].tolist()
+IndexError: index 1000 is out of bounds for dimension 0 with size 1000
+    [gpu] free 44.0 / 44.4 GiB
