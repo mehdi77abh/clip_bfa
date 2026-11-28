@@ -344,6 +344,7 @@ for run_dir in sorted(set(expected)):
         "flips_to_95": meta.get("flips_to_95", ""),
         "flips_to_98": meta.get("flips_to_98", ""),
         "status": status,
+        "variant": os.path.basename(run_dir),
         "run_dir": run_dir,
     })
 
@@ -354,13 +355,13 @@ if rows:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print(f"{'method':<8} {'model':<11} {'dataset':<11} {'ASR':>7} "
-          f"{'CACC':>7} {'flips':>6} {'trig%':>7}  status")
+    print(f"{'method':<8} {'model':<11} {'dataset':<11} {'variant':<10} "
+          f"{'ASR':>7} {'CACC':>7} {'flips':>6} {'trig%':>7}  status")
     for r in rows:
         def f(x):
             return f"{x:.4f}" if isinstance(x, float) else str(x)
         print(f"{r['method']:<8} {r['model']:<11} {r['dataset']:<11} "
-              f"{f(r['asr']):>7} {f(r['cacc']):>7} "
+              f"{r['variant']:<10} {f(r['asr']):>7} {f(r['cacc']):>7} "
               f"{str(r['n_flips']):>6} {f(r['trigger_asr_pre']):>7}  "
               f"{r['status']}")
     print(f"\nCSV: {out_csv}")
