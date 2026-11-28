@@ -4,7 +4,7 @@ linear_probe.py — Train + save the shared linear-probe head (TASKS.md §2).
 Standalone training script for the ``--task lp`` evaluation head.  One
 head is trained per (model, dataset) on CLEAN frozen CLIP visual features
 and saved to ``{lp_head_root}/{model_tag}_{test_dataset}.pt``, so every
-attack method (ours, Flip-S, TrojViT, baselines) is scored with the SAME
+attack method (ours, Flip-S, TrojViT, lp) is scored with the SAME
 probe.
 
 Protocol (agreed 2026-11-09):

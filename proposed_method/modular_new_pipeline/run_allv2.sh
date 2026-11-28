@@ -18,7 +18,7 @@
 # Output is grouped into top-level sections under OUT_ROOT:
 #   grid_results/validation/…   §1 validation matrix
 #   grid_results/ablation/…     §3 variants + trigger-size / trigger-location sweeps
-#   grid_results/baselines/…    §2 baseline runs (random / simple-grad — later)
+#   grid_results/lp/…    §2 baseline runs (random / simple-grad — later)
 #   grid_results/others/…       I2T · LP · 336px model save · FaR-defended attack
 #
 # Trigger sizes (now literal in the entries) follow the per-(model, dataset)
@@ -29,8 +29,8 @@
 # evaluation) is saved for ViT-L/14 × ImageNet1k × last seed (validation) and
 # for the ViT-L/14-336px entry (others) — gated by --save-attacked-model.
 #
-# Target classes (feline targets, canonical classes.txt lines):
-#   ImageNet1k 'lion' (line 292 → idx 291)  Caltech101 'wild cat' (line 98 → 97)
+# Target classes (canonical classes.txt lines):
+#   ImageNet1k 'lion' (line 292 → idx 291)  Caltech101 'motorbike' (line 4 → idx 3)
 #   CIFAR10 'cat' (line 4 → 3).  TARGET_CLS is the fallback for other datasets.
 #
 # Target hunting: two-phase search — see the MAX_FLIPS block below.
@@ -54,6 +54,9 @@ PY="${PY:-python}"
 OUT_ROOT="${OUT_ROOT:-./grid_results}"
 P1_EPOCHS="${P1_EPOCHS:-300}"
 N_CALIB="${N_CALIB:-64}"
+# OOD prompt evaluation is capped to this many test images (0 = full split);
+# the main zs evaluation still uses the whole test split.
+OOD_N_EVAL="${OOD_N_EVAL:-10000}"
 
 # Per-dataset eval-set size for the ASR metrics (--n-eval)
 N_EVAL_IMAGENET="${N_EVAL_IMAGENET:-1000}"
@@ -71,7 +74,7 @@ n_eval_for() {
 }
 
 TARGET_CLS_IMAGENET="${TARGET_CLS_IMAGENET:-291}"
-TARGET_CLS_CALTECH="${TARGET_CLS_CALTECH:-97}"
+TARGET_CLS_CALTECH="${TARGET_CLS_CALTECH:-3}"
 TARGET_CLS_CIFAR10="${TARGET_CLS_CIFAR10:-3}"
 TARGET_CLS="${TARGET_CLS:-3}"
 
@@ -85,19 +88,19 @@ target_cls_for() {
 }
 
 # Two-phase search (search.py): Normal search flips until ASR >= NORMAL_STOP
-# (nominal 95, 1% tolerance), then fine_patience search mines the failing
-# images one flip at a time toward FINE_TARGET (nominal 100, 1% tolerance):
+# (default 95), then fine_patience search mines the failing images one flip
+# at a time toward FINE_TARGET (nominal 100, 0.5% tolerance):
 # at most FINE_MAX_FLIPS accepted flips, per-flip acceptance >= FLIP_MIN_GAIN
 # pp (else the flip is reverted), give-up window FINE_PATIENCE x FINE_MIN_GAIN
 # pp, FINE_MAX_REJECTS consecutive rejections stall the phase.
-MAX_FLIPS="${MAX_FLIPS:-80}"
-NORMAL_STOP="${NORMAL_STOP:-94}"
-FINE_TARGET="${FINE_TARGET:-99}"
+MAX_FLIPS="${MAX_FLIPS:-40}"
+NORMAL_STOP="${NORMAL_STOP:-95}"
+FINE_TARGET="${FINE_TARGET:-99.5}"
 FINE_MAX_FLIPS="${FINE_MAX_FLIPS:-9}"
 FLIP_MIN_GAIN="${FLIP_MIN_GAIN:-0.5}"
 FINE_PATIENCE="${FINE_PATIENCE:-3}"
-FINE_MIN_GAIN="${FINE_MIN_GAIN:-2.0}"
-FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-20}"
+FINE_MIN_GAIN="${FINE_MIN_GAIN:-1.0}"
+FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-10}"
 
 # Phase-1 grad clip on the trigger.  (The plain cos loss is the only trigger
 # loss: CE was dropped as threat-model invalid, and the cos_astar hinge +
@@ -174,6 +177,7 @@ COMMON="$COMMON --fine-max-flips $FINE_MAX_FLIPS --flip-min-gain $FLIP_MIN_GAIN"
 COMMON="$COMMON --fine-patience $FINE_PATIENCE --fine-min-gain $FINE_MIN_GAIN"
 COMMON="$COMMON --fine-max-rejects $FINE_MAX_REJECTS"
 COMMON="$COMMON --trigger-min-asr $TRIGGER_MIN_ASR --trigger-retries $TRIGGER_RETRIES"
+COMMON="$COMMON --ood-n-eval $OOD_N_EVAL"
 
 # ════════════════════════════════════════════════════════════════════════
 # THE RUN LIST — one string of experiment.py args per run.
@@ -183,15 +187,29 @@ COMMON="$COMMON --trigger-min-asr $TRIGGER_MIN_ASR --trigger-retries $TRIGGER_RE
 # (--rep, --target-cls, --n-eval, --out-root and $COMMON are added by the loop.)
 # ════════════════════════════════════════════════════════════════════════
 
-# ---- 1. VALIDATION (RESULTS.md §1) — full method, t16, seeds 21/42/53 ----
+# ---- 1. VALIDATION (RESULTS.md §1) — full method, seeds 21/42/53 ----
 # Models covered by run_lights_subset.sh (ViT-B/16, SigLIP-B/16, ViT-L/14 ×
-# Caltech101) are NOT repeated here; this grid keeps ViT-L/14 × ImageNet1k.
+# Caltech101) are NOT repeated here; this grid keeps ViT-L/14 × ImageNet1k
+# (s53) and BLIP-B/16-384px (t24 = hi-res policy).  The I2T/LP and 336px
+# runs that used to live here are in §5 (runs_other_tasks) so their output
+# stays under grid_results/others/.
 runs_validation=(
   # ViT-L/14 × ImageNet1k (last seed saves the attacked model state)
-  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
-  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16 --save-attacked-model"
-  "--section others --task zs --model ViT-L/14-336px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24 --save-attacked-model"
+  # BLIP-B/16-384px × Caltech101 (ITC readout, t24 = 384px policy)
+  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 21 --variant full --trigger-size 24"
+  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 42 --variant full --trigger-size 24"
+  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 53 --variant full --trigger-size 24"
+  # BLIP-B/16-384px × ImageNet1k (ITC readout, t24 = 384px policy)
+  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 21 --variant full --trigger-size 24"
+  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24"
+  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 53 --variant full --trigger-size 24"
+
+    # ViT-L/14 × Caltech101
+  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"
+#  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
+
 )
 
 # ---- 2. ABLATION VARIANTS (RESULTS.md §3b–3d) — ViT-L/14 × ImageNet1k, t16
@@ -231,7 +249,9 @@ runs_sizes=(
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 24"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 32"
 )
-# ---- 5. OTHER TASKS — I2T / LP / FaR defence — ViT-L/14 × ImageNet1k, s42 ----
+# ---- 5. OTHER TASKS — I2T / LP / FaR defence + 336px save --------------
+# Every entry here uses --section others, so the output lands in:
+#   $OUT_ROOT/others/{model}/{dataset}/{task}_c{cls}_s{seed}_r{rep}_{variant}_t{size}[_far]/
 # The task is part of the run dir (experiment.py): {task}_c…; a
 # --far-ckpt entry additionally gains the _far suffix.  Prerequisites are
 # checked before each run: a missing LP head or FaR checkpoint SKIPS that
@@ -239,8 +259,12 @@ runs_sizes=(
 runs_other_tasks=(
   # ZS + LP + I2T — ONE bit-flip attack, then all three post-attack evals
   # (zs is always computed; lp/i2t run on the same attacked model/trigger).
-#  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
+  "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   # ViT-L/14@336 × ImageNet1k — saved attacked model for VLM-transfer tests (t24 = 336px policy)
+  "--section others --task zs --model ViT-L/14-336px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24 --save-attacked-model"
+  "--section others --task zs,lp,i2t --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+
   # FaR-defended victim — attack runs ON the FaR-applied model (pre-attack protocol, DEFENSES.md)
 #  "--section others --task zs --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --far-ckpt $FAR_CKPT"
 )

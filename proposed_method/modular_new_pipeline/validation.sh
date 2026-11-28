@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# validation.sh — seed-sensitivity test: ViT-B/16 × Caltech101 ('wild cat'
-# c97), ONE run per seed value.
+# validation.sh — seed-sensitivity test: ViT-B/16 × Caltech101 ('motorbike'
+# c3), ONE run per seed value.
 # ===========================================================================
 # NOT part of the thesis grids: outputs go under ./test_seeds only and
 # --no-aggregate keeps grid_results/runs.csv / summary.csv untouched.
@@ -28,20 +28,20 @@ SEEDS="${SEEDS:-21 42 53 64 77}"
 # ── fixed config (grid protocol) ──
 MODEL="${MODEL:-ViT-B/16}"
 DATASET="${DATASET:-Caltech101}"
-TARGET_CLS="${TARGET_CLS:-97}"
+TARGET_CLS="${TARGET_CLS:-3}"
 TRIG_SIZE="${TRIG_SIZE:-16}"
 P1_EPOCHS="${P1_EPOCHS:-300}"
 N_EVAL="${N_EVAL:-1000}"
 N_CALIB="${N_CALIB:-64}"
 P1_GRAD_CLIP="${P1_GRAD_CLIP:-1.0}"
-MAX_FLIPS="${MAX_FLIPS:-80}"
-NORMAL_STOP="${NORMAL_STOP:-94}"
-FINE_TARGET="${FINE_TARGET:-99}"
+MAX_FLIPS="${MAX_FLIPS:-40}"
+NORMAL_STOP="${NORMAL_STOP:-95}"
+FINE_TARGET="${FINE_TARGET:-99.5}"
 FINE_MAX_FLIPS="${FINE_MAX_FLIPS:-9}"
 FLIP_MIN_GAIN="${FLIP_MIN_GAIN:-0.5}"
 FINE_PATIENCE="${FINE_PATIENCE:-3}"
-FINE_MIN_GAIN="${FINE_MIN_GAIN:-2.0}"
-FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-20}"
+FINE_MIN_GAIN="${FINE_MIN_GAIN:-1.0}"
+FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-10}"
 TRIGGER_MIN_ASR="${TRIGGER_MIN_ASR:-5.0}"
 TRIGGER_RETRIES="${TRIGGER_RETRIES:-3}"
 RESUME="${RESUME:-1}"

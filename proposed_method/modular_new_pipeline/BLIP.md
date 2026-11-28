@@ -92,7 +92,7 @@ A BLIP-2 claim would need a separate re-derivation, not a drop-in.
    the **same** templates for cross-model comparability; note as a fixed
    protocol.  (BLIP's caption-style pretraining may prefer different
    phrasing — a possible ablation, not a default change.)
-4. **Search thresholds** (`NORMAL_STOP=94`, `FINE_TARGET=99`, flip
+4. **Search thresholds** (`NORMAL_STOP=95`, `FINE_TARGET=99.5`, flip
    budgets) are readout-agnostic but were tuned against CLIP's trigger
    base ASR — watch the Phase-A→B entry condition on the first BLIP runs.
 

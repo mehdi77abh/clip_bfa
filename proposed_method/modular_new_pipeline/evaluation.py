@@ -109,7 +109,8 @@ class Evaluator:
             del ec, imgs, labels
         n = max(tot, 1)
         result = dict(cacc=hit_ca / n * 100,
-                      cos_clean=torch.cat(cos_cl).mean().item())
+                      cos_clean=torch.cat(cos_cl).mean().item(),
+                      n=tot)
         if trigger is not None:
             result["asr"] = hit_asr / n * 100
             result["cos_poison"] = torch.cat(cos_po).mean().item()

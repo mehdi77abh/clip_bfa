@@ -476,7 +476,7 @@ no Phase 2/3, paper stopping values 94/100, target-cosine):
 ```bash
 cd bfa_baselines
 ~/miniconda3/envs/vlm_attack/bin/python proflip_pipeline/run.py \
-  --model ViT-B/16 --dataset Caltech101 --task zs --section baselines \
+  --model ViT-B/16 --dataset Caltech101 --task zs --section lp \
   --target-cls 97 --seed 42 --trigger-size 16 \
   --cbs-k 20 --cbs-asr-target 94 --cbs-nmax 100
 ```

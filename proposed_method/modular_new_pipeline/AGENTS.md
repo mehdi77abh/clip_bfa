@@ -38,12 +38,12 @@ gradient fallback.
   ViT-B/16 @ 384²) likewise — run with the `vlm_attack` env (transformers ≥ 5;
   unset `ALL_PROXY`/`all_proxy` — the `socks://` scheme crashes that env's httpx). Phase-4 metrics (ASR@10/@20, Flips→95%)
   and the **two-phase search** (2026-11-13): Normal search until ASR ≥
-  `NORMAL_STOP`=94 (nominal 95, 1% tol.; `MAX_FLIPS`=80 accepted-flip budget),
-  then fine_patience search — one-by-one failure-set mining toward
-  `FINE_TARGET`=99 (nominal 100, 1% tol.), ≤ `FINE_MAX_FLIPS`=9 accepted
-  flips, per-flip acceptance ≥ `FLIP_MIN_GAIN`=0.5pp (else reverted;
-  `FINE_MAX_REJECTS`=20 consecutive rejections stall), give-up window
-  `FINE_PATIENCE`=3 × `FINE_MIN_GAIN`=2pp —
+  `NORMAL_STOP`=95 (`MAX_FLIPS`=40 accepted-flip budget), then fine_patience
+  search — one-by-one failure-set mining toward `FINE_TARGET`=99.5
+  (nominal 100, 0.5% tol.), ≤ `FINE_MAX_FLIPS`=9 accepted flips, per-flip
+  acceptance ≥ `FLIP_MIN_GAIN`=0.5pp (else reverted; `FINE_MAX_REJECTS`=10
+  consecutive rejections stall), give-up window `FINE_PATIENCE`=3 ×
+  `FINE_MIN_GAIN`=1pp —
   best-prefix rollback (`flips_rolled_back`) and checkpoint carry-forward
   are recorded in `bfa_results.json["metrics"]`;
   `--trigger-location` (train+eval at one placement),

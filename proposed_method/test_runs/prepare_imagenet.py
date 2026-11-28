@@ -61,7 +61,7 @@ GB = 1024 ** 3
 
 SCRIPT_DIR = Path(__file__).resolve().parent          # clip_bfa/data
 WORKSPACE = SCRIPT_DIR.parent                          # clip_bfa
-FLIPS_DIR = WORKSPACE / "baselines" / "Flip-S"
+FLIPS_DIR = WORKSPACE / "lp" / "Flip-S"
 
 HINTS = """    Expected flow:
         wget downloads ILSVRC2012_img_{val,train}.tar + ILSVRC2012_devkit_t12.tar.gz

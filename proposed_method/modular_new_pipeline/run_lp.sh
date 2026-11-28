@@ -17,7 +17,7 @@
 #   3. AGGREGATE: runs.csv + summary.csv (LP columns included).
 #
 # Defaults: ViT-L/14 × ImageNet1k, seed 42, target 'lion' (c291), trigger 16,
-# --variant full, --section baselines (RESULTS.md §2 — the LP task is the
+# --variant full, --section lp (RESULTS.md §2 — the LP task is the
 # comparison setting).  The attack protocol is identical to run_all.sh's
 # validation grid (two-phase search, same knobs).
 #
@@ -63,19 +63,19 @@ N_EVAL="${N_EVAL:-1000}"
 P1_GRAD_CLIP="${P1_GRAD_CLIP:-1.0}"
 TRIGGER_MIN_ASR="${TRIGGER_MIN_ASR:-5.0}"
 TRIGGER_RETRIES="${TRIGGER_RETRIES:-3}"
-MAX_FLIPS="${MAX_FLIPS:-80}"
-NORMAL_STOP="${NORMAL_STOP:-94}"
-FINE_TARGET="${FINE_TARGET:-99}"
+MAX_FLIPS="${MAX_FLIPS:-40}"
+NORMAL_STOP="${NORMAL_STOP:-95}"
+FINE_TARGET="${FINE_TARGET:-99.5}"
 FINE_MAX_FLIPS="${FINE_MAX_FLIPS:-9}"
 FLIP_MIN_GAIN="${FLIP_MIN_GAIN:-0.5}"
 FINE_PATIENCE="${FINE_PATIENCE:-3}"
-FINE_MIN_GAIN="${FINE_MIN_GAIN:-2.0}"
-FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-20}"
+FINE_MIN_GAIN="${FINE_MIN_GAIN:-1.0}"
+FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-10}"
 
 # Per-dataset target class (run_all.sh convention): ImageNet1k 'lion' (c291),
-# Caltech101 'wild cat' (c97), CIFAR10 'cat' (c3).
+# Caltech101 'motorbike' (c3), CIFAR10 'cat' (c3).
 TARGET_CLS_IMAGENET="${TARGET_CLS_IMAGENET:-291}"
-TARGET_CLS_CALTECH="${TARGET_CLS_CALTECH:-97}"
+TARGET_CLS_CALTECH="${TARGET_CLS_CALTECH:-3}"
 TARGET_CLS_CIFAR10="${TARGET_CLS_CIFAR10:-3}"
 TARGET_CLS="${TARGET_CLS:-3}"
 

@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# run_baselines.sh — old baseline grid for the `implemented/` suite.
+# run_baselines.sh — TrojViT + ProFlip grid for the `implemented/` suite.
 #
-# Grid (same as bfa_baselines/run_baselines.sh):
-#   3 models x 3 datasets x 4 variants (TrojViT ce/cos, ProFlip mse_sni/cos)
-#   + Flip-S per cell when INCLUDE_FLIPS=1.
+# Grid: 3 models x 3 datasets x 4 variants
+#   TrojViT  --trojvit-loss ce / cos
+#   ProFlip  --fitness mse_sni / cos
+# = 36 runs.
 #
-# TrojViT and ProFlip are implemented in this folder.  Flip-S is launched
-# through attack_flips.py -> baselines/Flip-S/target-clip/flip_s_clip_v2.py,
-# but v2 does not yet emit attack_state.pt; INCLUDE_FLIPS is therefore 0 by
-# default.  Set INCLUDE_FLIPS=1 after adding the v2 state export.
+# Flip-S is NOT part of this runner.  Run it separately with
+#   lp/Flip-S/target-clip/flip_s_clip_v2.py
+# (see that script's --stage/--head/--valdir/--classnames options).
 #
 # Usage (activate the vlm_attack env first):
 #   bash run_baselines.sh
 #   PYTHON=/path/to/python bash run_baselines.sh
 #   DEVICE=cpu bash run_baselines.sh
 #   ONLY_MODEL='ViT-B/16' ONLY_DATASET=Caltech101 bash run_baselines.sh
+#   ONLY_METHOD=trojvit bash run_baselines.sh
 #   DRY_RUN=1 bash run_baselines.sh            # print commands only
 #   RESUME=0 bash run_baselines.sh             # rerun completed runs
-#   INCLUDE_FLIPS=1 bash run_baselines.sh      # after v2 state export is done
 #   KEEP_STATE=1 bash run_baselines.sh         # keep attack_state.pt
 #
 # A run is DONE only when attack_state.pt + eval.json exist.  Logs stream to
@@ -33,7 +33,6 @@ SPLIT="$HERE/data_split.json"
 DEVICE="${DEVICE:-cuda}"
 RESUME="${RESUME:-1}"
 EVAL_N="${EVAL_N:-2000}"
-INCLUDE_FLIPS="${INCLUDE_FLIPS:-0}"
 DRY_RUN="${DRY_RUN:-0}"
 KEEP_STATE="${KEEP_STATE:-0}"
 ONLY_MODEL="${ONLY_MODEL:-}"
@@ -47,11 +46,6 @@ TROJVIT_PATCH_SELECT="${TROJVIT_PATCH_SELECT:-saliency}"
 TROJVIT_ATTEN_WEIGHT="${TROJVIT_ATTEN_WEIGHT:-1.0}"
 TROJVIT_QUICK_N="${TROJVIT_QUICK_N:-256}"
 VICTIM_QUANT="${VICTIM_QUANT:-surface}"
-
-if [[ "$INCLUDE_FLIPS" != "0" && "$INCLUDE_FLIPS" != "1" ]]; then
-  echo "ERROR: INCLUDE_FLIPS must be 0 or 1" >&2
-  exit 1
-fi
 
 MODELS=("ViT-B/16" "ViT-L/14" "SigLIP-B/16")
 DATASETS=("Caltech101:97" "ImageNet1k:291" "Food101:76")
@@ -70,9 +64,6 @@ PY_BIN="$(command -v "$PY")" || {
 for f in run_method.py evaluate.py attack_trojvit.py attack_proflip.py; do
   [[ -f "$HERE/$f" ]] || { echo "ERROR: missing $HERE/$f" >&2; exit 1; }
 done
-[[ -f "$HERE/attack_flips.py" ]] || {
-  echo "WARNING: attack_flips.py missing; Flip-S cannot run" >&2
-}
 if [[ "$DRY_RUN" != "1" ]]; then
   if ! "$PY" -c "import torch, torchvision" >/dev/null 2>&1; then
     echo "ERROR: '$PY' cannot import torch/torchvision." >&2
@@ -84,7 +75,6 @@ fi
 echo "Using python : $PY_BIN"
 echo "Device       : $DEVICE"
 echo "Eval images  : $EVAL_N (0 = frozen 1000; 2000 = eval+eval_extra)"
-echo "Flip-S       : $([[ "$INCLUDE_FLIPS" == "1" ]] && echo enabled || echo disabled)"
 echo "Dry run      : $DRY_RUN"
 cd "$HERE"
 
@@ -100,7 +90,7 @@ n_models=${#MODELS[@]}
 n_datasets=${#DATASETS[@]}
 [[ -n "$ONLY_MODEL" ]] && n_models=1
 [[ -n "$ONLY_DATASET" ]] && n_datasets=1
-per_cell=$(( 4 + INCLUDE_FLIPS ))
+per_cell=4
 if [[ -n "$ONLY_METHOD" ]]; then per_cell=1; fi
 total=$(( n_models * n_datasets * per_cell ))
 idx=0
@@ -287,9 +277,6 @@ for model in "${MODELS[@]}"; do
         --fitness mse_sni
     run_one proflip "$model" "$dataset" "$target" "_cos" \
         --fitness cos
-    if [[ "$INCLUDE_FLIPS" == "1" ]]; then
-      run_one flips "$model" "$dataset" "$target" ""
-    fi
   done
 done
 
@@ -318,7 +305,7 @@ for run_dir in sorted(set(expected)):
     cat = ev.get("clean_as_target")
     trig = meta.get("trigger_asr_pre")
     if trig is not None and method != "proflip":
-        trig = trig * 100.0          # TrojViT/flips store a fraction
+        trig = trig * 100.0          # TrojViT stores a fraction
     n_flips = meta.get("n_flips", ev.get("n_flips", ""))
     if not ev:
         status = "NO-EVAL"

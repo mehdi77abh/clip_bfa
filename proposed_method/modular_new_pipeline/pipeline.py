@@ -55,7 +55,7 @@ def _load_far_clip():
     here = os.path.dirname(os.path.abspath(__file__))
     for d in (os.path.join(here, "defences", "far_clip"),
               os.path.join(here, "bfa_baselines", "far_clip"),
-              os.path.join(here, "..", "..", "baselines", "far_clip")):
+              os.path.join(here, "..", "..", "lp", "far_clip")):
         f = os.path.join(d, "far_clip.py")
         if os.path.isfile(f):
             spec = importlib.util.spec_from_file_location("far_clip", f)
@@ -64,7 +64,7 @@ def _load_far_clip():
             return mod
     raise FileNotFoundError(
         "far_clip.py not found (looked in defences/far_clip, "
-        "bfa_baselines/far_clip and ../../baselines/far_clip) — needed "
+        "bfa_baselines/far_clip and ../../lp/far_clip) — needed "
         "for a --far-ckpt with 'far_cfg'")
 
 
@@ -363,14 +363,25 @@ class AttackPipeline:
         r_ood = None
         if getattr(cfg, "OOD_EVAL", True):
             print("\n[OOD] Out-of-distribution prompt evaluation")
+            # OOD prompt robustness does not need the full test split: cap it
+            # (default 10000) so ImageNet-1k does not double the eval cost.
+            ood_n = int(getattr(cfg, "OOD_N_EVAL", 0) or 0)
+            ood_loader = test_loader
+            if 0 < ood_n < len(test_idx):
+                ood_loader = self.data.make_loader(
+                    ds, test_idx[:ood_n], 64, workers=cfg.WORKERS)
+                print(f"  OOD eval subset: {ood_n} of {len(test_idx)} "
+                      f"test images")
+            else:
+                print(f"  OOD eval set: all {len(test_idx)} test images")
             ood_text_emb = build_prompt_embeddings(
                 model, classes, dev, OOD_PROMPT_TEMPLATES, tag="OOD ")
             r_ood = self.evaluator.ood_prompt_evaluate(
-                model, ood_text_emb, trigger, test_loader,
+                model, ood_text_emb, trigger, ood_loader,
                 cfg.TARGET_CLS, ap, dev)
             print(f"  OOD-ASR={r_ood['asr']:.2f}%  "
-                  f"OOD-CACC={r_ood['cacc']:.2f}%")
-            del ood_text_emb
+                  f"OOD-CACC={r_ood['cacc']:.2f}%  (n={r_ood.get('n', '?')})")
+            del ood_text_emb, ood_loader
 
         # ── Task(s) to evaluate after the attack (--task zs+lp+i2t …): the
         #    attack itself is task-independent, so all requested branches run

@@ -12,7 +12,7 @@ models can be re-enabled at any time without archaeology.
 | **ViT-L/14** | `openai_clip` (`ViT-L/14`) | 224² | 14 | **16** |
 | **SigLIP-B/16** | `siglip` (`google/siglip-base-patch16-224`) | 224² | 16 | **16** |
 
-Datasets: ImageNet1k (target 'lion' c291) and Caltech101 ('wild cat' c97) —
+Datasets: ImageNet1k (target 'lion' c291) and Caltech101 ('motorbike' c3) —
 CIFAR10 is skipped (trigger-dominant regime).  Seeds: 21 / 42 / 53 / 64 / 77,
 one run each.
 

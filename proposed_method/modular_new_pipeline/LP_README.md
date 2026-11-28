@@ -96,7 +96,7 @@ incl. the held-out test top-1/top-5).
 ```bash
 python experiment.py --model ViT-L/14 --dataset ImageNet1k \
     --task lp --target-cls 291 --seed 42 \
-    --variant full --trigger-size 16 --section baselines
+    --variant full --trigger-size 16 --section linear_probe
 # the head is derived automatically; override with --lp-head PATH
 ```
 

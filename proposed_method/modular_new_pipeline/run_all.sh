@@ -4,7 +4,7 @@
 # Output is grouped into 3 top-level sections under OUT_ROOT:
 #   grid_results/validation/…   §1 validation matrix
 #   grid_results/ablation/…     §3 variants + trigger-size / trigger-location sweeps
-#   grid_results/baselines/…    §2 baseline runs (random / simple-grad — later)
+#   grid_results/lp/…    §2 baseline runs (random / simple-grad — later)
 #
 # Grids:
 #   validation   : MODELS × DATASETS × SEEDS × REPS rounds per config
@@ -55,11 +55,11 @@ n_eval_for() {
     esac
 }
 
-# Per-dataset target class (feline targets, canonical classes.txt lines):
-#   ImageNet1k 'lion' (line 292 → idx 291)  Caltech101 'wild cat' (line 98 → 97)
+# Per-dataset target class (canonical classes.txt lines):
+#   ImageNet1k 'lion' (line 292 → idx 291)  Caltech101 'motorbike' (line 4 → idx 3)
 #   CIFAR10 'cat' (line 4 → 3).  TARGET_CLS is the fallback for other datasets.
 TARGET_CLS_IMAGENET="${TARGET_CLS_IMAGENET:-291}"
-TARGET_CLS_CALTECH="${TARGET_CLS_CALTECH:-97}"
+TARGET_CLS_CALTECH="${TARGET_CLS_CALTECH:-3}"
 TARGET_CLS_CIFAR10="${TARGET_CLS_CIFAR10:-3}"
 TARGET_CLS="${TARGET_CLS:-3}"
 
@@ -110,19 +110,19 @@ trig_size_for() {
     fi
 }
 # Two-phase search (search.py): Normal search flips until ASR >= NORMAL_STOP
-# (nominal 95, 1% tolerance), then fine_patience search mines the failing
-# images one flip at a time toward FINE_TARGET (nominal 100, 1% tolerance):
+# (default 95), then fine_patience search mines the failing images one flip
+# at a time toward FINE_TARGET (nominal 100, 0.5% tolerance):
 # at most FINE_MAX_FLIPS accepted flips, per-flip acceptance >= FLIP_MIN_GAIN
 # pp (else the flip is reverted), give-up window FINE_PATIENCE x FINE_MIN_GAIN
 # pp, FINE_MAX_REJECTS consecutive rejections stall the phase.
-MAX_FLIPS="${MAX_FLIPS:-80}"
-NORMAL_STOP="${NORMAL_STOP:-94}"
-FINE_TARGET="${FINE_TARGET:-99}"
+MAX_FLIPS="${MAX_FLIPS:-40}"
+NORMAL_STOP="${NORMAL_STOP:-95}"
+FINE_TARGET="${FINE_TARGET:-99.5}"
 FINE_MAX_FLIPS="${FINE_MAX_FLIPS:-9}"
 FLIP_MIN_GAIN="${FLIP_MIN_GAIN:-0.5}"
 FINE_PATIENCE="${FINE_PATIENCE:-3}"
-FINE_MIN_GAIN="${FINE_MIN_GAIN:-2.0}"
-FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-20}"
+FINE_MIN_GAIN="${FINE_MIN_GAIN:-1.0}"
+FINE_MAX_REJECTS="${FINE_MAX_REJECTS:-10}"
 
 # Phase-1 grad clip on the trigger.  (The plain cos loss is the only trigger
 # loss: CE was dropped as threat-model invalid, and the cos_astar hinge +

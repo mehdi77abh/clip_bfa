@@ -1930,9 +1930,9 @@ def parse_args():
                           "lp = linear-probe (needs a trained probe head) | "
                           "i2t = image-to-text retrieval (future — see TASKS.md)")
     sel.add_argument("--section", default="validation",
-                     choices=["validation", "baselines", "ablation"],
+                     choices=["validation", "lp", "ablation"],
                      help="results section — top-level output group "
-                          "(default: validation; baselines/ablation for the "
+                          "(default: validation; lp/ablation for the "
                           "comparison and ablation grids)")
     sel.add_argument("--seed", type=int, default=42,
                      help="random seed (default: 42)")
@@ -2493,7 +2493,7 @@ linear_probe.py — Train + save the shared linear-probe head (TASKS.md §2).
 Standalone training script for the ``--task lp`` evaluation head.  One
 head is trained per (model, dataset) on CLEAN frozen CLIP visual features
 and saved to ``{lp_head_root}/{model_tag}_{test_dataset}.pt``, so every
-attack method (ours, Flip-S, TrojViT, baselines) is scored with the SAME
+attack method (ours, Flip-S, TrojViT, lp) is scored with the SAME
 probe.
 
 Protocol (agreed 2026-11-09):
@@ -2938,7 +2938,7 @@ Sources:
     image-holding categories only), cleaned through CALTECH101_RENAMES
     exactly like data.py does.
   * CIFAR10 / ImageNet1k — BadCLIP-DualEmbedding's class lists
-    (../baselines/BadCLIP-DualEmbedding/data/...) used VERBATIM, so our
+    (../lp/BadCLIP-DualEmbedding/data/...) used VERBATIM, so our
     class names match that baseline's evaluation.
 
 Usage:
@@ -2952,7 +2952,7 @@ import sys
 PACKAGE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_DIR = os.path.dirname(PACKAGE_DIR)          # proposed_method/
 REPO_DIR = os.path.dirname(PROJECT_DIR)             # clip_bfa/
-BADCLIP_DATA = os.path.join(REPO_DIR, "baselines", "BadCLIP-DualEmbedding", "data")
+BADCLIP_DATA = os.path.join(REPO_DIR, "lp", "BadCLIP-DualEmbedding", "data")
 
 sys.path.insert(0, PACKAGE_DIR)
 from config import load_registry, resolve_path   # noqa: E402

@@ -32,7 +32,7 @@ What was wrong in the original port
    paper; ``auto`` also works for shorter runs.
 6. **Consistent victim quantisation.**  ``--victim-quant surface`` (default)
    quantises the whole 2-D vision surface (attention + MLP + projection) to
-   int8, like the other baselines, and saves the clean quantised tensors in
+   int8, like the other lp, and saves the clean quantised tensors in
    ``clean_param_overrides`` so the evaluator can report pre-flip and post-flip
    metrics on the *same* victim.  ``proj`` and ``float`` modes are available
    for the original / non-quantised scope.

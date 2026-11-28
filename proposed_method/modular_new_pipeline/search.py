@@ -19,21 +19,20 @@ ASR is already ≥ 95%).
 Two-phase search (2026-11-13 redesign):
 
 * **Normal search** — greedy flips (hybrid ranking, score gate, drift
-  penalty) until ASR ≥ ``cfg.NORMAL_STOP`` (default 94; nominal goal 95
-  with 1% tolerance), or the run ends: ``cfg.MAX_FLIPS`` accepted flips
-  (default 80), plateau, no candidates — the fine phase is then NOT
-  entered.
+  penalty) until ASR ≥ ``cfg.NORMAL_STOP`` (default 95), or the run ends:
+  ``cfg.MAX_FLIPS`` accepted flips (default 40), plateau, no candidates —
+  the fine phase is then NOT entered.
 * **fine_patience search** — entered only from ≥ ``cfg.NORMAL_STOP``:
   one-by-one failure-set mining (the ranking is rebuilt after every
   accepted flip on the still-failing eval images) toward
-  ``cfg.FINE_TARGET`` (default 99; nominal 100 with 1% tolerance).  At
+  ``cfg.FINE_TARGET`` (default 99.5; nominal 100 with 0.5% tolerance).  At
   most ``cfg.FINE_MAX_FLIPS`` accepted flips (default 9) regardless of
   ``cfg.MAX_FLIPS``.  Each candidate must gain ≥ ``cfg.FLIP_MIN_GAIN`` pp
   ASR (default 0.5) to be accepted — otherwise it is reverted and the
   next candidate is tried (rejected attempts cost no flip budget; after
   ``cfg.FINE_MAX_REJECTS`` consecutive rejections the phase stalls).
   Give-up window: every ``cfg.FINE_PATIENCE`` accepted flips (default 3)
-  the ASR must have gained ≥ ``cfg.FINE_MIN_GAIN`` pp (default 2.0) over
+  the ASR must have gained ≥ ``cfg.FINE_MIN_GAIN`` pp (default 1.0) over
   the window start — otherwise the search gives up.
 
 Best-prefix rollback: at the end, flips after the best-ASR prefix are
@@ -179,11 +178,11 @@ class GreedySearcher:
 
         # ── Two-phase search (2026-11-13 redesign) ──────────────────────
         # Phase A "Normal search": greedy flips until ASR ≥ cfg.NORMAL_STOP
-        # (nominal goal 95, 1% tolerance) or the run ends (MAX_FLIPS accepted
-        # flips / plateau / no candidates — fine phase NOT entered).
+        # (default 95%) or the run ends (MAX_FLIPS accepted flips / plateau /
+        # no candidates — fine phase NOT entered).
         # Phase B "fine_patience search" (entered only from ≥ NORMAL_STOP):
         # one-by-one failure-set mining toward cfg.FINE_TARGET (nominal 100,
-        # 1% tolerance); at most cfg.FINE_MAX_FLIPS accepted flips regardless
+        # 0.5% tolerance); at most cfg.FINE_MAX_FLIPS accepted flips regardless
         # of MAX_FLIPS; each candidate must gain ≥ cfg.FLIP_MIN_GAIN pp ASR to
         # be accepted, else it is reverted and the next candidate is tried
         # (rejected attempts are free; cfg.FINE_MAX_REJECTS consecutive

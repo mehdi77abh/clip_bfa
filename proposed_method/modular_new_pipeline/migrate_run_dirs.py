@@ -19,7 +19,7 @@ import shutil
 
 def migrate(root):
     moves = 0
-    for section in ("validation", "ablation", "baselines"):
+    for section in ("validation", "ablation", "lp"):
         base = os.path.join(root, section)
         if not os.path.isdir(base):
             continue
@@ -46,7 +46,7 @@ def migrate(root):
             moves += 1
 
     # clean up the emptied scaffold dirs (only empty ones are removed)
-    for section in ("validation", "ablation", "baselines"):
+    for section in ("validation", "ablation", "lp"):
         base = os.path.join(root, section)
         if os.path.isdir(base):
             for dirpath, _dirnames, _filenames in os.walk(base, topdown=False):

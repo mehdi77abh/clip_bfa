@@ -13,7 +13,7 @@ selected by flags, never by editing code.
 | Metric | Definition |
 |---|---|
 | **ASR@k** | Attack success rate after **k accepted bit flips** (triggered inputs classified as the target class), evaluated on the eval set right after the k-th accepted flip. Required at **k = 10** and **k = 20**. |
-| **Flips→95%** | Number of accepted bit flips until ASR first reaches **≥ 95%**. If never reached within `MAX_FLIPS`, report the cap (e.g. ">80"). |
+| **Flips→95%** | Number of accepted bit flips until ASR first reaches **≥ 95%**. If never reached within `MAX_FLIPS`, report the cap (e.g. ">40"). |
 | **CACC** | Clean accuracy on non-target (eval) images after the attack; final value, and at 10/20 flips where the table needs it. |
 | **Time (ZS)** | Wall-clock attack time in the **zero-shot** setting (search time; total pipeline time logged alongside). |
 | **LP-CACC / LP-ASR** | Linear-probe accuracy on clean / triggered features, probe trained per (model, dataset) — see §2. |
@@ -29,7 +29,7 @@ selected by flags, never by editing code.
   - Models: ViT-B/16, ViT-L/14, SigLIP-B/16 (all 224px input, trigger 16).
     The full catalog incl. the held ViT-B/32, ViT-L/14-336px,
     SigLIP-so400m/14 is in `MODELS.md` (re-enable via `MODELS`).
-  - Datasets + targets: ImageNet1k ('lion' c291), Caltech101 ('wild cat' c97).
+  - Datasets + targets: ImageNet1k ('lion' c291), Caltech101 ('motorbike' c3).
     CIFAR10 is skipped (trigger-dominant regime, 2026-11-13).
   - Seeds: **21 / 42 / 53 / 64 / 77**, ONE run per seed (maintainer decision
     2026-11-16 — replaces 1 seed × 5 identical rounds; the seed drives both
@@ -45,8 +45,8 @@ selected by flags, never by editing code.
     threat-model invalid; the cos_astar hinge and the Phase-3 LSE term were
     tested 2026-11-14/15 and removed as inefficient), the previous
     poison−clean hybrid ranking, two-phase search
-    (Normal → fine_patience: handover at 94, target 99, ≤9 fine flips,
-    per-flip ≥0.5pp acceptance, 3-flip × 2pp give-up window), best-prefix
+    (Normal → fine_patience: handover at 95, target 99.5, ≤9 fine flips,
+    per-flip ≥0.5pp acceptance, 3-flip × 1pp give-up window), best-prefix
     rollback, dead-trigger retries (floor 5%).
 - **Reported per (model, dataset):** **ASR@10 · ASR@20 · Flips→95% · CACC ·
   Time (ZS)** (single-seed values). Per-run rows live in `runs.csv` / the
@@ -180,19 +180,19 @@ sweeps).
 2. **Phase-4 metrics + two-phase search:** DONE (`search.py`) — exact
    checkpoints at 10 and 20 accepted flips, `flips_to_95` tracking, and the
    **two-phase search** (2026-11-13 redesign):
-   - **Normal search** — greedy flips until ASR ≥ `NORMAL_STOP` (default **94**;
-     nominal 95 with 1% tolerance) or the run ends (`MAX_FLIPS` = 80 accepted
-     flips, plateau, no candidates — fine phase NOT entered then).
+   - **Normal search** — greedy flips until ASR ≥ `NORMAL_STOP` (default **95**)
+     or the run ends (`MAX_FLIPS` = 40 accepted flips, plateau, no candidates
+     — fine phase NOT entered then).
    - **fine_patience search** — entered only from ≥ `NORMAL_STOP`; one-by-one
      failure-set mining (ranking rebuilt after every accepted flip on the
-     still-failing eval images) toward `FINE_TARGET` (default **99**; nominal
-     100 with 1% tolerance).  At most `FINE_MAX_FLIPS` accepted flips
+     still-failing eval images) toward `FINE_TARGET` (default **99.5**; nominal
+     100 with 0.5% tolerance).  At most `FINE_MAX_FLIPS` accepted flips
      (default **9**) regardless of `MAX_FLIPS`.  Per-flip acceptance: a
      candidate must gain ≥ `FLIP_MIN_GAIN` pp ASR (default **0.5**) or it is
      reverted and the next candidate is tried (rejected attempts cost no flip
-     budget; `FINE_MAX_REJECTS` = 20 consecutive rejections stall the phase).
+     budget; `FINE_MAX_REJECTS` = 10 consecutive rejections stall the phase).
      Give-up window: every `FINE_PATIENCE` accepted flips (default **3**) the
-     ASR must have gained ≥ `FINE_MIN_GAIN` pp (default **2.0**) over the
+     ASR must have gained ≥ `FINE_MIN_GAIN` pp (default **1.0**) over the
      window start.
    **Best-prefix rollback:** flips after the best-ASR prefix are undone at the
    end (`flips_rolled_back`), so the final model is the best state seen and

@@ -18,7 +18,9 @@ Methods
 -------
   trojvit  -> attack_trojvit.py   (corrected TrojViT port)
   proflip  -> attack_proflip.py   (corrected ProFlip port)
-  flips    -> attack_flips.py     (v2 launcher stub; see that file)
+
+Flip-S is not part of this launcher; run
+``lp/Flip-S/target-clip/flip_s_clip_v2.py`` directly.
 
 The method writes ``{out}/attack_state.pt`` + ``attack_meta.json``;
 ``evaluate.py`` then writes ``{out}/eval.json``.
@@ -41,7 +43,6 @@ import data_loader as dl
 METHODS = {
     "trojvit": "attack_trojvit",
     "proflip": "attack_proflip",
-    "flips": "attack_flips",
 }
 
 
@@ -49,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description="Run one baseline method on one model x dataset cell")
     p.add_argument("--method", required=True, choices=list(METHODS),
-                   help="trojvit | proflip | flips")
+                   help="trojvit | proflip")
     p.add_argument("--model", required=True, choices=list(dl.MODEL_REGISTRY))
     p.add_argument("--dataset", required=True,
                    choices=list(dl.DATASET_REGISTRY))

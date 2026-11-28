@@ -1,20 +1,22 @@
-# Implemented baseline suite (TrojViT / ProFlip / Flip-S-v2 launcher)
+# Implemented baseline suite (TrojViT / ProFlip)
 
 Self-contained baseline suite for CLIP zero-shot victims. The original
 `proposed_method/.../bfa_baselines/` files are **not modified**.
+
+Flip-S is **not** part of this runner. Run it separately with
+`baselines/Flip-S/target-clip/flip_s_clip_v2.py`.
 
 ```
 implemented/
   data_loader.py      # models, datasets, frozen splits, text heads
   evaluate.py         # shared ASR/CACC evaluator (+ pre/post-flip)
-  run_method.py       # one entry point: --method {trojvit,proflip,flips}
+  run_method.py       # one entry point: --method {trojvit,proflip}
   attack_trojvit.py   # corrected TrojViT port
   attack_proflip.py   # corrected ProFlip port
-  attack_flips.py     # Flip-S v2 launcher (state export TODO)
   clip_adapters.py    # model/dataset/quantisation plumbing (copy)
   data_split.json     # frozen splits (copy)
   class_texts/        # prompt class-name lists (copy)
-  run_baselines.sh    # old model x dataset grid
+  run_baselines.sh    # TrojViT + ProFlip model x dataset grid
 ```
 
 All commands below are run from this folder.
@@ -36,30 +38,28 @@ python evaluate.py \
     --eval-n 2000
 ```
 
-Whole grid (old baseline grid):
+Whole grid (TrojViT + ProFlip):
 
 ```bash
 # activate the vlm_attack env first
 bash run_baselines.sh
 # or: PYTHON=/path/to/vlm_attack/bin/python bash run_baselines.sh
 # or: DEVICE=cpu ONLY_MODEL='ViT-B/16' ONLY_DATASET=Caltech101 bash run_baselines.sh
+# or: ONLY_METHOD=trojvit bash run_baselines.sh
 # or: DRY_RUN=1 bash run_baselines.sh          # print commands only
 # or: RESUME=0 bash run_baselines.sh           # rerun completed runs
 ```
 
 The grid is **3 models** (ViT-B/16, ViT-L/14, SigLIP-B/16) × **3 datasets**
-(Caltech101, ImageNet1k, Food101) × **4 variants**:
+(Caltech101, ImageNet1k, Food101) × **4 variants** = **36 runs**:
 
 | method | variants | run dir suffix |
 |---|---|---|
 | TrojViT | `--trojvit-loss ce` / `cos` | `s42_ce`, `s42_cos` |
 | ProFlip | `--fitness mse_sni` / `cos` | `s42_mse_sni`, `s42_cos` |
-| Flip-S | one | `s42` |
 
-**Flip-S is disabled by default** (`INCLUDE_FLIPS=0`). `attack_flips.py` is a
-launcher for `baselines/Flip-S/target-clip/flip_s_clip_v2.py`; v2 runs but
-does not yet save the attacked model/trigger/flip log, so it cannot feed
-`evaluate.py`. Add the state export there and rerun with `INCLUDE_FLIPS=1`.
+Flip-S is run separately with v2; its outputs are not part of this
+`summary.csv` unless you adapt v2 to the `attack_state.pt` schema.
 
 `run_baselines.sh` writes logs to `results/logs/<timestamp>/`, per-run
 `attack_meta.json` + `eval.json`, and `results/summary.csv`. A run is DONE
@@ -207,41 +207,13 @@ misrepresented as “TrojViT exactly as published”.
 
 ---
 
-## Flip-S (launcher; state export TODO)
+## Flip-S
 
-`attack_flips.py` is deliberately a **launcher**, not a port. It maps
-`--model/--dataset/--target-cls` to v2's CLI and runs:
-
-```
-baselines/Flip-S/target-clip/flip_s_clip_v2.py --stage all --head zeroshot \
-    --model … --target-class … --valdir … --classnames …
-```
-
-v2 then exits after printing its final metrics and does **not** save the
-attacked model, trigger, or flip log, so this launcher stops with a clear
-message rather than fabricating an `attack_state.pt`. To finish the
-integration:
-
-1. Add a `--save-state PATH` path to v2 (covers both normal end and the
-   early `target_bit` exit in `bitflip_attack`).
-2. At that point write:
-   * `param_overrides` — dequantized final `CB * SCB / 127` for every
-     quantized surface tensor, under the original CLIP parameter names
-     (`visual.transformer.resblocks.{i}.attn.in_proj_weight`,
-     `…attn.out_proj.weight`, `…mlp.c_fc.weight`, `…mlp.c_proj.weight`);
-   * `clean_param_overrides` — the same tensors before any flip;
-   * `trigger` — `{"kind": "single", "delta01": trigger, "mask": mask,
-     "mode": "replace"}`;
-   * `flip_log` — one row per accepted bit from `changed_bit`.
-3. Point `attack_flips.py` at that output (or let it pass `--save-state
-   {out}/attack_state.pt`) and set `INCLUDE_FLIPS=1` in
-   `run_baselines.sh`.
-
-Two v2 caveats for the comparison: it uses its own ImageNet-style `ImageFolder`
-split (`--valdir`) rather than `data_split.json`, and it ignores `--device`
-(CUDA hardcoded). If the Flip-S rows must use the frozen suite splits, the
-state converter should also map its eval indices or the launcher should pass a
-folder containing exactly the suite split.
+Flip-S is outside this runner. Run
+`baselines/Flip-S/target-clip/flip_s_clip_v2.py` directly (its own
+`--stage/--head/--valdir/--classnames` options); it does not emit the
+`attack_state.pt` schema used here, so its rows are not part of
+`run_baselines.sh` or `results/summary.csv`.
 
 ---
 
@@ -256,17 +228,27 @@ folder containing exactly the suite split.
 * Exact flip accounting: after a 6-bit/3-entry run, **0 of 393,213
   non-flipped projection entries changed**; the only differences are the
   flipped entries.
-* End-to-end smoke runs on ViT-B/32 (CPU) with `surface`, `proj`, and `float`
-  victim quantisation, and with `per_image` and `fixed` placement. The
-  evaluator reports `pre_flip` and post-flip metrics.
+* End-to-end TrojViT smoke runs: ViT-B/32 with `surface`, `proj`, and
+  `float`; `per_image` and `fixed`; `saliency`, `attn`, and `rand`; ATL with
+  both `per_image` and `batch` PCGrad; and SigLIP-B/16 with `surface` + ATL.
+* End-to-end ProFlip smoke runs: ViT-B/32 with `cos`/analytic and
+  `mse_sni`/JSMA, and SigLIP-B/16 with `cos`/analytic. Both wrote
+  `attack_state.pt`; `evaluate.py` consumed them.
+* **Scope of the checks:** these are tiny runs (1 epoch, 1–2 trigger steps,
+  4 eval images), not the full 36-run paper-scale grid. The full grid has
+  only been dry-run; large-scale OOM/runtime issues are untested. Food101
+  image loading also needs `data/food-101/images` (or `DATA_ROOT`) before
+  those cells can run.
 * `data_loader.py --check` resolves model/dataset/target/splits.
 * `run_method.py --dry-run` resolves the full method command for
-  `trojvit`, `proflip`, and `flips`.
+  `trojvit` and `proflip`.
 * `run_baselines.sh` syntax and grid were checked with `DRY_RUN=1`
-  (36 runs with Flip-S off; 45 with `INCLUDE_FLIPS=1`).
+  (36 runs: 3 models x 3 datasets x 4 variants).
 * A real ViT-B/32/Caltech101 mini-run through `run_method.py --method
   trojvit` and `--method proflip` wrote `attack_state.pt`; `evaluate.py`
   consumed both and wrote `eval.json` with `pre_flip`.
+* A real mini-run through `run_baselines.sh` (TrojViT only, tiny settings)
+  completed the grid loop, evaluation, logs, resume keys, and summary.
 * `python -m py_compile` passes on all Python files.
 
 Example smoke command (CPU, tiny; not a real result):

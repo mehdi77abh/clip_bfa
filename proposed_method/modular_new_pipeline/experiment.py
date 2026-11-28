@@ -60,9 +60,9 @@ def parse_args():
                           "e.g. --task zs+lp+i2t runs the bit-flip attack ONCE "
                           "and evaluates all three (default: zs)")
     sel.add_argument("--section", default="validation",
-                     choices=["validation", "baselines", "ablation","others"],
+                     choices=["validation", "lp", "ablation","others"],
                      help="results section — top-level output group "
-                          "(default: validation; baselines/ablation for the "
+                          "(default: validation; lp/ablation for the "
                           "comparison and ablation grids)")
     sel.add_argument("--seed", type=int, default=42,
                      help="random seed (default: 42)")
@@ -84,16 +84,15 @@ def parse_args():
                           "others → bottom-right)")
     run.add_argument("--trigger-size", type=int, default=14,
                      help="trigger patch size in pixels (default: 14)")
-    run.add_argument("--max-flips", type=int, default=80,
+    run.add_argument("--max-flips", type=int, default=40,
                      help="Normal-search bit-flip budget (accepted flips; "
-                          "default: 80)")
-    run.add_argument("--normal-stop", type=float, default=94.0,
+                          "default: 40)")
+    run.add_argument("--normal-stop", type=float, default=95.0,
                      help="Normal search hands over to fine_patience search "
-                          "at this ASR %% (nominal goal 95, 1%% tolerance; "
-                          "default: 94)")
-    run.add_argument("--fine-target", type=float, default=99.0,
+                          "at this ASR %% (default: 95)")
+    run.add_argument("--fine-target", type=float, default=99.5,
                      help="fine_patience search succeeds at this ASR %% "
-                          "(nominal 100, 1%% tolerance; default: 99)")
+                          "(nominal 100, 0.5%% tolerance; default: 99.5)")
     run.add_argument("--fine-max-flips", type=int, default=9,
                      help="hard cap on accepted fine-phase flips, regardless "
                           "of --max-flips (default: 9)")
@@ -104,12 +103,12 @@ def parse_args():
     run.add_argument("--fine-patience", type=int, default=3,
                      help="fine phase: give-up window in accepted flips "
                           "(default: 3)")
-    run.add_argument("--fine-min-gain", type=float, default=2.0,
+    run.add_argument("--fine-min-gain", type=float, default=1.0,
                      help="fine phase: minimum ASR gain (%% points) per "
-                          "patience window, else stop (default: 2.0)")
+                          "patience window, else stop (default: 1.0)")
     run.add_argument("--fine-max-rejects", type=int, default=10,
                      help="fine phase: stop after this many consecutive "
-                          "rejected candidates (default: 20)")
+                          "rejected candidates (default: 10)")
     run.add_argument("--variant", default="full",
                      choices=["full", "d", "a", "b", "c", "clip_flip"],
                      help="ablation variant (ABLATION.md): full/d/clip_flip = "
@@ -173,7 +172,7 @@ def parse_args():
     rank.add_argument("--plateau-patience", type=int, default=5)
     rank.add_argument("--refresh-every", type=int, default=5)
     rank.add_argument("--checkpoint-every", type=int, default=10)
-    rank.add_argument("--clean-drift-penalty", type=float, default=10.0)
+    rank.add_argument("--clean-drift-penalty", type=float, default=5.0)
     rank.add_argument("--max-clean-drift", type=float, default=0.02)
 
     misc = parser.add_argument_group("misc")
@@ -195,6 +194,10 @@ def parse_args():
     misc.add_argument("--no-ood-eval", dest="ood_eval", action="store_false",
                       help="skip the out-of-distribution prompt evaluation "
                            "(default: run it after the zs final eval)")
+    misc.add_argument("--ood-n-eval", type=int, default=10000,
+                      help="maximum number of test images for the OOD prompt "
+                           "evaluation (default: 10000; 0 = use the full test "
+                           "split).  The main zs evaluation is unaffected")
     misc.add_argument("--no-aggregate", action="store_true",
                       help="skip the automatic runs.csv/summary.csv refresh "
                            "after the run")
@@ -292,6 +295,7 @@ def build_config(args):
     cfg.OPACITY = args.opacity
     cfg.LAMBDA_VIS = args.lambda_vis
     cfg.OOD_EVAL = args.ood_eval
+    cfg.OOD_N_EVAL = args.ood_n_eval
 
     cfg.TOP_K_LAYERS = args.top_k_layers
     cfg.TOP_K_COMPONENTS = args.top_k_components

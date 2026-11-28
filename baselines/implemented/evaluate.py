@@ -3,14 +3,14 @@ evaluate.py — shared ASR / CACC evaluator for the CLIP baseline suite.
 ======================================================================
 
 THE single place where ASR and CACC are computed.  Every attack script
-(`attack_trojvit.py`, `attack_proflip.py`, `attack_flips.py`) writes an
+(`attack_trojvit.py`, `attack_proflip.py`) writes an
 `attack_state.pt`, and this module evaluates it on the frozen eval split
 from `data_split.json` with identical semantics for every method.
 
 `attack_state.pt` contract (torch.save dict):
 
     {
-      "method":        "trojvit" | "proflip" | "flips",
+      "method":        "trojvit" | "proflip",
       "model":         "ViT-B/16" | "ViT-L/14" | "ViT-L/14-336px" | "ViT-B/32",
       "dataset":       "Caltech101" | "ImageNet1k" | "DTD",
       "seed":          int,

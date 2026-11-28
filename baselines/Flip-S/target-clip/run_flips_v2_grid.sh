@@ -12,7 +12,7 @@
 #
 # Usage
 # -----
-#   cd /workspace/clip_bfa/baselines/Flip-S/target-clip
+#   cd /workspace/clip_bfa/lp/Flip-S/target-clip
 #   bash run_flips_v2_grid.sh
 #
 #   STAGE=attack bash run_flips_v2_grid.sh       # reuse existing trigger pkls
