@@ -1,0 +1,10 @@
+LP task start 2026-11-28 21:43:01  PY=python
+  MODEL=ViT-B/16  DATASET=Caltech101  target=c97  trigger=t16  seed=42
+  probe: Caltech101 (50/class) → /home/s40260561/clip_bfa/proposed_method/lp_heads/ViT-B16_Caltech101.pt
+  run  : /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/baselines/ViT-B16/Caltech101/lp_c97_s42_r1_full_t16
+[probe] training shared linear-probe head (ViT-B/16, 50/class)
+Traceback (most recent call last):
+  File "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/linear_probe.py", line 45, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+ERROR: probe training did not produce /home/s40260561/clip_bfa/proposed_method/lp_heads/ViT-B16_Caltech101.pt (see /home/s40260561/clip_bfa/proposed_method/lp_heads/ViT-B16_Caltech101_train.log)

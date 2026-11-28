@@ -1,0 +1,6 @@
+LP task start 2026-11-28 21:42:50  PY=python
+  MODEL=ViT-B/16  DATASET=ImageNet1k  target=c291  trigger=t16  seed=42
+  probe: ImageNet1kTrain (50/class) → /home/s40260561/clip_bfa/proposed_method/lp_heads/ViT-B16_ImageNet1k.pt
+  run  : /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/baselines/ViT-B16/ImageNet1k/lp_c291_s42_r1_full_t16
+ERROR: ImageNet-1k train split missing (../data/imagenet/train).
+       Prepare the data once:  python ../../data/prepare_imagenet.py
