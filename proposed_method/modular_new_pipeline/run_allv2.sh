@@ -112,7 +112,7 @@ RESUME="${RESUME:-1}"
 
 # Which blocks of the run list to execute (2026-11-18 default: ablation-only;
 # 2026-11-27: other tasks — I2T / LP / FaR — are ON by default).
-RUN_VALIDATION="${RUN_VALIDATION:-0}"
+RUN_VALIDATION="${RUN_VALIDATION:-1}"
 RUN_ABLATION="${RUN_ABLATION:-1}"
 RUN_LOCATIONS="${RUN_LOCATIONS:-1}"
 RUN_SIZE_SWEEP="${RUN_SIZE_SWEEP:-1}"
