@@ -55,17 +55,15 @@ gradient fallback.
   the attacked encoder's features) → aggregate with LP columns.  Guards:
   `build_config` fails fast on a missing head; `lp_evaluate` checks the
   head's `meta.class_names` label space against the run dataset.
-- **Phase-1 trigger loss change — DONE (2026-11-22, CHECKLIST.md §0):** plain
-  `cos` → **pure InfoNCE over the target text + attacker-curated confusable
-  text negatives** (R1 of `related_papers/idea_p0_tests.md`:
-  `--arm p2txt --p1-margin 0 --tda off`; margin/TDA/GMAS shelved).
-  Implemented: `trigger.py` loss dispatch (`cfg.P1_LOSS`, default
-  `infonce`), `target.py build_negative_embeddings` (p0_test competitor
-  convention: per-template norm → mean → renorm), `pipeline.py` passes
-  `neg_text_emb`; CLI `--p1-loss {infonce,cos}` +
-  `--p1-neg-list {lion_v1,tabby_v1,tabby_swap,sportscar_v1}` +
-  `--p1-neg-names` (presets in `experiment.py P1_NEG_LISTS`); InfoNCE epochs
-  log `margin_pseudo`/`margin_class`.  Validation runs pending (CHECKLIST §0).
+- **Phase-1 trigger loss — cosine-only (2026-11-28):** the reference
+  `loss = 1 - mean_i cos(emb(poisoned_i), t_target)` is the only Phase-1
+  objective.  The InfoNCE experiment (R1 of
+  `related_papers/idea_p0_tests.md`) was superseded on maintainer request:
+  `trigger.py` no longer dispatches on `P1_LOSS`; `target.py
+  build_negative_embeddings`, `P1_NEG_LISTS`, and the
+  `--p1-loss` / `--p1-neg-list` / `--p1-neg-names` / `--temperature` CLI
+  were removed.  `aggregate.py`'s `p1_loss`/`p3_alpha_lse` columns stay for
+  labelling historical rows (new rows default to `cos`).
 - **i2t task complete (2026-11-26):** `Evaluator.i2t_evaluate` (TASKS.md §3 —
   image→text retrieval recall@1/5/10/20 for `clean_clean`/`atk_clean`/
   `atk_trig`, `plot_retrieval_probe` naming) + the `--task i2t` branch after
@@ -358,13 +356,12 @@ modular_new_pipeline/
   (Caltech motorbike + ImageNet lion attribution arms + a seed sweep) and
   **removed again as inefficient** (hinge cut the trigger base ASR
   dramatically on hard targets — e.g. 45.6 → 7.1 on lion — and the LSE term
-  cost extra flips).  The method is the **InfoNCE** trigger loss (default
-  since 2026-11-22 — R1 of `related_papers/idea_p0_tests.md`: target text
-  positive + attacker-curated confusable **text** negatives, m=0, TDA off;
-  `--p1-loss cos` keeps the old reference loss; CE was already dropped as
-  threat-model invalid) + the previous poison−clean
-  ranking.  `aggregate.py`'s `p1_loss`/`p3_alpha_lse` columns stay for
-  labelling historical rows (new runs record `infonce` or `cos` / `0.0`).
+  cost extra flips).  The Phase-1 loss is the reference **cosine
+  similarity** (`1 - mean cos(emb(poisoned), t_target)`); the InfoNCE
+  variant and its negative-list hyperparameters were removed 2026-11-28.
+  CE was already dropped as threat-model invalid.  `aggregate.py`'s
+  `p1_loss`/`p3_alpha_lse` columns stay for labelling historical rows
+  (new runs record `cos` / `0.0`).
 - Small, reviewable diffs; verify each step with `python -m py_compile <file>` + symbol greps
   before moving on. Pipeline runs are experiments (fine); scaffolding work is verified
   statically first.

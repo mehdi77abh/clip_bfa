@@ -29,6 +29,7 @@ ID_COLS = ["section", "model", "dataset", "task", "target_cls", "seed", "rep",
            "trigger_size", "trigger_location"]
 METRIC_COLS = ["trigger_asr", "asr_at_10", "asr_at_20", "flips_to_95",
                "flips_total", "flips_rolled_back", "asr_final", "cacc_final",
+               "ood_asr", "ood_cacc",
                "asr_best", "cacc_base", "search_time_sec",
                "lp_cacc", "lp_asr", "lp_clean_as_target",
                "i2t_clean_clean_r1", "i2t_clean_clean_r5",
@@ -60,6 +61,8 @@ def collect(out_root):
         m = rec.get("metrics", {})
         lp = rec.get("linear_probe") or {}
         ret = rec.get("retrieval") or {}
+        post = rec.get("results") or {}
+        ood = post.get("post_flip_test_ood_prompts") or {}
         # Metric reconciliation: Flips→95% is definitionally 0 when the trigger
         # base ASR is already ≥95% (older runs recorded the first accepted flip).
         f95 = m.get("flips_to_95")
@@ -74,8 +77,9 @@ def collect(out_root):
             seed=cfg.get("SEED"),
             rep=rec.get("rep", cfg.get("REP", 1)),
             variant=cfg.get("VARIANT"),
-            # legacy rows predate the arm flags: they ran CE + the old metric
-            p1_loss=cfg.get("P1_LOSS", "ce"),
+            # legacy rows predate the arm flags: they ran CE + the old metric;
+            # rows after 2026-11-28 use the cosine loss and carry no P1_LOSS.
+            p1_loss=cfg.get("P1_LOSS", "cos"),
             p3_alpha_lse=cfg.get("P3_ALPHA_LSE", 0.0),
             far=int(bool(cfg.get("FAR_CKPT"))),
             trigger_size=cfg.get("TRIG_SZ"),
@@ -88,6 +92,8 @@ def collect(out_root):
             flips_rolled_back=m.get("flips_rolled_back"),
             asr_final=m.get("asr_final"),
             cacc_final=m.get("cacc_final"),
+            ood_asr=ood.get("asr"),
+            ood_cacc=ood.get("cacc"),
             asr_best=m.get("asr_best"),
             trigger_asr=m.get("asr_base"),
             cacc_base=m.get("cacc_base"),

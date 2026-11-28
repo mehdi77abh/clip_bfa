@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_allv2_subset.sh — subset of run_allv2.sh: ViT-B/16 + SigLIP-B/16 (all
+# run_lights_subset.sh — subset of run_allv2.sh: ViT-B/16 + SigLIP-B/16 (all
 # runs) and ViT-L/14 × Caltech101 only.
 # ===========================================================================
 # Derived from run_allv2.sh (same plan → run → resume → aggregate mechanics),
@@ -24,9 +24,9 @@
 # every run dir (the log named in the summary).
 #
 # Examples:
-#   bash run_allv2_subset.sh
-#   RESUME=0 bash run_allv2_subset.sh
-#   PY=/home/mehdi/miniconda3/envs/vlm_attack/bin/python bash run_allv2_subset.sh
+#   bash run_lights_subset.sh
+#   RESUME=0 bash run_lights_subset.sh
+#   PY=/home/mehdi/miniconda3/envs/vlm_attack/bin/python bash run_lights_subset.sh
 
 set -uo pipefail
 
@@ -125,32 +125,22 @@ runs=(
   "--section validation --model ViT-B/16 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"
   "--section validation --model ViT-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
   "--section validation --model ViT-B/16 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset Caltech101 --seed 64 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset Caltech101 --seed 77 --variant full --trigger-size 16"
   # ViT-B/16 × ImageNet1k
   "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
   "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 64 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 77 --variant full --trigger-size 16"
   # SigLIP-B/16 × Caltech101
   "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"
   "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
   "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 64 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 77 --variant full --trigger-size 16"
   # SigLIP-B/16 × ImageNet1k
   "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
   "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 64 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 77 --variant full --trigger-size 16"
   # ViT-L/14 × Caltech101
   "--section validation --model ViT-L/14 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"
   "--section validation --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
   "--section validation --model ViT-L/14 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 64 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 77 --variant full --trigger-size 16"
 )
 
 # ---- helpers ------------------------------------------------------

@@ -63,6 +63,23 @@ class Evaluator:
     @torch.no_grad()
     def full_evaluate(self, model, text_emb, trigger, loader, target_cls,
                       ap, device):
+        """Zero-shot ASR/CACC with the attack's in-distribution prompts."""
+        return self._full_evaluate_impl(
+            model, text_emb, trigger, loader, target_cls, ap, device,
+            label="full_eval")
+
+    @torch.no_grad()
+    def ood_prompt_evaluate(self, model, ood_text_emb, trigger, loader,
+                            target_cls, ap, device):
+        """Zero-shot ASR/CACC with out-of-distribution prompt templates."""
+        print("\n[OOD-PROMPT] zero-shot evaluation with OOD templates")
+        return self._full_evaluate_impl(
+            model, ood_text_emb, trigger, loader, target_cls, ap, device,
+            label="ood_prompt")
+
+    @torch.no_grad()
+    def _full_evaluate_impl(self, model, text_emb, trigger, loader,
+                            target_cls, ap, device, label="full_eval"):
         hit_ca = tot = 0
         hit_asr = 0
         cos_cl = []
@@ -76,7 +93,7 @@ class Evaluator:
         n_batches = max(1, -(-len(loader.dataset) // max(1, loader.batch_size)))
         for bi, (imgs, labels) in enumerate(loader):
             if bi == 0 or (bi + 1) % 10 == 0:
-                print(f"    [full_eval] batch {bi + 1}/{n_batches} "
+                print(f"    [{label}] batch {bi + 1}/{n_batches} "
                       f"({tot + imgs.size(0)} images)", flush=True)
             imgs = imgs.to(device, non_blocking=True)
             labels = labels.to(device, non_blocking=True)

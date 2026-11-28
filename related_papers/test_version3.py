@@ -348,6 +348,10 @@ def main():
         _config.CFG.FAR_CKPT = None
 
     cfg = experiment.build_config(args)
+    # The v3 fast path skips the 49k final eval; running the OOD prompt eval
+    # on the same 49k test set would defeat that.  Disable it in that mode.
+    if v3.skip_final_eval:
+        cfg.OOD_EVAL = False
 
     # ── v2 loss/settings (V2TriggerGenerator / V2DataModule consume these)
     cfg.V2_LOSS = v2ns.loss

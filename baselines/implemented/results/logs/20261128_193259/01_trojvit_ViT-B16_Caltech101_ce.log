@@ -1,0 +1,18 @@
+====================================================================
+RUN METHOD
+====================================================================
+  method   : trojvit
+  model    : ViT-B/16
+  dataset  : Caltech101  (101 classes)
+  target   : 97  'wild cat'
+  seed     : 42
+  out      : results/trojvit/ViT-B16/Caltech101/s42_ce
+  device   : cpu
+  splits   : {'eval': 1000, 'calib': 256, 'search': 256, 'aux': 32, 'eval_extra': 4000}
+  extra    : --eval-n 4 --trojvit-loss ce --p2-rows 1 --p2-clean-weight 0.5 --p2-epochs 1 --trojvit-iters 1 --trojvit-images 2 --trojvit-patch-select rand --trojvit-atten-weight 0 --victim-quant proj --max-flips 4 --quick-n 4
+[setup] ViT-B/16 on Caltech101: 101 classes, target=97 'wild cat', seed=42
+[setup] patch grid 14x14 (patch 16px), 9 patches/image, TAR=4.59%, placement=per_image, quant=proj
+[data] trigger: 2  calib: 256  search: 256  eval: 4
+[select] computing patch indices (calib/search/eval)...
+[phase 1] trigger generation: 2 images, 9x16px patches, select=rand, loss=ce, mode=replace, iters=1, attn_w=0.0, query=all
+  iter   1/1  L_target=+11.0372  lr=0.2200

@@ -12,6 +12,12 @@ Where the truth lives: `RESULTS.md` (result plan), `TASKS.md` (tasks),
 
 ## 0. ⚡ Phase-1 trigger loss change — **IMPLEMENTED 2026-11-22** (validation runs pending)
 
+> **2026-11-28 — SUPERSEDED:** the modular pipeline is back to the reference
+> cosine loss (`loss = 1 - mean cos(emb(poisoned), t_target)`). The InfoNCE
+> objective and its `--p1-loss` / `--p1-neg-list` / `--p1-neg-names` /
+> `--temperature` hyperparameters were removed on maintainer request. The R1
+> record below is historical.
+
 **Status: code done.** The Phase-1 trigger-generation loss (plain `cos`) is
 replaced by **pure InfoNCE over the target text (positive) + attacker-curated
 confusable *text* negatives** — the R1 configuration that won the

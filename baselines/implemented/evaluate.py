@@ -67,9 +67,10 @@ import time
 import torch
 
 import clip_adapters as ca
+import data_loader as dl
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_SPLIT = os.path.join(_HERE, "data_split.json")
+DEFAULT_SPLIT = dl.DEFAULT_SPLIT
 
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -186,27 +187,15 @@ def evaluate_state(state_path, data_split_path=None, out_path=None,
     target_cls = int(state["target_cls"])
 
     split_path = data_split_path or DEFAULT_SPLIT
-    with open(split_path) as f:
-        splits = json.load(f)
-    eval_idx = splits[dataset]["eval"]
-    eval_n = int(eval_n)
-    if eval_n > 0:
-        if eval_n <= len(eval_idx):
-            eval_idx = list(eval_idx)[:eval_n]
-        else:
-            extra = splits[dataset].get("eval_extra", [])
-            need = eval_n - len(eval_idx)
-            if len(extra) < need:
-                raise SystemExit(
-                    f"--eval-n {eval_n} > available "
-                    f"{len(eval_idx) + len(extra)} eval images for {dataset}")
-            eval_idx = list(eval_idx) + list(extra[:need])
+    splits = dl.load_splits(split_path)
+    eval_idx = dl.eval_indices(splits, dataset, eval_n,
+                               zero_means_all=False)
 
-    model = ca.load_model(model_name, device)
-    names = ca.load_classnames(dataset)
-    text_emb = ca.build_text_embeddings(model, names, device)
-    imgs01, labels = ca.load_images(
-        dataset, eval_idx, ca.input_px(model_name), data_root)
+    model = dl.load_victim(model_name, device)
+    names = dl.load_classnames(dataset)
+    text_emb = dl.build_text_embeddings(model, names, device)
+    imgs01, labels = dl.load_split_images(
+        dataset, eval_idx, model_name, data_root)
 
     trig = state.get("trigger")
     if trig is not None and trig.get("kind") == "per_image_patches":

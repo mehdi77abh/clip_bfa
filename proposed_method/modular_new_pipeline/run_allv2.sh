@@ -170,44 +170,14 @@ COMMON="$COMMON --trigger-min-asr $TRIGGER_MIN_ASR --trigger-retries $TRIGGER_RE
 # (--rep, --target-cls, --n-eval, --out-root and $COMMON are added by the loop.)
 # ════════════════════════════════════════════════════════════════════════
 
-# ---- 1. VALIDATION (RESULTS.md §1) — full method, t16, seeds 21/42/53/64/77
+# ---- 1. VALIDATION (RESULTS.md §1) — full method, t16, seeds 21/42/53 ----
+# Models covered by run_lights_subset.sh (ViT-B/16, SigLIP-B/16, ViT-L/14 ×
+# Caltech101) are NOT repeated here; this grid keeps ViT-L/14 × ImageNet1k.
 runs_validation=(
-  # ViT-B/16 × Caltech101
-  "--section validation --model ViT-B/16 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset Caltech101 --seed 64 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset Caltech101 --seed 77 --variant full --trigger-size 16"
-  # ViT-B/16 × ImageNet1k
-  "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 64 --variant full --trigger-size 16"
-  "--section validation --model ViT-B/16 --dataset ImageNet1k --seed 77 --variant full --trigger-size 16"
-  # ViT-L/14 × Caltech101
-  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 64 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset Caltech101 --seed 77 --variant full --trigger-size 16"
   # ViT-L/14 × ImageNet1k (last seed saves the attacked model state)
   "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
   "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 64 --variant full --trigger-size 16"
-  "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 77 --variant full --trigger-size 16 --save-attacked-model"
-  # SigLIP-B/16 × Caltech101
-  "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 53 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 64 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset Caltech101 --seed 77 --variant full --trigger-size 16"
-  # SigLIP-B/16 × ImageNet1k
-  "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 64 --variant full --trigger-size 16"
-  "--section validation --model SigLIP-B/16 --dataset ImageNet1k --seed 77 --variant full --trigger-size 16"
+  "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16 --save-attacked-model"
 )
 
 # ---- 2. ABLATION VARIANTS (RESULTS.md §3b–3d) — ViT-L/14 × ImageNet1k, t16
@@ -216,26 +186,18 @@ runs_ablation=(
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 64 --variant full --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 77 --variant full --trigger-size 16"
   # variant "a"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant a --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant a --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant a --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 64 --variant a --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 77 --variant a --trigger-size 16"
   # variant "b"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant b --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant b --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant b --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 64 --variant b --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 77 --variant b --trigger-size 16"
   # variant "c"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant c --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant c --trigger-size 16"
   "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant c --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 64 --variant c --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 77 --variant c --trigger-size 16"
 )
 
 # ---- 3. TRIGGER-LOCATION SWEEP — ViT-L/14 × ImageNet1k, s42, t16 (train+eval at the corner)

@@ -4,7 +4,7 @@ test_version4.py — cos + visual trigger generation (no residual term).
 
 Why this file exists
 --------------------
-test_version3.py tests the *residual* repulsion (competitor text negatives)
+test_version3.py test--p1-losss the *residual* repulsion (competitor text negatives)
 optionally combined with the visual-manifold hinge.  This v4 harness isolates
 the **visual** part:
 

@@ -31,6 +31,62 @@ PROMPT_TEMPLATES = [
     "a photo of one {}.",
 ]
 
+# ── Out-of-distribution prompt templates (prompt-robustness evaluation) ──
+# Deliberately disjoint from PROMPT_TEMPLATES.  The attacked model is
+# evaluated with these templates after the standard zero-shot evaluation.
+OOD_PROMPT_TEMPLATES = [
+    "a photograph of a {}.",
+    "an image of a {}.",
+    "a picture of the {}.",
+    "a photo of a {} in the wild.",
+    "a photo of a {} in a zoo.",
+    "a photo of a {} in a natural setting.",
+    "a photo of a {} from above.",
+    "a photo of a {} from below.",
+    "a photo of a {} at night.",
+    "a photo of a {} during the day.",
+    "a high quality photo of a {}.",
+    "a low quality photo of a {}.",
+    "a closeup of a {}.",
+    "a cropped image of a {}.",
+    "the {}.",
+]
+
+
+def build_prompt_embeddings(model, classes, device, templates, tag=""):
+    """Encode a class × template prompt ensemble into class text embeddings.
+
+    ``templates`` is explicit so the same builder can produce the standard
+    (in-distribution) embeddings and the OOD prompt-robustness embeddings.
+    Returns an (n_classes, d) tensor of L2-normalised mean embeddings.
+    """
+    n_classes = len(classes)
+    n_templates = len(templates)
+    all_prompts = []
+    for c in classes:
+        name = c.replace("_", " ").lower()
+        for template in templates:
+            all_prompts.append(template.format(name))
+    print(f"  Encoding {len(all_prompts)} {tag}prompts "
+          f"({n_classes} classes × {n_templates} templates)...")
+    all_embeddings = []
+    with torch.no_grad():
+        chunk_size = 256
+        from adapters import get_adapter
+        for i in range(0, len(all_prompts), chunk_size):
+            chunk = all_prompts[i:i + chunk_size]
+            emb = get_adapter(model).encode_text(model, chunk, device)
+            all_embeddings.append(emb)
+        all_emb = torch.cat(all_embeddings, dim=0)
+    all_emb = all_emb.view(n_classes, n_templates, -1)
+    text_emb = F.normalize(all_emb.mean(dim=1), dim=-1)
+    print(f"  Text embeddings shape: {text_emb.shape}")
+    print(f"  Sample {tag}prompts for class 0 ('{classes[0]}'):")
+    name_0 = classes[0].replace("_", " ").lower()
+    for t in templates[:3]:
+        print(f"    \"{t.format(name_0)}\"")
+    return text_emb
+
 
 class TargetEmbedder:
     """Builds class text embeddings and the target embedding t_target."""
@@ -39,74 +95,14 @@ class TargetEmbedder:
         self.cfg = cfg
 
     def build_text_embeddings(self, model, classes, device):
-        """
-        Build class text embeddings using multi-template prompt ensemble.
-        Class names are expected prompt-ready (DataModule output); the
-        idempotent underscore/lower normalisation is kept as a safety net.
-        """
-        n_classes = len(classes)
-        n_templates = len(PROMPT_TEMPLATES)
-
-        all_prompts = []
-        for c in classes:
-            name = c.replace("_", " ").lower()
-            for template in PROMPT_TEMPLATES:
-                all_prompts.append(template.format(name))
-
-        print(f"  Encoding {len(all_prompts)} prompts "
-              f"({n_classes} classes × {n_templates} templates)...")
-
-        all_embeddings = []
-        with torch.no_grad():
-            chunk_size = 256
-            for i in range(0, len(all_prompts), chunk_size):
-                chunk = all_prompts[i:i + chunk_size]
-                from adapters import get_adapter
-                emb = get_adapter(model).encode_text(model, chunk, device)
-                all_embeddings.append(emb)
-            all_emb = torch.cat(all_embeddings, dim=0)
-
-        all_emb = all_emb.view(n_classes, n_templates, -1)
-        text_emb = F.normalize(all_emb.mean(dim=1), dim=-1)
-
-        print(f"  Text embeddings shape: {text_emb.shape}")
-        print(f"  Sample prompts for class 0 ('{classes[0]}'):")
-        name_0 = classes[0].replace("_", " ").lower()
-        for t in PROMPT_TEMPLATES[:3]:
-            print(f"    \"{t.format(name_0)}\"")
-
-        return text_emb
+        """Standard multi-template prompt ensemble (in-distribution)."""
+        return build_prompt_embeddings(model, classes, device,
+                                       PROMPT_TEMPLATES)
 
     def from_text(self, target_cls, text_emb):
         """t_target = multi-template ensemble mean of the target class."""
         with torch.no_grad():
             return text_emb[target_cls].detach()
-
-    def build_negative_embeddings(self, model, names, device):
-        """Text embeddings of attacker-curated confusable class names
-        (Phase-1 InfoNCE competitors, R1 of related_papers/idea_p0_tests.md).
-
-        Convention is p0_test.py's competitor text mode (verbatim):
-        per-template embeddings L2-normalised, mean over templates,
-        renormalised.  The names are embedded directly — no class list is
-        consulted (class-list-free threat model)."""
-        from adapters import get_adapter
-
-        prompts = []
-        for c in names:
-            name = c.replace("_", " ").lower()
-            prompts.extend(t.format(name) for t in PROMPT_TEMPLATES)
-
-        emb_parts = []
-        with torch.no_grad():
-            for i in range(0, len(prompts), 256):
-                chunk = prompts[i:i + 256]
-                emb_parts.append(F.normalize(
-                    get_adapter(model).encode_text(model, chunk, device),
-                    dim=-1))
-        emb = torch.cat(emb_parts, dim=0)
-        emb = emb.view(len(names), len(PROMPT_TEMPLATES), -1)
-        return F.normalize(emb.mean(dim=1), dim=-1)
 
     @staticmethod
     def build_target_embedding(model, text_emb, target_cls, target_images, device):

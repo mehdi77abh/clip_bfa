@@ -426,7 +426,6 @@ python experiment.py --model EVA-CLIP-ViT-G/14 \
     --dataset ImageNet1k --target-cls 291 \
     --seed 42 --rep 1 --section validation \
     --trigger-size 16 --n-eval 1000 --n-calib 64 \
-    --p1-loss infonce --p1-neg-list lion_v1 \
     --save-attacked-model
 ```
 
@@ -465,19 +464,19 @@ python experiment.py --model ViT-L/14-336px --dataset ImageNet1k --target-cls 29
 
 ### 7.3 Trigger loss used for these runs
 
-`run_vlm_transfer.sh` pins the **Phase-1 InfoNCE** recipe (CHECKLIST.md §0,
-2026-11-22): `--p1-loss infonce --p1-neg-list lion_v1` — pure InfoNCE over
-the target text plus attacker-curated confusable *text* negatives (m=0,
-TDA off). `lion_v1` is the negative list for the attack target `lion`
-(ImageNet1k class 291). Both are env-overridable:
+`run_vlm_transfer.sh` uses the **Phase-1 cosine-similarity** objective:
 
-```bash
-P1_LOSS=cos bash vlm_transfer/run_vlm_transfer.sh          # old reference loss
-P1_NEG_LIST=tabby_v1 bash vlm_transfer/run_vlm_transfer.sh # if the target changes
+```
+loss = 1 - mean_i cos( emb(poisoned_i), t_target )
 ```
 
-If you change `TARGET_CLS`, `P1_NEG_LIST` must change with it — the lists
-are per-target and `build_config` fails fast if InfoNCE has no negatives.
+The former InfoNCE recipe and its `--p1-loss` / `--p1-neg-list` /
+`--p1-neg-names` / `--temperature` hyperparameters were removed on
+2026-11-28. `P1_EPOCHS` remains env-overridable:
+
+```bash
+P1_EPOCHS=200 bash vlm_transfer/run_vlm_transfer.sh
+```
 
 ---
 

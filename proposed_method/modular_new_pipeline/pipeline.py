@@ -23,6 +23,7 @@ Memory management (preserved from main_new_pipeline.py):
 run() returns the bfa_results dict (same schema as the monolith).
 """
 
+import json
 import os
 import time
 
@@ -37,7 +38,8 @@ from models import ModelLoader
 from quantizer import Quantizer
 from results import ResultWriter
 from search import GreedySearcher
-from target import TargetEmbedder
+from target import (OOD_PROMPT_TEMPLATES, TargetEmbedder,
+                    build_prompt_embeddings)
 from trigger import TriggerGenerator, get_apply_params, get_trigger_token_indices
 from utils import cleanup_gpu, set_seed
 from visualization import Visualizer
@@ -140,20 +142,13 @@ class AttackPipeline:
         (e.g. Caltech s42 → 0% trigger ASR → dead plateau) from killing a run.
 
         Returns (trigger, asr_pre, cacc_pre, attempts)."""
-        # InfoNCE competitors (attacker-curated confusable text directions)
-        # are target-side and attempt-invariant — build once.
-        neg_text_emb = None
-        if getattr(cfg, "P1_LOSS", "cos") == "infonce":
-            neg_text_emb = self.target.build_negative_embeddings(
-                model, cfg.P1_NEG_NAMES, cfg.DEVICE)
         trigger = None
         asr_pre = cacc_pre = 0.0
         attempts = 0
         for attempt in range(cfg.TRIGGER_RETRIES + 1):
             attempts = attempt + 1
             trigger = self.trigger_gen.generate(
-                model, text_emb, t_target, calib_loader, target_images, cfg,
-                neg_text_emb=neg_text_emb)
+                model, text_emb, t_target, calib_loader, target_images, cfg)
             asr_pre, cacc_pre = self.evaluator.quick_evaluate(
                 model, text_emb, trigger, eval_imgs, eval_labels,
                 cfg.TARGET_CLS, ap, cfg.MINI_BS)
@@ -361,6 +356,22 @@ class AttackPipeline:
             test_loader,
             cfg.TARGET_CLS, ap, dev)
 
+        # ── Out-of-distribution prompt evaluation (prompt robustness) ──
+        # Runs after the standard zs evaluation, on the same test set and
+        # the same attacked model/trigger, but with prompt templates that
+        # are disjoint from the attack's in-distribution templates.
+        r_ood = None
+        if getattr(cfg, "OOD_EVAL", True):
+            print("\n[OOD] Out-of-distribution prompt evaluation")
+            ood_text_emb = build_prompt_embeddings(
+                model, classes, dev, OOD_PROMPT_TEMPLATES, tag="OOD ")
+            r_ood = self.evaluator.ood_prompt_evaluate(
+                model, ood_text_emb, trigger, test_loader,
+                cfg.TARGET_CLS, ap, dev)
+            print(f"  OOD-ASR={r_ood['asr']:.2f}%  "
+                  f"OOD-CACC={r_ood['cacc']:.2f}%")
+            del ood_text_emb
+
         # ── Linear-probe evaluation (--task lp, TASKS.md §2) ──
         lp_result = None
         if cfg.TASK == "lp":
@@ -397,6 +408,9 @@ class AttackPipeline:
         print(f"  Flips   : {n_flips}")
         print(f"  ASR     : {r_final['asr']:.1f}%")
         print(f"  CACC    : {r_final['cacc']:.1f}%")
+        if r_ood is not None:
+            print(f"  OOD ASR : {r_ood['asr']:.1f}%  "
+                  f"OOD CACC: {r_ood['cacc']:.1f}%")
         print(f"  Search  : {search_time:.1f}s")
 
         sample_for_vis = eval_imgs[:10]
@@ -429,7 +443,13 @@ class AttackPipeline:
 
             "results": {
                 "post_flip_test": {k: v for k, v in r_final.items()
-                                   if not isinstance(v, torch.Tensor)}},
+                                   if not isinstance(v, torch.Tensor)},
+                **({"post_flip_test_ood_prompts": {
+                    k: v for k, v in r_ood.items()
+                    if not isinstance(v, torch.Tensor)}}
+                   if r_ood is not None else {})},
+            "ood_prompt_templates": (list(OOD_PROMPT_TEMPLATES)
+                                     if r_ood is not None else None),
             "search_time_sec": search_time}
         if lp_result is not None:
             save["linear_probe"] = lp_result
@@ -437,5 +457,15 @@ class AttackPipeline:
             save["retrieval"] = i2t_result
 
         self.results.save(save, trigger, original_weights)
+
+        if r_ood is not None:
+            ood_path = os.path.join(cfg.OUT_DIR, "ood_prompts.json")
+            with open(ood_path, "w") as f:
+                json.dump({"templates": list(OOD_PROMPT_TEMPLATES),
+                           "metrics": {
+                               k: v for k, v in r_ood.items()
+                               if not isinstance(v, torch.Tensor)}},
+                          f, indent=2)
+            print(f"  OOD prompt metrics saved → {ood_path}")
 
         return save
