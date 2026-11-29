@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# run_ablation.sh — ablation variants a/b/c for ViT-L/14 × ImageNet1k, seed 42.
+# run_ablation.sh — ablation variants a/b/c/e for ViT-L/14 × ImageNet1k, seed 42.
 # ===========================================================================
-# Only the three ablation variants at t16 are run:
+# Only the ablation variants at t16 are run:
 #
 #   a = no Phase 2 pruning
 #   b = no clean penalty
 #   c = poison-only gradient
+#   e = no Phase 2B (layer ablation only)
 #
 # (definitions in ABLATION.md).  The "full" reference row and the
 # trigger-location / trigger-size sweeps are NOT run by this script.
@@ -104,10 +105,11 @@ COMMON="$COMMON --ood-n-eval $OOD_N_EVAL --n-test $N_TEST"
 # THE RUN LIST — one string of experiment.py args per run.
 # ════════════════════════════════════════════════════════════════════════
 runs=(
-  # ── ablation variants (t16): a / b / c ──
+  # ── ablation variants (t16): a / b / c / e ──
   "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant a --trigger-size 16"
   "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant b --trigger-size 16"
   "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant c --trigger-size 16"
+  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant e --trigger-size 16"
 )
 
 # ── parse one entry (must mirror experiment.py's run-dir layout) ──

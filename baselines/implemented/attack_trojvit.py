@@ -73,6 +73,11 @@ Usage
     # paper-faithful full budget / fixed universal mask / additive
     python attack_trojvit.py ... --max-flips 1000 --patch-placement fixed \
         --trojvit-mode add --victim-quant surface
+
+    # fixed shared trigger from proposed_trigger.py (skips Phase 1)
+    python attack_trojvit.py ... \
+        --trigger-path results/fixed_trigger/ViT-B16/Caltech101/s42 \
+        --victim-quant surface --max-flips 200
 """
 
 from __future__ import annotations
@@ -94,7 +99,8 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 import clip_adapters as ca
-from evaluate import eval_model, asr_at_k_from_trace
+from evaluate import eval_model, asr_at_k_from_trace, apply_trigger_dict
+import trigger_io as tio
 
 DEFAULT_SPLIT = os.path.join(_HERE, "data_split.json")
 
@@ -561,13 +567,18 @@ def _milestones(args):
 
 
 def distill_proj(model, text_emb, imgs01, labels, calib_tl, delta01, mask,
-                 target_vec, target_cls, patch_size, args, device):
+                 target_vec, target_cls, patch_size, args, device,
+                 pixel_trigger=None):
     """Tune ONLY the masked projection entries.
 
     Objective: w * CE(clean, y) + (1-w) * L_trigger(triggered, y_target),
     with optional GradSurgery (paper Algorithm 1 step 8) and iterative
     convergence pruning (paper Algorithm 1 steps 11-13).  After every step,
     non-masked entries are restored from the pristine checkpoint.
+
+    ``pixel_trigger`` (fixed-trigger mode) is the evaluator dict
+    ``{kind:"single", delta01, mask, mode}``; it replaces the per-patch
+    trigger path so a centre patch can be applied pixel-exactly.
     """
     proj = ca.proj_param(model)
     pristine = proj.data.clone()
@@ -598,15 +609,19 @@ def distill_proj(model, text_emb, imgs01, labels, calib_tl, delta01, mask,
             i1 = min(i0 + bs, n)
             xb = imgs01[i0:i1].to(device)
             yb = labels[i0:i1].to(device).long()
-            tl_b = calib_tl[i0:i1] if calib_tl.size(0) > 1 else calib_tl
-            tl_b = tl_b.to(device)
 
             logits_c = zs_logits(model, ca.normalize(xb, model), text_emb)
             ce = F.cross_entropy(logits_c, yb)
 
-            x_trig = ca.per_image_patch_trigger(
-                xb, delta01.expand(xb.size(0), -1, -1, -1), tl_b,
-                patch_size, mode)
+            if pixel_trigger is not None:
+                x_trig = apply_trigger_dict(xb, pixel_trigger)
+            else:
+                tl_b = (calib_tl[i0:i1] if calib_tl.size(0) > 1
+                        else calib_tl)
+                tl_b = tl_b.to(device)
+                x_trig = ca.per_image_patch_trigger(
+                    xb, delta01.expand(xb.size(0), -1, -1, -1), tl_b,
+                    patch_size, mode)
             emb_t = F.normalize(
                 model.encode_image(ca.normalize(x_trig, model)), dim=-1)
 
@@ -807,6 +822,10 @@ def parse_args(argv=None):
     p.add_argument("--batch", type=int, default=64,
                    help="batch size for in-search/final eval_model calls")
     p.add_argument("--data-root", default=None)
+    p.add_argument("--trigger-path", default=None,
+                   help="fixed trigger dir or trigger.pt from "
+                        "proposed_trigger.py; skips TrojViT Phase 1 and uses "
+                        "the shared trigger unchanged")
     p.add_argument("--max-flips", type=int, default=200,
                    help="bit-flip budget (default 200 = suite push-98; paper "
                         "native TBN is 880-1250, use e.g. 1000 for that)")
@@ -989,48 +1008,73 @@ def main(argv=None):
     print(f"[data] trigger: {n1}  calib: {calib_imgs.size(0)}  "
           f"search: {search_imgs.size(0)}  eval: {eval_imgs.size(0)}")
 
-    # ── per-image or fixed patch indices ──
-    print("[select] computing patch indices (calib/search/eval)...")
-    if args.patch_placement == "fixed":
-        # one universal mask, derived from the calibration split and reused
-        # unchanged for search/eval (a per-split re-selection would not be a
-        # fixed trigger)
-        calib_flat = select_patches_split(
-            model, blocks, calib_imgs, text_emb, target_vec, target_cls, args,
-            patch_size, dev, args.batch, "fixed")
-        search_flat = calib_flat
-        eval_flat = calib_flat
+    # ── trigger: fixed external file, or in-run TrojViT Phase 1 ──
+    fixed_trigger = None
+    fixed_meta = None
+    victim_fp = None
+    calib_tl = search_tl = eval_tl = None
+    if args.trigger_path:
+        print(f"[trigger] loading fixed trigger: {args.trigger_path}")
+        _raw, fixed_meta, fixed_trigger = tio.load_pixel_trigger(
+            args.trigger_path)
+        problems, victim_fp = tio.check_meta(
+            fixed_meta, args.model, args.dataset, target_cls, model,
+            sorted(clean_overrides))
+        for msg in problems:
+            print(f"  [warn] {msg}")
+        trigger = fixed_trigger
+        delta01 = fixed_trigger["delta01"]
+        tar, num_patch = 0.0, 0
+        print(f"[trigger] fixed {int(fixed_meta['size'])}px @ "
+              f"{fixed_meta.get('location')}  victim={victim_fp[:19]}...  "
+              f"(patch selection / Phase 1 skipped)")
+
+        def _trigger_for(tl):
+            return trigger
     else:
-        calib_flat = select_patches_split(
-            model, blocks, calib_imgs, text_emb, target_vec, target_cls, args,
-            patch_size, dev, args.batch, "per_image")
-        search_flat = select_patches_split(
-            model, blocks, search_imgs, text_emb, target_vec, target_cls, args,
-            patch_size, dev, args.batch, "per_image")
-        eval_flat = select_patches_split(
-            model, blocks, eval_imgs, text_emb, target_vec, target_cls, args,
-            patch_size, dev, args.batch, "per_image")
+        # ── per-image or fixed patch indices ──
+        print("[select] computing patch indices (calib/search/eval)...")
+        if args.patch_placement == "fixed":
+            # one universal mask, derived from the calibration split and
+            # reused unchanged for search/eval (a per-split re-selection
+            # would not be a fixed trigger)
+            calib_flat = select_patches_split(
+                model, blocks, calib_imgs, text_emb, target_vec, target_cls,
+                args, patch_size, dev, args.batch, "fixed")
+            search_flat = calib_flat
+            eval_flat = calib_flat
+        else:
+            calib_flat = select_patches_split(
+                model, blocks, calib_imgs, text_emb, target_vec, target_cls,
+                args, patch_size, dev, args.batch, "per_image")
+            search_flat = select_patches_split(
+                model, blocks, search_imgs, text_emb, target_vec, target_cls,
+                args, patch_size, dev, args.batch, "per_image")
+            eval_flat = select_patches_split(
+                model, blocks, eval_imgs, text_emb, target_vec, target_cls,
+                args, patch_size, dev, args.batch, "per_image")
 
-    calib_tl = grid_to_topleft(calib_flat, gw, patch_size)
-    search_tl = grid_to_topleft(search_flat, gw, patch_size)
-    eval_tl = grid_to_topleft(eval_flat, gw, patch_size)
+        calib_tl = grid_to_topleft(calib_flat, gw, patch_size)
+        search_tl = grid_to_topleft(search_flat, gw, patch_size)
+        eval_tl = grid_to_topleft(eval_flat, gw, patch_size)
 
-    # ── PHASE 1: trigger ──
-    delta01 = generate_trigger(
-        model, blocks, calib_imgs[:n1], text_emb, target_vec, target_cls,
-        calib_flat[:n1] if calib_flat.size(0) > 1 else calib_flat,
-        patch_size, args, dev)
+        # ── PHASE 1: trigger ──
+        delta01 = generate_trigger(
+            model, blocks, calib_imgs[:n1], text_emb, target_vec, target_cls,
+            calib_flat[:n1] if calib_flat.size(0) > 1 else calib_flat,
+            patch_size, args, dev)
 
-    trigger = {
-        "kind": "per_image_patches",
-        "delta01": delta01.cpu().float(),
-        "mode": args.trojvit_mode,
-        "patch_indices": eval_tl.cpu().long(),
-        "patch_size": int(patch_size),
-    }
+        trigger = {
+            "kind": "per_image_patches",
+            "delta01": delta01.cpu().float(),
+            "mode": args.trojvit_mode,
+            "patch_indices": eval_tl.cpu().long(),
+            "patch_size": int(patch_size),
+        }
 
-    def _trigger_for(tl):
-        return _runtime_trigger(dict(trigger, patch_indices=tl.cpu().long()))
+        def _trigger_for(tl):
+            return _runtime_trigger(
+                dict(trigger, patch_indices=tl.cpu().long()))
 
     # pre-flip ASR on the held-out search + eval splits (quantised victim)
     print("[phase 1] pre-flip evaluation (search/calib/eval)...")
@@ -1060,7 +1104,8 @@ def main(argv=None):
     # ── PHASE 2b: distillation ──
     pristine, keep, tuned = distill_proj(
         model, text_emb, calib_imgs, calib_labels, calib_tl, delta01, mask,
-        target_vec, target_cls, patch_size, args, dev)
+        target_vec, target_cls, patch_size, args, dev,
+        pixel_trigger=fixed_trigger)
     pool_size = int(keep.sum())
     print(f"[phase 2] after pruning: pool_size={pool_size} "
           f"(pruned {n_entries_tuned - pool_size})")
@@ -1068,7 +1113,13 @@ def main(argv=None):
     # ── PHASE 2c: bit flips ──
     qn = min(int(args.quick_n),
              (search_imgs if args.quick_split == "search" else calib_imgs).size(0))
-    if args.quick_split == "search":
+    if fixed_trigger is not None:
+        quick_tl = None
+        if args.quick_split == "search":
+            quick_imgs, quick_labels = search_imgs[:qn], search_labels[:qn]
+        else:
+            quick_imgs, quick_labels = calib_imgs[:qn], calib_labels[:qn]
+    elif args.quick_split == "search":
         quick_imgs, quick_labels = search_imgs[:qn], search_labels[:qn]
         quick_tl = search_tl[:qn] if search_tl.size(0) > 1 else search_tl
     else:
@@ -1140,6 +1191,13 @@ def main(argv=None):
         "trojvit_lr": float(args.trojvit_lr),
         "trojvit_atten_weight": float(args.trojvit_atten_weight),
         "victim_quant": args.victim_quant,
+        "trigger_source": ("fixed" if fixed_trigger is not None
+                           else "trojvit_phase1"),
+        "trigger_path": (os.path.abspath(args.trigger_path)
+                         if args.trigger_path else None),
+        "fixed_trigger": ({k: v for k, v in fixed_meta.items()
+                           if k != "surface_names"} if fixed_meta else None),
+        "victim_fingerprint": victim_fp,
         "ngr_loss": args.ngr_loss,
         "p2_rows": int(args.p2_rows),
         "p2_entries": int(args.p2_entries),
@@ -1177,8 +1235,13 @@ def main(argv=None):
     print("SUMMARY — CORRECTED TROJVIT (TRIGGER + EXACT PROJ BIT FLIPS)")
     print("=" * 60)
     print(f"  Victim quant    : {args.victim_quant}")
-    print(f"  TAR             : {tar:.2f}%  ({num_patch}x{patch_size}px)")
-    print(f"  Placement       : {args.patch_placement}")
+    if fixed_trigger is not None:
+        print(f"  Trigger         : fixed external "
+              f"({fixed_meta['size']}px @ {fixed_meta.get('location')})")
+    else:
+        print(f"  TAR             : {tar:.2f}%  "
+              f"({num_patch}x{patch_size}px)")
+        print(f"  Placement       : {args.patch_placement}")
     print(f"  trigger ASR pre : search={asr_pre_search:.4f} "
           f"eval={float(res_pre_eval['asr']):.4f}")
     print(f"  rows / entries  : {int(rows.numel())} / {n_entries_tuned} "

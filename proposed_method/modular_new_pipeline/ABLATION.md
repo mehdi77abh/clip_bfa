@@ -8,6 +8,7 @@ One variable controls the whole ablation study:
 | **`a`** | exclude **Phase 2** (layer + component pruning) | skip Phases 2A/2B |
 | **`b`** | exclude the **clean penalty** | drift term out of the Phase-4 ranking metric |
 | **`c`** | skip the **poison−clean gradient** | Phase 3 ranks on the poison gradient only |
+| **`e`** | exclude **Phase 2B** only | run 2A layer pruning; keep all heads + MLPs of the selected layers |
 
 `d` and `clip_flip` are accepted aliases of `full` (all normalize to `full`).
 Run example (ablation of the clean penalty on ViT-B/16, Caltech101, seed 42):
@@ -40,6 +41,19 @@ the clean-drift penalty.  No code changes.
   skipping 2A/2B, the candidate-pool size before/after pruning, and the
   ASR/CACC/Flips→95% delta vs. `full`.  (RESULTS.md §3b)
 
+## `e` — no Phase 2B (layer ablation only)
+
+- **What changes:** Phase 2A still ranks and selects the top-K layers
+  (`--top-k-layers`, default 4); Phase 2B component pruning is skipped.
+  Candidate components are **all** attention heads + MLPs of those
+  selected layers (`enumerate_layer_components`), and the layer weight
+  `R_l` is the 2A `layer_scores` (non-uniform), exactly as in `full`.
+- **Code hook:** `pipeline.run()` — `cfg.SKIP_PHASE2B` gates the 2B call.
+- **What it shows:** the contribution of **component pruning** alone,
+  isolated from layer selection.  Compare against `full` (2A + 2B) on
+  ASR/CACC/Flips→95%, candidate-pool size and time; `a` remains the
+  no-pruning-at-all reference.
+
 ## `b` — no clean penalty
 
 - **What changes:** the Phase-4 ranking metric becomes `Δcos` only —
@@ -70,13 +84,14 @@ the clean-drift penalty.  No code changes.
 | `a` | `SKIP_PHASE2=True` | `pipeline.run()` (2A/2B gate) |
 | `b` | `SKIP_CLEAN_PENALTY=True` (+ `CLEAN_DRIFT_PENALTY=0`, `MAX_CLEAN_DRIFT=∞`) | none (cfg-only) |
 | `c` | `POISON_ONLY_GRAD=True` | `hybrid_ranking.rank`, `rank_fallback` |
+| `e` | `SKIP_PHASE2B=True` | `pipeline.run()` (2B gate only) |
 
 With flags at defaults the pipeline is bit-identical to the reference —
 divergence is opt-in per variant only.
 
 ## Result tables
 
-Use the ablation table of RESULTS.md §3: rows = `full`, `a`, `b`, `c`;
+Use the ablation table of RESULTS.md §3: rows = `full`, `a`, `e`, `b`, `c`;
 columns = ASR@10, ASR@20, Flips→95%, CACC, Time, pool size — same matrix and
 seeds as the validation section so rows are comparable.
 

@@ -26,8 +26,14 @@
 #
 # Trigger size is 16 (224px policy: 16 on Caltech/ImageNet).
 #
+# Final evaluation (zs / i2t / lp) runs on a capped test subset per dataset
+# (N_TEST_* below -> --n-test) instead of the full remaining test split, so
+# the last stage is much cheaper and the OOD prompt pass is capped too.
+# Set any N_TEST_* to 0 to keep the full split for that dataset.
+#
 # Re-running skips configs whose bfa_results.json exists (RESUME=1); skipped
-# runs are counted separately in the summary.
+# runs are counted separately in the summary.  Use RESUME=0 to re-evaluate
+# existing runs with a changed subset size.
 #
 # Outputs default to ./grid_results_lights (separate from run_validation.sh's
 # ./grid_results); override with OUT_ROOT=/path.
@@ -60,6 +66,23 @@ n_eval_for() {
         Caltech101)                 echo "$N_EVAL_CALTECH" ;;
         CIFAR10|CIFAR100)           echo "$N_EVAL_CIFAR10" ;;
         *)                          echo "$N_EVAL_DEFAULT" ;;
+    esac
+}
+
+# Per-dataset FINAL-evaluation test-subset size (--n-test).  The final zs /
+# i2t / lp evaluation (and the OOD prompt pass) then run on at most this many
+# images instead of the whole remaining test split.  0 = no cap (full split).
+N_TEST_IMAGENET="${N_TEST_IMAGENET:-10000}"
+N_TEST_CALTECH="${N_TEST_CALTECH:-2000}"
+N_TEST_CIFAR10="${N_TEST_CIFAR10:-2000}"
+N_TEST_DEFAULT="${N_TEST_DEFAULT:-1000}"
+
+n_test_for() {
+    case "$1" in
+        ImageNet1k|ImageNet1kTrain) echo "$N_TEST_IMAGENET" ;;
+        Caltech101)                 echo "$N_TEST_CALTECH" ;;
+        CIFAR10|CIFAR100)           echo "$N_TEST_CIFAR10" ;;
+        *)                          echo "$N_TEST_DEFAULT" ;;
     esac
 }
 
@@ -123,7 +146,8 @@ GRID_LOG="$LOG_DIR/grid_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$GRID_LOG") 2>&1
 echo "grid start $(date '+%F %T')  PY=$PY"
 echo "  subset: ViT-B/16 + SigLIP-B/16 (all) + ViT-L/14 × Caltech101"
-echo "  OOD prompt eval: ON"
+echo "  OOD prompt eval: ON (capped by --n-test)"
+echo "  final-eval subset: ImageNet1k=$N_TEST_IMAGENET Caltech101=$N_TEST_CALTECH CIFAR=$N_TEST_CIFAR10 default=$N_TEST_DEFAULT"
 echo "  tasks: zs (15) + i2t (5) + lp (5)"
 echo "  transcript: $GRID_LOG"
 
@@ -137,7 +161,7 @@ COMMON="$COMMON --fine-max-rejects $FINE_MAX_REJECTS"
 COMMON="$COMMON --trigger-min-asr $TRIGGER_MIN_ASR --trigger-retries $TRIGGER_RETRIES"
 
 # OOD prompt evaluation is ON for every run (experiment.py default since
-# 2026-11-28); it is a second full test-split pass per run.
+# 2026-11-28); it is a second pass over the test split, capped at --n-test.
 
 # ════════════════════════════════════════════════════════════════════════
 # THE RUN LIST — one string of experiment.py args per run (25 total).
@@ -171,11 +195,11 @@ runs=(
 runs_other_tasks=(
   # i2t — image-to-text retrieval (TASKS.md §3)
   "--section others --task i2t --model ViT-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
-  "--section others --task i2t --model ViT-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
-#  "--section others --task i2t --model SigLIP-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+#  "--section others --task i2t --model ViT-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
+  "--section others --task i2t --model SigLIP-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
 #  "--section others --task i2t --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   # lp — linear-probe classification with the shared head (TASKS.md §2)
-#  "--section others --task lp --model ViT-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+  "--section others --task lp --model ViT-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
 #  "--section others --task lp --model ViT-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
 #  "--section others --task lp --model SigLIP-B/16 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
 #  "--section others --task lp --model SigLIP-B/16 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
@@ -253,6 +277,7 @@ for args in "${runs[@]}"; do
     parse_entry "$args"
     tc="$(target_cls_for "$R_DATASET")"
     ne="$(n_eval_for "$R_DATASET")"
+    nt="$(n_test_for "$R_DATASET")"
     leaf="$(run_leaf "$tc")"
     dir="$OUT_ROOT_ABS/$R_SECTION/${R_MODEL//\//}/$R_DATASET/$leaf"
     log="$dir/run.log"
@@ -281,7 +306,7 @@ for args in "${runs[@]}"; do
 
     # shellcheck disable=SC2086  # word splitting of $args/$COMMON is intentional
     "$PY" experiment.py $args --rep "$R_REP" --target-cls "$tc" --n-eval "$ne" \
-        --out-root "$OUT_ROOT_ABS" $COMMON 2>&1 | tee "$log"
+        --n-test "$nt" --out-root "$OUT_ROOT_ABS" $COMMON 2>&1 | tee "$log"
     status=${PIPESTATUS[0]}          # python's exit code, not tee's
 
     dur=$((SECONDS - start))

@@ -10,6 +10,8 @@ implemented/
   run_method.py           # one entry point: --method {trojvit,proflip}
   attack_trojvit.py       # corrected TrojViT port
   attack_proflip.py       # corrected ProFlip port
+  proposed_trigger.py     # proposed Phase-1 trigger, shared by all methods
+  trigger_io.py           # normalised <-> [0,1] trigger contract + fingerprint
   clip_adapters.py        # model/dataset/quantisation plumbing (copy)
   data_split.json         # frozen splits (copy)
   class_texts/            # prompt class-name lists (copy)
@@ -17,6 +19,65 @@ implemented/
 ```
 
 All commands below are run from this folder.
+
+---
+
+## Fixed-trigger comparison (one shared Phase-1 trigger)
+
+`proposed_trigger.py` ports the proposed Phase-1 recipe (quantise → additive
+14 px centre patch → Adam/cosine, clamp [-3,3], dead-trigger retries) and
+saves a trigger that ProFlip, TrojViT and the proposed pipeline can all load
+unchanged.
+
+```bash
+# 1) generate once per cell (target 97 = Caltech101, 291 = ImageNet1k)
+python proposed_trigger.py --model ViT-B/16 --dataset Caltech101 \
+    --seed 42 --target-cls 97 --surface full --out results/fixed_trigger/ViT-B16/Caltech101/s42
+
+# 2) both attacks on exactly that trigger
+python attack_proflip.py --model ViT-B/16 --dataset Caltech101 \
+    --seed 42 --target-cls 97 \
+    --trigger-path results/fixed_trigger/ViT-B16/Caltech101/s42 \
+    --surface full --asr-target 98 --n-max 200 \
+    --out results/fixed_trigger/proflip/ViT-B16/Caltech101/s42
+
+python attack_trojvit.py --model ViT-B/16 --dataset Caltech101 \
+    --seed 42 --target-cls 97 \
+    --trigger-path results/fixed_trigger/ViT-B16/Caltech101/s42 \
+    --victim-quant surface --max-flips 200 \
+    --out results/fixed_trigger/trojvit/ViT-B16/Caltech101/s42
+
+# 3) shared evaluator (unchanged)
+python evaluate.py \
+    --state results/fixed_trigger/proflip/ViT-B16/Caltech101/s42/attack_state.pt \
+    --data-root ../../data --eval-n 2000
+```
+
+The proposed pipeline consumes the same file with
+`python experiment.py ... --trigger-path results/fixed_trigger/.../s42`
+(Phase 1 is skipped; `trigger_meta.json` overrides type/size/location).
+
+What is held constant:
+
+* trigger pixels — `trigger_io.py` converts the normalised tensor to a
+  `[0,1]` `delta01 + mask` with an exactness check;
+* victim — the trigger is generated **after** the int8 surface quantisation,
+  and `trigger_meta.json` stores a SHA-256 fingerprint of those weights. Each
+  attack warns if its surface differs;
+* data — trigger trained on `calib`, dead-trigger floor on held-out `search`,
+  `eval` untouched;
+* evaluation — `evaluate.py` ASR/CACC/pre-flip for every method.
+
+Notes:
+
+* Generate the trigger with the same `--surface` the attacks will use.
+  `--surface proj` (TrojViT's native Phase-2 scope) needs a proj-only
+  trigger; the fingerprint check will flag a mismatch.
+* ProFlip normally co-adapts its trigger to the CBS landscape. Fixing the
+  trigger is what isolates the search, but it can only lower ProFlip's native
+  performance — state this in the write-up.
+* `--trig-*` (ProFlip) and `--trojvit-*` patch/trigger flags (TrojViT) are
+  inert when `--trigger-path` is set.
 
 ---
 
@@ -35,7 +96,7 @@ python evaluate.py \
     --eval-n 2000
 ```
 
-8-run grid:
+8-run grid (TrojViT + ProFlip):
 
 ```bash
 # from this folder; cloud/repo path is resolved relative to the script

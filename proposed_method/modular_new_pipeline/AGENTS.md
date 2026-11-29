@@ -27,7 +27,7 @@ gradient fallback.
   (with its full argv) and exits cleanly so the script continues.
 - Step 2b (task/ablation): `--task {zs,lp,i2t}` (zs + **lp evaluation implemented**;
   i2t raises `NotImplementedError` — protocols in TASKS.md) and
-  `--variant {full,d,a,b,c,clip_flip}` wired to the ablation behaviours (ABLATION.md).
+  `--variant {full,d,a,b,c,e,clip_flip}` wired to the ablation behaviours (ABLATION.md).
   Output layout (flattened 2026-11-19): `{out_root}/{section}/{model}/{dataset}/{task}_c{cls}_s{seed}_r{rep}_{variant}_t{sz}[_{loc}]`
   with `--section {validation,baselines,ablation}` as the top-level results group.
 - **Adapter layer (2026-11-10):** `adapters.py` (`ModelAdapter` ABC + `OpenAICLIPAdapter` +
@@ -177,8 +177,9 @@ Synced into this folder:
   It then passes the cfg to `main.py`. Defaults = the reference's tuned values.
 - **Tasks** (`--task`): `zs` (implemented) | `lp` | `i2t` (future — TASKS.md; guarded
   by `NotImplementedError`).  **Ablation variants** (`--variant`): `full`/`d`/`clip_flip`
-  (unchanged) | `a` (no Phase 2) | `b` (no clean penalty) | `c` (poison-only gradient) —
-  ABLATION.md.  Variant flags: `cfg.SKIP_PHASE2` / `cfg.SKIP_CLEAN_PENALTY` /
+  (unchanged) | `a` (no Phase 2) | `b` (no clean penalty) | `c` (poison-only gradient) |
+  `e` (no Phase 2B, layer ablation only) — ABLATION.md.  Variant flags:
+  `cfg.SKIP_PHASE2` / `cfg.SKIP_PHASE2B` / `cfg.SKIP_CLEAN_PENALTY` /
   `cfg.POISON_ONLY_GRAD`.
 - **`main.py`** = `main(cfg)` → `AttackPipeline(cfg).run()` + the OOM try/catch (below).
 - One invocation = one run.  Multi-run grids are **shell scripts** looping over

@@ -84,6 +84,11 @@ def parse_args():
                           "others → bottom-right)")
     run.add_argument("--trigger-size", type=int, default=14,
                      help="trigger patch size in pixels (default: 14)")
+    run.add_argument("--trigger-path", default=None,
+                     help="fixed trigger dir or trigger.pt produced by "
+                          "baselines/implemented/proposed_trigger.py; skips "
+                          "Phase 1 and overrides --trigger-type/size/location/"
+                          "opacity from trigger_meta.json")
     run.add_argument("--max-flips", type=int, default=40,
                      help="Normal-search bit-flip budget (accepted flips; "
                           "default: 40)")
@@ -110,10 +115,11 @@ def parse_args():
                      help="fine phase: stop after this many consecutive "
                           "rejected candidates (default: 10)")
     run.add_argument("--variant", default="full",
-                     choices=["full", "d", "a", "b", "c", "clip_flip"],
+                     choices=["full", "d", "a", "b", "c", "e", "clip_flip"],
                      help="ablation variant (ABLATION.md): full/d/clip_flip = "
                           "proposed method unchanged | a = no Phase 2 pruning | "
-                          "b = no clean penalty | c = poison-only gradient")
+                          "b = no clean penalty | c = poison-only gradient | "
+                          "e = no Phase 2B (layer ablation only)")
     run.add_argument("--device", default="auto",
                      help="cuda | cpu | auto (default: auto)")
     run.add_argument("--download", action="store_true",
@@ -274,6 +280,7 @@ def build_config(args):
     cfg.TRIGGER_TYPE = args.trigger_type
     cfg.TRIGGER_LOCATION = args.trigger_location  # None = legacy mapping
     cfg.TRIG_SZ = args.trigger_size
+    cfg.TRIGGER_PATH = args.trigger_path  # None = generate in-run
     cfg.MAX_FLIPS = args.max_flips
     cfg.NORMAL_STOP = args.normal_stop
     cfg.FINE_TARGET = args.fine_target
@@ -334,6 +341,7 @@ def build_config(args):
     # ── ablation variant (ABLATION.md) ──
     cfg.VARIANT = variant
     cfg.SKIP_PHASE2 = variant == "a"          # no layer/component pruning
+    cfg.SKIP_PHASE2B = variant == "e"         # layer ablation only (no 2B)
     cfg.SKIP_CLEAN_PENALTY = variant == "b"   # no drift term in Phase-4 score
     cfg.POISON_ONLY_GRAD = variant == "c"     # rank on poison gradient only
     if cfg.SKIP_CLEAN_PENALTY:
@@ -355,6 +363,8 @@ def build_config(args):
     run_seg = f"{variant}_t{args.trigger_size}"
     if cfg.TRIGGER_LOCATION:
         run_seg += f"_{cfg.TRIGGER_LOCATION}"
+    if cfg.TRIGGER_PATH:
+        run_seg += "_fixedtrigger"
     if cfg.FAR_CKPT:
         run_seg += "_far"
     cfg.RUN_ID = f"{cfg.SECTION}__{tag}__{dataset}__{cfg.TASK}__" \

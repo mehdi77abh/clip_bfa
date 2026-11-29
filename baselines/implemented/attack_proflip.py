@@ -65,6 +65,11 @@ Usage
         --seed 42 --target-cls 97 --device cuda \
         --out results/proflip/ViT-B16/Caltech101/s42_paper
 
+Fixed shared trigger (comparison suite; skips Phase ii):
+    python attack_proflip.py ... \
+        --trigger-path results/fixed_trigger/ViT-B16/Caltech101/s42 \
+        --surface full --asr-target 98 --n-max 200
+
 Paper-faithful recipe (the defaults above):
     --sni-method jsma --sni-combine intersection --fitness mse_sni
     --cbs-anchor self --clean-ce-mode ratio --clean-ce-ratio 0.1
@@ -115,6 +120,7 @@ if _HERE not in sys.path:
 
 import clip_adapters as ca
 import evaluate as eval_api
+import trigger_io as tio
 
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -218,14 +224,25 @@ def capture_h(model, imgs01, tap, batch_size, device):
 #  2.  quantised attack surface
 # ═════════════════════════════════════════════════════════════════════════
 
-def build_surface(model, requires_grad=False):
-    """Quantise every 2-D attention/MLP/projection weight per-tensor int8.
+def build_surface(model, requires_grad=False, scope="full"):
+    """Quantise the comparison surface per-tensor int8.
+
+    ``scope="full"``    every 2-D attention/MLP/projection weight (default,
+                        matches TrojViT's ``--victim-quant surface``);
+    ``scope="proj"``    only ``visual.proj`` (TrojViT's native Phase-2 scope);
+    ``scope="encoder"`` attention/MLP only, no projection.
 
     The dequantised values are written into the model, so every phase sees the
     same victim that ``evaluate.py`` will reconstruct from ``param_overrides``.
     Returns {name: dict(param, codes int64, scale)}.
     """
-    surface_names = ca.surface_param_names(model)
+    proj_name = ca.proj_param_name(model)
+    if scope == "proj":
+        surface_names = {proj_name}
+    elif scope == "encoder":
+        surface_names = ca.surface_param_names(model, include_proj=False)
+    else:
+        surface_names = ca.surface_param_names(model)
     surface = {}
     for name, p in model.named_parameters():
         if p.dim() != 2 or name not in surface_names:
@@ -941,8 +958,9 @@ def run_attack(args):
     text_emb = ca.build_text_embeddings(model, names, device)
 
     # ── Phase 0: quantise FIRST, so every later phase sees the victim ───
-    surface = build_surface(model, requires_grad=False)
-    print(f"[proflip] quantised surface: {len(surface)} tensors")
+    surface = build_surface(model, requires_grad=False, scope=args.surface)
+    print(f"[proflip] quantised surface: {len(surface)} tensors "
+          f"(scope={args.surface})")
     tap = FeatureTap(model)
 
     # ── Phase i: SNI on the quantised victim ─────────────────────────────
@@ -962,20 +980,44 @@ def run_attack(args):
     signs_dev = signs.to(device)
     print(f"[proflip] Phase i  SNI ({sni_desc}): I_t = {it_idx.numel()} dims")
 
-    # ── Phase ii: trigger on the quantised victim ────────────────────────
+    # ── Phase ii: trigger on the quantised victim (or a fixed external one) ──
     t_ph2 = time.time()
     h_calib = capture_h(model, calib01, tap, args.batch_size, device)
     c = build_clamp(h_calib, it_dev, args.clamp_mode)
     c_target = c * signs_dev
     y_calib = h_calib.clone()
     y_calib[:, it_dev] = c_target
-    trigger = optimize_trigger(model, tap, calib01, y_calib, text_emb,
-                               args.target_cls, px, args, device)
+
+    tmeta = None
+    victim_fp = None
     side, top, left = patch_geometry(px)
-    print(f"[proflip] Phase ii trigger: patch {side}x{side} @ ({top},{left}), "
-          f"clamp={args.clamp_mode}, {args.trig_iters} steps, "
-          f"lr={args.trig_lr}, temp={args.trig_temp}")
-    trigger_time_s = time.time() - t_ph2
+    if args.trigger_path:
+        _raw, tmeta, trigger = tio.load_pixel_trigger(args.trigger_path)
+        side = int(tmeta["size"])
+        tmode, _ = tio.norm_mode(tmeta.get("trigger_type", "center_add"),
+                                 tmeta.get("opacity", 1.0))
+        top, left = tio.placement_origin(px, px, side,
+                                         tmeta.get("location"), tmode)
+        problems, victim_fp = tio.check_meta(
+            tmeta, args.model, args.dataset, args.target_cls, model,
+            sorted(surface))
+        for msg in problems:
+            print(f"[proflip] WARNING: {msg}")
+        print(f"[proflip] Phase ii fixed trigger: {args.trigger_path}  "
+              f"({side}x{side} @ {top},{left}, mode={trigger['mode']})  "
+              f"victim={victim_fp[:19]}...")
+        if tmeta.get("search_asr") is not None:
+            print(f"[proflip] trigger-only (generator): search ASR/CACC="
+                  f"{tmeta['search_asr'] * 100:.2f}% / "
+                  f"{tmeta.get('search_cacc', float('nan')) * 100:.2f}%")
+        trigger_time_s = 0.0
+    else:
+        trigger = optimize_trigger(model, tap, calib01, y_calib, text_emb,
+                                   args.target_cls, px, args, device)
+        print(f"[proflip] Phase ii trigger: patch {side}x{side} @ "
+              f"({top},{left}), clamp={args.clamp_mode}, {args.trig_iters} "
+              f"steps, lr={args.trig_lr}, temp={args.trig_temp}")
+        trigger_time_s = time.time() - t_ph2
 
     # ── Phase iii: enable surface grads, then CBS ────────────────────────
     _set_surface_grad(surface, True)
@@ -1131,6 +1173,14 @@ def build_parser():
     p.add_argument("--device", default="cuda")
     p.add_argument("--data-root", default=None,
                    help="override clip_adapters' dataset root")
+    p.add_argument("--trigger-path", default=None,
+                   help="fixed trigger dir or trigger.pt from "
+                        "proposed_trigger.py; skips ProFlip Phase ii and "
+                        "uses the shared trigger unchanged")
+    p.add_argument("--surface", choices=["full", "proj", "encoder"],
+                   default="full",
+                   help="int8 victim surface: full (attn+MLP+proj, default), "
+                        "proj (TrojViT Phase-2 scope), encoder (no proj)")
 
     # ── CBS fitness / losses ─────────────────────────────────────────────
     p.add_argument("--fitness", choices=["mse_sni", "cos"],

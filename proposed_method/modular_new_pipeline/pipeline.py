@@ -47,6 +47,37 @@ from weights import WeightTracker
 
 
 # ══════════════════════════════════════════════════════════════════════
+#  FIXED TRIGGER (--trigger-path, comparison suite)
+# ══════════════════════════════════════════════════════════════════════
+def _load_fixed_trigger_meta(path):
+    """Read trigger_meta.json next to a trigger.pt/dir."""
+    p = path
+    if os.path.isdir(p):
+        p = os.path.join(p, "trigger.pt")
+    mp = os.path.join(os.path.dirname(os.path.abspath(p)),
+                      "trigger_meta.json")
+    if not os.path.isfile(mp):
+        raise FileNotFoundError(
+            f"--trigger-path {path!r}: expected trigger_meta.json at {mp}")
+    with open(mp) as f:
+        return json.load(f)
+
+
+def _load_trigger_tensor(path, device):
+    p = path
+    if os.path.isdir(p):
+        p = os.path.join(p, "trigger.pt")
+    try:
+        t = torch.load(p, map_location="cpu", weights_only=True)
+    except TypeError:
+        t = torch.load(p, map_location="cpu")
+    t = t.float()
+    if t.dim() == 3:
+        t = t.unsqueeze(0)
+    return t.to(device)
+
+
+# ══════════════════════════════════════════════════════════════════════
 #  PRE-APPLIED FaR DEFENCE (--far-ckpt, DEFENSES.md)
 # ══════════════════════════════════════════════════════════════════════
 def _load_far_clip():
@@ -190,6 +221,31 @@ class AttackPipeline:
         if getattr(cfg, "FAR_CKPT", None):
             scope = load_far_state(model, cfg.FAR_CKPT)
             print(f"  FaR-defended victim loaded ({scope}): {cfg.FAR_CKPT}")
+
+        # ── Fixed trigger (comparison suite): skip Phase 1 ──
+        fixed_trigger_meta = None
+        if getattr(cfg, "TRIGGER_PATH", None):
+            fixed_trigger_meta = _load_fixed_trigger_meta(cfg.TRIGGER_PATH)
+            for key, meta_key, label in (
+                    ("MODEL", "model", "model"),
+                    ("DATASET_NAME", "dataset", "dataset")):
+                if str(getattr(cfg, key)) != str(fixed_trigger_meta.get(meta_key)):
+                    raise ValueError(
+                        f"--trigger-path {cfg.TRIGGER_PATH!r} is for "
+                        f"{label}={fixed_trigger_meta.get(meta_key)!r}, "
+                        f"but this run is {getattr(cfg, key)!r}")
+            if int(fixed_trigger_meta.get("target_cls", -1)) != int(cfg.TARGET_CLS):
+                raise ValueError(
+                    f"--trigger-path target_cls="
+                    f"{fixed_trigger_meta.get('target_cls')} but this run "
+                    f"targets {cfg.TARGET_CLS}")
+            cfg.TRIGGER_TYPE = fixed_trigger_meta["trigger_type"]
+            cfg.TRIG_SZ = int(fixed_trigger_meta["size"])
+            cfg.TRIGGER_LOCATION = fixed_trigger_meta.get("location")
+            cfg.OPACITY = float(fixed_trigger_meta.get("opacity", 1.0))
+            print(f"  Fixed trigger  : {cfg.TRIGGER_PATH}  "
+                  f"({cfg.TRIGGER_TYPE} {cfg.TRIG_SZ}px @ "
+                  f"{cfg.TRIGGER_LOCATION})")
         ap = get_apply_params(cfg, model)
 
         # ── Auto-detect actual model dimensions ──
@@ -250,9 +306,19 @@ class AttackPipeline:
         cleanup_gpu()
 
         # ═══ PHASE 1 — Trigger Generation (with dead-trigger retries) ═══
-        trigger, asr_pre, cacc_pre, trigger_attempts = self._generate_trigger(
-            model, text_emb, t_target, calib_loader, target_images,
-            eval_imgs, eval_labels, ap, cfg)
+        if fixed_trigger_meta is not None:
+            trigger = _load_trigger_tensor(cfg.TRIGGER_PATH, dev)
+            asr_pre, cacc_pre = self.evaluator.quick_evaluate(
+                model, text_emb, trigger, eval_imgs, eval_labels,
+                cfg.TARGET_CLS, ap, cfg.MINI_BS)
+            trigger_attempts = 0
+            print(f"  Trigger standalone (fixed): ASR={asr_pre:.1f}%  "
+                  f"CACC={cacc_pre:.1f}%")
+        else:
+            trigger, asr_pre, cacc_pre, trigger_attempts = \
+                self._generate_trigger(
+                    model, text_emb, t_target, calib_loader, target_images,
+                    eval_imgs, eval_labels, ap, cfg)
 
         self.viz.save_trigger_png(trigger,
                                   os.path.join(cfg.OUT_DIR, "trigger_patch.png"),
@@ -277,8 +343,17 @@ class AttackPipeline:
             cleanup_gpu()
 
             # ═══ PHASE 2B — Component-Level Causal Ablation ═══
-            component_scores, selected_components = self.component_ablator.ablate(
-                model, trigger, t_target, calib_imgs, top_k_layers, cfg)
+            if getattr(cfg, "SKIP_PHASE2B", False):
+                # variant 'e': keep Phase-2A layer pruning, drop Phase-2B
+                # component pruning — every head + MLP of the selected
+                # layers enters Phase 3 / Phase 4.
+                print("  Variant 'e': Phase 2B skipped — all components of "
+                      f"the selected {len(top_k_layers)} layers")
+                selected_components = enumerate_layer_components(
+                    model, top_k_layers)
+            else:
+                component_scores, selected_components = self.component_ablator.ablate(
+                    model, trigger, t_target, calib_imgs, top_k_layers, cfg)
 
         # ═══ Weight tracking (from selected components) ═══
         tensor_refs, original_weights = self.weights.setup(
@@ -455,6 +530,7 @@ class AttackPipeline:
             "metrics": metrics,
             "rep": getattr(cfg, "REP", 1),
             "trigger_location": getattr(cfg, "TRIGGER_LOCATION", None),
+            "trigger_path": getattr(cfg, "TRIGGER_PATH", None),
             "trigger_attempts": trigger_attempts,
             "section": getattr(cfg, "SECTION", None),
             "model_state_attacked": model_state_attacked_path,
