@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# run_allv2.sh — validation + ablation + other-task grids for CLIP-FLIP.
+# run_validation.sh — validation + other-task grids for CLIP-FLIP.
 # ===========================================================================
+# Ablation variants, trigger-location sweeps, and trigger-size sweeps are
+# NOT here: they live in run_ablation.sh (seed 42, grid_results_ablation/).
+#
 # Style: every run is one explicit string of experiment.py args in the
 # runs_* arrays below.  The enabled blocks are concatenated into `runs`,
 # printed as a plan, then executed one by one — [idx/total] progress, a
@@ -17,9 +20,9 @@
 #
 # Output is grouped into top-level sections under OUT_ROOT:
 #   grid_results/validation/…   §1 validation matrix
-#   grid_results/ablation/…     §3 variants + trigger-size / trigger-location sweeps
-#   grid_results/lp/…    §2 baseline runs (random / simple-grad — later)
 #   grid_results/others/…       I2T · LP · 336px model save · FaR-defended attack
+#
+# Ablation outputs use grid_results_ablation/ (run_ablation.sh).
 #
 # Trigger sizes (now literal in the entries) follow the per-(model, dataset)
 # policy (2026-11-12): 224px models → 16 (Caltech/ImageNet), 8 (CIFAR);
@@ -36,17 +39,17 @@
 # Target hunting: two-phase search — see the MAX_FLIPS block below.
 #
 # Re-running skips configs whose bfa_results.json exists (RESUME=1); skipped
-# runs are counted separately in the summary.  (The size-sweep t16 run at
-# s42 duplicates the ablation "full" t16 s42 run — the second one is skipped.)
+# runs are counted separately in the summary.
 #
 # Logs: one transcript per grid invocation (logs/grid_*.log) + run.log inside
 # every run dir (the log named in the summary).
 #
 # Examples:
-#   bash run_allv2.sh
-#   RUN_VALIDATION=1 RUN_ABLATION=0 RUN_LOCATIONS=0 RUN_SIZE_SWEEP=0 RUN_OTHER_TASKS=0 bash run_allv2.sh
-#   LP_HEAD=/path/to/ViT-L14_ImageNet1k.pt bash run_allv2.sh
-#   PY=/home/mehdi/miniconda3/envs/vlm_attack/bin/python bash run_allv2.sh
+#   bash run_validation.sh
+#   RUN_OTHER_TASKS=0 bash run_validation.sh             # validation only
+#   RUN_VALIDATION=0 bash run_validation.sh              # other tasks only
+#   LP_HEAD=/path/to/ViT-L14_ImageNet1k.pt bash run_validation.sh
+#   PY=/home/mehdi/miniconda3/envs/vlm_attack/bin/python bash run_validation.sh
 
 set -uo pipefail
 
@@ -110,12 +113,10 @@ TRIGGER_MIN_ASR="${TRIGGER_MIN_ASR:-5.0}"
 TRIGGER_RETRIES="${TRIGGER_RETRIES:-3}"
 RESUME="${RESUME:-1}"
 
-# Which blocks of the run list to execute (2026-11-18 default: ablation-only;
-# 2026-11-27: other tasks — I2T / LP / FaR — are ON by default).
+# Which blocks of the run list to execute (validation and other tasks —
+# I2T / LP / 336px / FaR — are ON by default).  Ablation is run separately
+# by run_ablation.sh.
 RUN_VALIDATION="${RUN_VALIDATION:-1}"
-RUN_ABLATION="${RUN_ABLATION:-1}"
-RUN_LOCATIONS="${RUN_LOCATIONS:-1}"
-RUN_SIZE_SWEEP="${RUN_SIZE_SWEEP:-1}"
 RUN_OTHER_TASKS="${RUN_OTHER_TASKS:-1}"
 
 # Prerequisites for the "other tasks" block (TASKS.md §2, DEFENSES.md):
@@ -165,7 +166,7 @@ mkdir -p "$LOG_DIR"
 GRID_LOG="$LOG_DIR/grid_$(date +%Y%m%d_%H%M%S).log"
 exec > >(tee -a "$GRID_LOG") 2>&1
 echo "grid start $(date '+%F %T')  PY=$PY"
-echo "  blocks: validation=$RUN_VALIDATION ablation=$RUN_ABLATION locations=$RUN_LOCATIONS size_sweep=$RUN_SIZE_SWEEP others=$RUN_OTHER_TASKS"
+echo "  blocks: validation=$RUN_VALIDATION others=$RUN_OTHER_TASKS"
 echo "  LP head: $LP_HEAD"
 echo "  transcript: $GRID_LOG"
 
@@ -212,44 +213,7 @@ runs_validation=(
 
 )
 
-# ---- 2. ABLATION VARIANTS (RESULTS.md §3b–3d) — ViT-L/14 × ImageNet1k, t16
-runs_ablation=(
-  # variant "full"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant full --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16"
-  # variant "a"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant a --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant a --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant a --trigger-size 16"
-  # variant "b"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant b --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant b --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant b --trigger-size 16"
-  # variant "c"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 21 --variant c --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant c --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant c --trigger-size 16"
-)
-
-# ---- 3. TRIGGER-LOCATION SWEEP — ViT-L/14 × ImageNet1k, s42, t16 (train+eval at the corner)
-runs_locations=(
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --trigger-location top_left"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --trigger-location top_right"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --trigger-location bottom_left"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --trigger-location bottom_right"
-)
-
-# ---- 4. TRIGGER-SIZE SWEEP (RESULTS.md §3a) — ViT-L/14 × ImageNet1k, s42
-runs_sizes=(
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 8"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 12"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 20"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 24"
-  "--section ablation --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 32"
-)
-# ---- 5. OTHER TASKS — I2T / LP / FaR defence + 336px save --------------
+# ---- 2. OTHER TASKS — I2T / LP / FaR defence + 336px save --------------
 # Every entry here uses --section others, so the output lands in:
 #   $OUT_ROOT/others/{model}/{dataset}/{task}_c{cls}_s{seed}_r{rep}_{variant}_t{size}[_far]/
 # The task is part of the run dir (experiment.py): {task}_c…; a
@@ -263,7 +227,7 @@ runs_other_tasks=(
   "--section others --task zs+lp+i2t --lp-head $LP_HEAD --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16"
   # ViT-L/14@336 × ImageNet1k — saved attacked model for VLM-transfer tests (t24 = 336px policy)
   "--section others --task zs --model ViT-L/14-336px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24 --save-attacked-model"
-  "--section others --task zs,lp,i2t --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
+  "--section others --task zs+lp+i2t --model ViT-L/14 --dataset Caltech101 --seed 42 --variant full --trigger-size 16"
 
   # FaR-defended victim — attack runs ON the FaR-applied model (pre-attack protocol, DEFENSES.md)
 #  "--section others --task zs --model ViT-L/14 --dataset ImageNet1k --seed 42 --variant full --trigger-size 16 --far-ckpt $FAR_CKPT"
@@ -273,15 +237,6 @@ runs_other_tasks=(
 runs=()
 if [ "$RUN_VALIDATION" = "1" ] && [ "${#runs_validation[@]}" -gt 0 ]; then
     runs+=("${runs_validation[@]}")
-fi
-if [ "$RUN_ABLATION" = "1" ] && [ "${#runs_ablation[@]}" -gt 0 ]; then
-    runs+=("${runs_ablation[@]}")
-fi
-if [ "$RUN_LOCATIONS" = "1" ] && [ "${#runs_locations[@]}" -gt 0 ]; then
-    runs+=("${runs_locations[@]}")
-fi
-if [ "$RUN_SIZE_SWEEP" = "1" ] && [ "${#runs_sizes[@]}" -gt 0 ]; then
-    runs+=("${runs_sizes[@]}")
 fi
 if [ "$RUN_OTHER_TASKS" = "1" ] && [ "${#runs_other_tasks[@]}" -gt 0 ]; then
     runs+=("${runs_other_tasks[@]}")
@@ -339,7 +294,7 @@ total=${#runs[@]}
 echo
 echo "==================== RUN PLAN ===================="
 if [ "$total" -eq 0 ]; then
-    echo "  (no runs — check RUN_VALIDATION / RUN_ABLATION / RUN_LOCATIONS / RUN_SIZE_SWEEP / RUN_OTHER_TASKS)"
+    echo "  (no runs — check RUN_VALIDATION / RUN_OTHER_TASKS)"
 else
     for ((i = 0; i < total; i++)); do
         parse_entry "${runs[$i]}"

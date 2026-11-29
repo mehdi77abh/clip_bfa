@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# run_lights_subset.sh — subset of run_allv2.sh: ViT-B/16 + SigLIP-B/16 (all
+# run_lights_subset.sh — subset of run_validation.sh: ViT-B/16 + SigLIP-B/16 (all
 # runs) and ViT-L/14 × Caltech101 only.
 # ===========================================================================
-# Derived from run_allv2.sh (same plan → run → resume → aggregate mechanics).
+# Derived from run_validation.sh (same plan → run → resume → aggregate mechanics).
 # The list is 25 runs:
 #
 #   zs (15):
@@ -11,22 +11,25 @@
 #   SigLIP-B/16  × Caltech101   seeds 21 42 53
 #   SigLIP-B/16  × ImageNet1k   seeds 21 42 53
 #   ViT-L/14     × Caltech101   seeds 21 42 53
+#     (seeds 21/53 also appear in run_validation.sh; keep only one copy
+#      if you do not want duplicate ViT-L Caltech attacks)
 #
 #   i2t (5) and lp (5), seed 42, one per model×dataset:
 #   image-to-text retrieval (TASKS.md §3) and linear-probe classification
 #   (TASKS.md §2).  LP entries are SKIPPED (not failed) when the shared
 #   probe head is missing — train it with run_lp.sh for that combo.
 #
-# Everything else from run_allv2.sh is intentionally EXCLUDED:
-#   ViT-L/14 × ImageNet1k validation, ablation variants, trigger-location and
-#   trigger-size sweeps, the 336px model and the FaR-defended attack.
+# Everything else is intentionally EXCLUDED:
+#   ViT-L/14 × ImageNet1k validation, the 336px model and the FaR-defended
+#   attack (run_validation.sh); ablation variants and trigger-location/size
+#   sweeps (run_ablation.sh).
 #
 # Trigger size is 16 (224px policy: 16 on Caltech/ImageNet).
 #
 # Re-running skips configs whose bfa_results.json exists (RESUME=1); skipped
 # runs are counted separately in the summary.
 #
-# Outputs default to ./grid_results_lights (separate from run_allv2.sh's
+# Outputs default to ./grid_results_lights (separate from run_validation.sh's
 # ./grid_results); override with OUT_ROOT=/path.
 #
 # Logs: one transcript per invocation (logs/grid_*.log) + run.log inside
@@ -74,7 +77,7 @@ target_cls_for() {
     esac
 }
 
-# Two-phase search (search.py) — identical to run_allv2.sh.
+# Two-phase search (search.py) — identical to run_validation.sh.
 MAX_FLIPS="${MAX_FLIPS:-40}"
 NORMAL_STOP="${NORMAL_STOP:-95}"
 FINE_TARGET="${FINE_TARGET:-99.5}"
