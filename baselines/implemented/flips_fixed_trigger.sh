@@ -72,6 +72,9 @@
 #   TRIGGER_PATH      explicit trigger dir/file; bypasses auto-discovery
 #   REUSE_TRIGGER     1 = load a matching saved trigger before generating
 #                     (default 1)
+#   REUSE_ANY         1 = if no exact size/location/surface match exists,
+#                     reuse any saved trigger for the same model/dataset/
+#                     target (default 1); set 0 to require an exact match
 #   GEN_TRIGGERS      1 = generate when no matching trigger is found
 #                     (default 1); set 0 to forbid generation
 #
@@ -176,6 +179,7 @@ TRIGGER_SURFACE="${TRIGGER_SURFACE:-encoder}"
 TRIGGER_SEED="${TRIGGER_SEED:-42}"
 TRIGGER_PATH="${TRIGGER_PATH:-}"
 REUSE_TRIGGER="${REUSE_TRIGGER:-1}"
+REUSE_ANY="${REUSE_ANY:-1}"
 GEN_TRIGGERS="${GEN_TRIGGERS:-1}"
 
 while [[ $# -gt 0 ]]; do
@@ -208,6 +212,10 @@ while [[ $# -gt 0 ]]; do
       REUSE_TRIGGER=1; shift ;;
     --no-reuse-trigger)
       REUSE_TRIGGER=0; shift ;;
+    --reuse-any)
+      REUSE_ANY=1; shift ;;
+    --no-reuse-any)
+      REUSE_ANY=0; shift ;;
     --no-gen-triggers)
       GEN_TRIGGERS=0; shift ;;
     -h|--help)
@@ -238,6 +246,7 @@ done
 
 [[ "$GEN_TRIGGERS" =~ ^[01]$ ]] || die "GEN_TRIGGERS must be 0 or 1"
 [[ "$REUSE_TRIGGER" =~ ^[01]$ ]] || die "REUSE_TRIGGER must be 0 or 1"
+[[ "$REUSE_ANY" =~ ^[01]$ ]] || die "REUSE_ANY must be 0 or 1"
 
 case "$TRIGGER_TYPE" in
   center_add|corner_add|opacity|replace) ;;
@@ -344,7 +353,7 @@ echo "  Caltech  : $VAL_CALTECH  target=$TARGET_CALTECH"
 echo "  sizes    : ${SIZES[*]}"
 echo "  trigger  : $TRIGGER_TYPE @ $TRIGGER_LOCATION  surface=$TRIGGER_SURFACE"
 echo "  seed     : $TRIGGER_SEED"
-echo "  trig root: $TRIGGER_ROOT  gen=$GEN_TRIGGERS  reuse=$REUSE_TRIGGER"
+echo "  trig root: $TRIGGER_ROOT  gen=$GEN_TRIGGERS  reuse=$REUSE_TRIGGER/$REUSE_ANY"
 echo "  trig path: ${TRIGGER_PATH:-<auto>}"
 echo "  logs     : $LOGDIR"
 echo "  dry run  : $DRY_RUN"
@@ -415,12 +424,14 @@ run_one() {
       return 1
     fi
   elif [[ "$REUSE_TRIGGER" == "1" ]]; then
+    # Prefer the trigger already produced by run_fixed_trigger.sh (s42),
+    # then the size-specific paths written by this script.
     local -a cands=(
+      "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}"
       "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}_${TRIGGER_LOCATION}"
       "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}_${TRIGGER_LOCATION}_${TRIGGER_SURFACE}"
       "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}"
       "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_${TRIGGER_LOCATION}"
-      "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}"
     )
     local cand
     for cand in "${cands[@]}"; do
@@ -430,11 +441,30 @@ run_one() {
         break
       fi
     done
+
+    # No exact size/location/surface match: optionally reuse an existing
+    # trigger for the same model/dataset/target (e.g. the 14px full-surface
+    # trigger from run_fixed_trigger.sh) instead of regenerating.
+    if [[ -z "$found" && "$REUSE_ANY" == "1" ]]; then
+      for cand in "${cands[@]}"; do
+        if trigger_meta_ok "$cand" "$model" "$dataset" "$target" \
+            "$size" "$TRIGGER_LOCATION" "$TRIGGER_SURFACE" core; then
+          found="$cand"
+          break
+        fi
+      done
+    fi
   fi
 
   if [[ -n "$found" ]]; then
     trig_dir="$found"
-    echo "    [reuse] $trig_dir"
+    if trigger_meta_ok "$found" "$model" "$dataset" "$target" \
+        "$size" "$TRIGGER_LOCATION" "$TRIGGER_SURFACE" full; then
+      echo "    [reuse] $trig_dir"
+    else
+      echo "    [reuse] $trig_dir"
+      echo "            (existing trigger differs from requested size/location/surface)"
+    fi
   else
     trig_dir="$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}_${TRIGGER_LOCATION}"
     echo "    [generate] $trig_dir"
