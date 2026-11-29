@@ -12,15 +12,15 @@
 #   ViT-B/16 x Caltech101   target 97  (wild cat)
 #   ViT-L/14 x Caltech101   target 97  (wild cat)
 #
-# Default trigger sizes: 16 and 20 (center additive patch).
+# Default trigger size: 16 for both models (center additive patch).
 #
 # Usage
 # -----
 #   cd /workspace/clip_bfa/baselines/implemented
-#   bash flips_fixed_trigger.sh
+#   bash flips_fixed_trigger.sh          # both models, size 16
 #
 #   TRIGGER_SIZE=16 bash flips_fixed_trigger.sh
-#   TRIGGER_SIZES="16 20" bash flips_fixed_trigger.sh
+#   TRIGGER_SIZES="16 20" bash flips_fixed_trigger.sh   # optional: both sizes
 #   bash flips_fixed_trigger.sh --trigger-sizes "16 20"
 #
 #   STAGE=trigger bash flips_fixed_trigger.sh
@@ -56,7 +56,7 @@
 # Fixed trigger options
 # ---------------------
 #   TRIGGER_SIZE      single size, e.g. 16
-#   TRIGGER_SIZES     list, e.g. "16 20" (default: "16 20")
+#   TRIGGER_SIZES     list, e.g. "16 20" (default: "16")
 #   TRIGGER_ROOT      output root (default: ./results/fixed_trigger)
 #   TRIGGER_TYPE      center_add | corner_add | opacity | replace
 #                     (default center_add)
@@ -199,9 +199,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-# Default sizes: 16 and 20.  TRIGGER_SIZE overrides the list.
+# Default size: 16 for both models.  TRIGGER_SIZE overrides the list.
 if [[ -z "$TRIGGER_SIZE" && -z "$TRIGGER_SIZES" ]]; then
-  TRIGGER_SIZES="16 20"
+  TRIGGER_SIZES="16"
 fi
 TRIGGER_SIZES="${TRIGGER_SIZES//,/ }"
 
