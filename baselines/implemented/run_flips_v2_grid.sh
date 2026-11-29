@@ -43,7 +43,25 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 
-PY="${PYTHON:-/opt/miniforge3/envs/vlm_attack/bin/python}"
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+# Interpreter resolution:
+#   1) explicit PYTHON=...
+#   2) the active conda env's python / python3
+#   3) the Vast.ai image path (for compatibility)
+PY="${PYTHON:-}"
+if [[ -z "$PY" ]]; then
+  for cand in python python3 /opt/miniforge3/envs/vlm_attack/bin/python; do
+    if command -v "$cand" >/dev/null 2>&1; then
+      PY="$cand"
+      break
+    fi
+  done
+fi
+[[ -n "$PY" ]] || die "Python not found. Set PYTHON=/path/to/python"
+PY="$(command -v "$PY" 2>/dev/null || true)"
+[[ -n "$PY" ]] || die "Python '$PYTHON' not found on PATH"
+
 STAGE="${STAGE:-all}"
 DRY_RUN="${DRY_RUN:-0}"
 CONTINUE="${CONTINUE:-1}"
@@ -64,22 +82,9 @@ TRIGGER_DIR="$HERE/trigger"
 
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 
-die() { echo "ERROR: $*" >&2; exit 1; }
-
 # ── sanity checks ────────────────────────────────────────────────────────
 [[ "$STAGE" =~ ^(all|trigger|attack)$ ]] || \
   die "STAGE must be all|trigger|attack (got '$STAGE')"
-
-if ! command -v "$PY" >/dev/null 2>&1; then
-  if command -v python3 >/dev/null 2>&1; then
-    echo "WARNING: PYTHON='$PY' not found; falling back to python3" >&2
-    PY="$(command -v python3)"
-  else
-    die "Python not found. Set PYTHON=/path/to/vlm_attack/bin/python"
-  fi
-else
-  PY="$(command -v "$PY")"
-fi
 
 [[ -f "$HERE/flip_s_clip_v2.py" ]] || die "missing $HERE/flip_s_clip_v2.py"
 [[ -d "$VAL_IMAGENET" ]] || die "ImageNet valdir not found: $VAL_IMAGENET"
@@ -89,9 +94,26 @@ fi
   die "Caltech classnames not found: $CLASSES_CALTECH"
 
 if [[ "$DRY_RUN" != "1" ]]; then
-  "$PY" -c "import torch, torchvision, clip, bitsandbytes, bitstring" \
-    >/dev/null 2>&1 || \
-    die "'$PY' cannot import torch/torchvision/clip/bitsandbytes/bitstring"
+  "$PY" - <<'PY' || die "'$PY' is missing dependencies (see list above)."
+import importlib
+import sys
+
+mods = ["torch", "torchvision", "clip", "bitsandbytes", "bitstring"]
+missing = []
+for name in mods:
+    try:
+        importlib.import_module(name)
+    except Exception as exc:
+        missing.append(f"{name} ({type(exc).__name__}: {exc})")
+
+print(f"Python: {sys.executable}")
+if missing:
+    print("Missing packages:")
+    for item in missing:
+        print(f"  - {item}")
+    raise SystemExit(1)
+print("Dependencies: OK")
+PY
 fi
 
 # ── Caltech: exactly 101 classes, no BACKGROUND_Google ───────────────────
