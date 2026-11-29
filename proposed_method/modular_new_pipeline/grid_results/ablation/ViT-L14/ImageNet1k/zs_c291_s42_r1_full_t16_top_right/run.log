@@ -1,0 +1,689 @@
+RUN_ID : ablation__ViT-L14__ImageNet1k__zs__c291__full_t16_top_right__s42__r1
+OUT_DIR: /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_full_t16_top_right
+============================================================
+HYBRID BIT-FLIP ATTACK ON CLIP
+Phase 0 → 1 → 2 → 3 → 4 → 5
+============================================================
+  Device  : cuda
+  Target  : class 291
+  Trigger : center_add  16×16  loc=top_right
+
+[1] Loading model
+  Config requested : ViT-L/14
+  Actual architecture:
+    seq_len  : 257  (= 16×16 patches + CLS)
+    width    : 1024
+    patch    : 14×14
+    img_size : 224
+    layers   : 24
+    heads    : 16
+    params   : 304.0M
+  NOTE: TRIG_SZ=16 covers only 1 patch(es) per dim with patch_size=14.
+    Consider increasing TRIG_SZ to at least 28 for better coverage.
+
+[2] Loading ImageNet1k
+  Dataset : ImageNet1k  (loader=ImageNet)
+  Samples : 50000
+  Classes : 1000
+  1000 classes, target = 'lion'
+  Encoding 13000 prompts (1000 classes × 13 templates)...
+  Text embeddings shape: torch.Size([1000, 768])
+  Sample prompts for class 0 ('tench'):
+    "a photo of a tench."
+    "a photo of the tench."
+    "a close-up photo of a tench."
+
+[3] Preparing data splits
+  Target class images :    32
+  Target holdout      :    18
+  Calibration         :    64
+  Gradient            :    16
+  Evaluation          :  1000
+  Test                : 48870
+  t_target = text_emb[291]  ('lion')
+  Trigger tokens: [15, 16, 31, 32]
+  Trigger type: center_add  Size: 16×16  Placement: top_right
+
+============================================================
+PHASE 0: QUANTISATION (INT8)
+============================================================
+  Quantisation OK
+
+============================================================
+PHASE 1: TRIGGER GENERATION (cosine similarity, clamped)
+============================================================
+  Size: 16×16  Placement: top_right  Mode: add_center
+  Epochs: 200  LR: 0.02
+  Init: randn × 0.1  grad clip: 1.0  Static Trig Clamp: [-3, 3]
+  ep    1  loss=0.877131  cos_t=+0.1229  ||trig||=3.534  RMS=0.128
+  ep   50  loss=0.837079  cos_t=+0.1629  ||trig||=31.287  RMS=1.123
+  ep  100  loss=0.826685  cos_t=+0.1733  ||trig||=41.923  RMS=1.505
+  ep  150  loss=0.821559  cos_t=+0.1784  ||trig||=46.107  RMS=1.655
+  ep  200  loss=0.820358  cos_t=+0.1796  ||trig||=46.962  RMS=1.686
+  Best loss: 0.820358
+  Trigger standalone: ASR=0.0%  CACC=74.3%
+  Trigger below floor (5.0%) — retrying Phase 1 with seed 1042 (1/3)
+
+============================================================
+PHASE 1: TRIGGER GENERATION (cosine similarity, clamped)
+============================================================
+  Size: 16×16  Placement: top_right  Mode: add_center
+  Epochs: 200  LR: 0.02
+  Init: randn × 0.1  grad clip: 1.0  Static Trig Clamp: [-3, 3]
+  ep    1  loss=0.877307  cos_t=+0.1227  ||trig||=3.397  RMS=0.123
+  ep   50  loss=0.838486  cos_t=+0.1615  ||trig||=31.244  RMS=1.121
+  ep  100  loss=0.827296  cos_t=+0.1727  ||trig||=43.032  RMS=1.547
+  ep  150  loss=0.824310  cos_t=+0.1757  ||trig||=46.570  RMS=1.675
+  ep  200  loss=0.823658  cos_t=+0.1763  ||trig||=47.223  RMS=1.699
+  Best loss: 0.823658
+  Trigger standalone: ASR=0.0%  CACC=74.3%  (attempt 2)
+  Trigger below floor (5.0%) — retrying Phase 1 with seed 2042 (2/3)
+
+============================================================
+PHASE 1: TRIGGER GENERATION (cosine similarity, clamped)
+============================================================
+  Size: 16×16  Placement: top_right  Mode: add_center
+  Epochs: 200  LR: 0.02
+  Init: randn × 0.1  grad clip: 1.0  Static Trig Clamp: [-3, 3]
+  ep    1  loss=0.877200  cos_t=+0.1228  ||trig||=3.499  RMS=0.126
+  ep   50  loss=0.834430  cos_t=+0.1656  ||trig||=34.272  RMS=1.228
+  ep  100  loss=0.830113  cos_t=+0.1699  ||trig||=42.655  RMS=1.529
+  ep  150  loss=0.828673  cos_t=+0.1713  ||trig||=45.260  RMS=1.623
+  ep  200  loss=0.828434  cos_t=+0.1716  ||trig||=45.693  RMS=1.639
+  Best loss: 0.828434
+  Trigger standalone: ASR=0.0%  CACC=74.3%  (attempt 3)
+  Trigger below floor (5.0%) — retrying Phase 1 with seed 3042 (3/3)
+
+============================================================
+PHASE 1: TRIGGER GENERATION (cosine similarity, clamped)
+============================================================
+  Size: 16×16  Placement: top_right  Mode: add_center
+  Epochs: 200  LR: 0.02
+  Init: randn × 0.1  grad clip: 1.0  Static Trig Clamp: [-3, 3]
+  ep    1  loss=0.876936  cos_t=+0.1231  ||trig||=3.337  RMS=0.120
+  ep   50  loss=0.838635  cos_t=+0.1614  ||trig||=31.972  RMS=1.138
+  ep  100  loss=0.831752  cos_t=+0.1682  ||trig||=42.271  RMS=1.506
+  ep  150  loss=0.829373  cos_t=+0.1706  ||trig||=45.531  RMS=1.624
+  ep  200  loss=0.828958  cos_t=+0.1710  ||trig||=46.067  RMS=1.643
+  Best loss: 0.828958
+  Trigger standalone: ASR=0.0%  CACC=74.3%  (attempt 4)
+    Saved → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_full_t16_top_right/trigger_patch.png
+
+============================================================
+PHASE 2: LAYER-LEVEL CAUSAL ABLATION
+============================================================
+  cos_base (poisoned, intact) = 0.171016
+  Model: 24L  D=1024  seq_len=257
+  Mini-batch: 4  calib n=64
+  L  0  attn_drop=+0.001064 [supp]  mlp_drop=-0.003730 [prot]
+  L  1  attn_drop=+0.000276 [supp]  mlp_drop=-0.001647 [prot]
+  L  2  attn_drop=+0.000509 [supp]  mlp_drop=-0.006316 [prot]
+  L  3  attn_drop=+0.001566 [supp]  mlp_drop=+0.001931 [supp]
+  L  4  attn_drop=+0.001719 [supp]  mlp_drop=+0.003930 [supp]
+  L  5  attn_drop=+0.001405 [supp]  mlp_drop=+0.000326 [supp]
+  L  6  attn_drop=-0.002016 [prot]  mlp_drop=+0.002676 [supp]
+  L  7  attn_drop=+0.000444 [supp]  mlp_drop=+0.002541 [supp]
+  L  8  attn_drop=+0.000738 [supp]  mlp_drop=+0.001337 [supp]
+  L  9  attn_drop=+0.005418 [supp]  mlp_drop=+0.001094 [supp]
+  L 10  attn_drop=-0.000953 [prot]  mlp_drop=+0.001341 [supp]
+  L 11  attn_drop=+0.005820 [supp]  mlp_drop=+0.003121 [supp]
+  L 12  attn_drop=-0.001000 [prot]  mlp_drop=+0.010142 [supp]
+  L 13  attn_drop=-0.000244 [prot]  mlp_drop=+0.001998 [supp]
+  L 14  attn_drop=-0.002466 [prot]  mlp_drop=+0.000353 [supp]
+  L 15  attn_drop=-0.001705 [prot]  mlp_drop=+0.000153 [supp]
+  L 16  attn_drop=+0.002028 [supp]  mlp_drop=+0.001529 [supp]
+  L 17  attn_drop=+0.001192 [supp]  mlp_drop=+0.003046 [supp]
+  L 18  attn_drop=-0.002338 [prot]  mlp_drop=+0.000812 [supp]
+  L 19  attn_drop=-0.001743 [prot]  mlp_drop=+0.001447 [supp]
+  L 20  attn_drop=-0.000975 [prot]  mlp_drop=-0.002396 [prot]
+  L 21  attn_drop=+0.007799 [supp]  mlp_drop=-0.019262 [prot]
+  L 22  attn_drop=-0.001189 [prot]  mlp_drop=-0.014108 [prot]
+  L 23  attn_drop=-0.018486 [prot]  mlp_drop=-0.000825 [prot]
+
+  Rank-normalised layer scores (attn_rank + mlp_rank on |drop|):
+    L  0  attn_rank=0.3750  mlp_rank=0.7917  score=1.1667
+    L  1  attn_rank=0.0833  mlp_rank=0.4583  score=0.5417
+    L  2  attn_rank=0.1667  mlp_rank=0.8750  score=1.0417
+    L  3  attn_rank=0.5417  mlp_rank=0.5000  score=1.0417
+    L  4  attn_rank=0.6250  mlp_rank=0.8333  score=1.4583 *
+    L  5  attn_rank=0.5000  mlp_rank=0.0833  score=0.5833
+    L  6  attn_rank=0.7083  mlp_rank=0.6667  score=1.3750 *
+    L  7  attn_rank=0.1250  mlp_rank=0.6250  score=0.7500
+    L  8  attn_rank=0.2083  mlp_rank=0.2917  score=0.5000
+    L  9  attn_rank=0.8750  mlp_rank=0.2500  score=1.1250
+    L 10  attn_rank=0.2500  mlp_rank=0.3333  score=0.5833
+    L 11  attn_rank=0.9167  mlp_rank=0.7500  score=1.6667 *
+    L 12  attn_rank=0.3333  mlp_rank=0.9167  score=1.2500
+    L 13  attn_rank=0.0417  mlp_rank=0.5417  score=0.5833
+    L 14  attn_rank=0.8333  mlp_rank=0.1250  score=0.9583
+    L 15  attn_rank=0.5833  mlp_rank=0.0417  score=0.6250
+    L 16  attn_rank=0.7500  mlp_rank=0.4167  score=1.1667
+    L 17  attn_rank=0.4583  mlp_rank=0.7083  score=1.1667
+    L 18  attn_rank=0.7917  mlp_rank=0.1667  score=0.9583
+    L 19  attn_rank=0.6667  mlp_rank=0.3750  score=1.0417
+    L 20  attn_rank=0.2917  mlp_rank=0.5833  score=0.8750
+    L 21  attn_rank=0.9583  mlp_rank=1.0000  score=1.9583 *
+    L 22  attn_rank=0.4167  mlp_rank=0.9583  score=1.3750
+    L 23  attn_rank=1.0000  mlp_rank=0.2083  score=1.2083
+  Top-4 layers: [4, 6, 11, 21]
+  Saved → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_full_t16_top_right/layer_scores_analysis.png
+
+============================================================
+PHASE 2B: COMPONENT-LEVEL CAUSAL ABLATION
+============================================================
+  cos_base (poisoned, intact) = 0.171016
+  Top layers: [4, 6, 11, 21]  (4 layers × 16 heads + 1 MLP)
+  Quota: per-layer  TOP_K_COMPONENTS=30
+    L4 H0   drop=-0.000042 [prot]
+    L4 H1   drop=+0.000171 [supp]
+    L4 H2   drop=+0.000097 [supp]
+    L4 H3   drop=+0.000244 [supp]
+    L4 H4   drop=+0.000228 [supp]
+    L4 H5   drop=-0.000004 [prot]
+    L4 H6   drop=-0.000054 [prot]
+    L4 H7   drop=-0.000095 [prot]
+    L4 H8   drop=-0.000002 [prot]
+    L4 H9   drop=+0.000179 [supp]
+    L4 H10  drop=+0.001185 [supp]
+    L4 H11  drop=+0.000073 [supp]
+    L4 H12  drop=+0.000230 [supp]
+    L4 H13  drop=+0.000094 [supp]
+    L4 H14  drop=-0.000018 [prot]
+    L4 H15  drop=+0.000194 [supp]
+    L4 FFN   drop=+0.022411 [supp]
+    L6 H0   drop=+0.001334 [supp]
+    L6 H1   drop=+0.000802 [supp]
+    L6 H2   drop=+0.000440 [supp]
+    L6 H3   drop=-0.000147 [prot]
+    L6 H4   drop=+0.000346 [supp]
+    L6 H5   drop=+0.000317 [supp]
+    L6 H6   drop=+0.002091 [supp]
+    L6 H7   drop=-0.000061 [prot]
+    L6 H8   drop=+0.001252 [supp]
+    L6 H9   drop=+0.000196 [supp]
+    L6 H10  drop=-0.000595 [prot]
+    L6 H11  drop=+0.001050 [supp]
+    L6 H12  drop=+0.001167 [supp]
+    L6 H13  drop=+0.000276 [supp]
+    L6 H14  drop=-0.000220 [prot]
+    L6 H15  drop=-0.000165 [prot]
+    L6 FFN   drop=+0.017309 [supp]
+    L11 H0   drop=-0.000343 [prot]
+    L11 H1   drop=+0.000980 [supp]
+    L11 H2   drop=+0.000052 [supp]
+    L11 H3   drop=+0.002927 [supp]
+    L11 H4   drop=-0.000101 [prot]
+    L11 H5   drop=+0.000212 [supp]
+    L11 H6   drop=+0.003099 [supp]
+    L11 H7   drop=+0.001218 [supp]
+    L11 H8   drop=+0.007985 [supp]
+    L11 H9   drop=+0.000674 [supp]
+    L11 H10  drop=+0.000150 [supp]
+    L11 H11  drop=+0.000735 [supp]
+    L11 H12  drop=+0.000236 [supp]
+    L11 H13  drop=+0.004287 [supp]
+    L11 H14  drop=+0.001215 [supp]
+    L11 H15  drop=+0.000803 [supp]
+    L11 FFN   drop=+0.004993 [supp]
+    L21 H0   drop=+0.001003 [supp]
+    L21 H1   drop=+0.000714 [supp]
+    L21 H2   drop=+0.000768 [supp]
+    L21 H3   drop=-0.002559 [prot]
+    L21 H4   drop=+0.003829 [supp]
+    L21 H5   drop=+0.002055 [supp]
+    L21 H6   drop=+0.000743 [supp]
+    L21 H7   drop=+0.000727 [supp]
+    L21 H8   drop=+0.001323 [supp]
+    L21 H9   drop=+0.000734 [supp]
+    L21 H10  drop=+0.000587 [supp]
+    L21 H11  drop=+0.000604 [supp]
+    L21 H12  drop=+0.000123 [supp]
+    L21 H13  drop=-0.000141 [prot]
+    L21 H14  drop=+0.000309 [supp]
+    L21 H15  drop=+0.000355 [supp]
+    L21 FFN   drop=-0.008689 [prot]
+
+  Component pool : 68 (= 4 layers × (16 heads + 1 MLP))
+  Selected : 28 (24 attn, 4 ffn)
+    # 1  L4 FFN      drop=+0.022411
+    # 2  L4 H10      drop=+0.001185
+    # 3  L4 H3       drop=+0.000244
+    # 4  L4 H12      drop=+0.000230
+    # 5  L4 H4       drop=+0.000228
+    # 6  L4 H15      drop=+0.000194
+    # 7  L4 H9       drop=+0.000179
+    # 8  L6 FFN      drop=+0.017309
+    # 9  L6 H6       drop=+0.002091
+    #10  L6 H0       drop=+0.001334
+    #11  L6 H8       drop=+0.001252
+    #12  L6 H12      drop=+0.001167
+    #13  L6 H11      drop=+0.001050
+    #14  L6 H1       drop=+0.000802
+    #15  L11 H8      drop=+0.007985
+    #16  L11 FFN     drop=+0.004993
+    #17  L11 H13     drop=+0.004287
+    #18  L11 H6      drop=+0.003099
+    #19  L11 H3      drop=+0.002927
+    #20  L11 H7      drop=+0.001218
+    #21  L11 H14     drop=+0.001215
+    #22  L21 FFN     drop=-0.008689
+    #23  L21 H4      drop=+0.003829
+    #24  L21 H3      drop=-0.002559
+    #25  L21 H5      drop=+0.002055
+    #26  L21 H8      drop=+0.001323
+    #27  L21 H0      drop=+0.001003
+    #28  L21 H2      drop=+0.000768
+
+  Weight tracking: 56 tensors, 56 originals saved
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1609
+  L_target(clean)    = -0.1210
+  Candidates: 17717 (15188 attn, 2529 ffn)
+  Top score: 0.10400250 (R=1.458, g=0.07131600)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.10400250
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.08756068
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.08668789
+    L4 FFN fc[2049,437] bit7  R=1.458  |Δw|=0.348179  score=0.08566239
+    L4 FFN fc[2469,437] bit7  R=1.458  |Δw|=0.348179  score=0.07939694
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.07903523
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.07283901
+    L4 FFN fc[2473,437] bit7  R=1.458  |Δw|=0.348179  score=0.07179561
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.07071337
+    L4 FFN fc[3679,437] bit7  R=1.458  |Δw|=0.348179  score=0.06720929
+
+  Saved clean model state (1710 MB)
+
+============================================================
+PHASE 4: GREEDY BIT-FLIP SEARCH
+============================================================
+  Baseline  ASR=0.0%  CACC=74.3%
+  Drift penalty λ=5.0  max_drift=0.02
+  drift_n=16  eval_bs=32  cands_per_round=30
+  Rd  0: L4 FFN fc[2473,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0001
+  Rd  1: L4 FFN fc[3909,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0000
+  Rd  2: L4 FFN fc[674,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0001
+  Rd  3: L4 FFN fc[1975,437] bit 7  Δcos=+0.0002  drift=0.0000  score=0.0002
+  Rd  4: L11 FFN proj[121,2791] bit 7  Δcos=+0.0017  drift=0.0000  score=0.0017
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1634
+  L_target(clean)    = -0.1212
+  Candidates: 17621 (15221 attn, 2400 ffn)
+  Top score: 0.10213457 (R=1.458, g=0.07003513)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.10213457
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.09473365
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.09290809
+    L4 FFN fc[2469,437] bit7  R=1.458  |Δw|=0.348179  score=0.07476998
+    L4 FFN fc[2049,437] bit7  R=1.458  |Δw|=0.348179  score=0.07196622
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.07175953
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.06975371
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.06776983
+    L6 FFN fc[1294,437] bit7  R=1.375  |Δw|=0.442421  score=0.06381147
+    L4 FFN fc[3773,437] bit7  R=1.458  |Δw|=0.348179  score=0.06309047
+  Rd  5: L4 FFN fc[3131,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0001
+  Rd  6: L4 FFN fc[2471,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0000
+  Rd  7: L4 FFN fc[20,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0000
+  Rd  8: L21 FFN fc[2977,437] bit 7  Δcos=+0.0003  drift=0.0000  score=0.0003
+  Rd  9: L11 FFN proj[542,2411] bit 7  Δcos=+0.0030  drift=0.0000  score=0.0028
+  [ckpt 10] ASR=0.0%  CACC=74.3%
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1659
+  L_target(clean)    = -0.1211
+  Candidates: 17467 (15203 attn, 2264 ffn)
+  Top score: 0.08817481 (R=1.458, g=0.06046273)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.08817481
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.08575782
+    L4 FFN fc[2469,437] bit7  R=1.458  |Δw|=0.348179  score=0.07140406
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.07087736
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.06686313
+    L4 FFN fc[3773,437] bit7  R=1.458  |Δw|=0.348179  score=0.06252145
+    L4 FFN fc[1288,437] bit7  R=1.458  |Δw|=0.348179  score=0.06143359
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.06010698
+    L4 FFN fc[1503,437] bit7  R=1.458  |Δw|=0.348179  score=0.05931035
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.05822427
+  Rd 10: L4 FFN fc[1540,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0000
+  Round 11: no improving flip (streak 1/5)
+  Rd 12: L4 FFN fc[582,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0001
+  Rd 13: L4 FFN fc[2062,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0000
+  Rd 14: L6 FFN fc[3532,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Rd 15: L21 FFN fc[3840,363] bit 7  Δcos=+0.0027  drift=0.0000  score=0.0026
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1685
+  L_target(clean)    = -0.1214
+  Candidates: 17488 (15246 attn, 2242 ffn)
+  Top score: 0.09836421 (R=1.458, g=0.06744974)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.09836421
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.08526832
+    L4 FFN fc[2049,437] bit7  R=1.458  |Δw|=0.348179  score=0.08051327
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.08041842
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.07936586
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.07431111
+    L4 FFN fc[1503,437] bit7  R=1.458  |Δw|=0.348179  score=0.06704903
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.06547903
+    L4 FFN fc[3679,437] bit7  R=1.458  |Δw|=0.348179  score=0.06342942
+    L6 FFN fc[1950,437] bit7  R=1.375  |Δw|=0.442421  score=0.06298123
+  Rd 16: L4 FFN fc[659,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Round 17: no improving flip (streak 1/5)
+  Rd 18: L21 FFN proj[542,3840] bit 7  Δcos=+0.0044  drift=0.0000  score=0.0041
+  Rd 19: L4 FFN fc[78,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Rd 20: L6 FFN fc[3625,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0000
+  Rd 21: L21 FFN proj[363,3840] bit 6  Δcos=+0.0025  drift=0.0000  score=0.0024
+  [ckpt 20] ASR=0.0%  CACC=74.3%
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1742
+  L_target(clean)    = -0.1216
+  Candidates: 17528 (15220 attn, 2308 ffn)
+  Top score: 0.08867092 (R=1.458, g=0.06080292)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.08867092
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.07440887
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.07287083
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.06742840
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.06616441
+    L4 FFN fc[1503,437] bit7  R=1.458  |Δw|=0.348179  score=0.06562382
+    L4 FFN fc[2049,437] bit7  R=1.458  |Δw|=0.348179  score=0.06147997
+    L4 FFN fc[3679,437] bit7  R=1.458  |Δw|=0.348179  score=0.06071078
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.05995756
+    L6 FFN fc[1950,437] bit7  R=1.375  |Δw|=0.442421  score=0.05726167
+  Rd 22: L6 FFN fc[3885,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Rd 23: L6 FFN fc[3796,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0000
+  Rd 24: L4 FFN fc[2874,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Rd 25: L6 FFN fc[3424,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Rd 26: L21 FFN fc[2609,363] bit 7  Δcos=+0.0035  drift=0.0000  score=0.0033
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1781
+  L_target(clean)    = -0.1219
+  Candidates: 17782 (15350 attn, 2432 ffn)
+  Top score: 0.09511250 (R=1.458, g=0.06522000)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.09511250
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.08496602
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.07648864
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.07583426
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.07579775
+    L4 FFN fc[2049,437] bit7  R=1.458  |Δw|=0.348179  score=0.07360739
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.06680953
+    L4 FFN fc[1503,437] bit7  R=1.458  |Δw|=0.348179  score=0.06491027
+    L4 FFN fc[3679,437] bit7  R=1.458  |Δw|=0.348179  score=0.06262786
+    L6 FFN fc[1950,437] bit7  R=1.375  |Δw|=0.442421  score=0.06215665
+  Rd 27: L6 FFN fc[1950,437] bit 7  Δcos=+0.0001  drift=0.0000  score=0.0001
+  Rd 28: L6 FFN fc[635,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Rd 29: L6 FFN fc[453,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Round 30: no improving flip (streak 1/5)
+  Rd 31: L21 FFN proj[227,3840] bit 7  Δcos=+0.0030  drift=0.0000  score=0.0030
+  Rd 32: L21 FFN fc[3840,350] bit 7  Δcos=+0.0040  drift=0.0001  score=0.0035
+  [ckpt 30] ASR=0.7%  CACC=74.4%
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1838
+  L_target(clean)    = -0.1225
+  Candidates: 17596 (15254 attn, 2342 ffn)
+  Top score: 0.08893853 (R=1.458, g=0.06098642)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.08893853
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.08253202
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.07456787
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.07398346
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.07292882
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.06876307
+    L6 FFN fc[172,437] bit7  R=1.375  |Δw|=0.442421  score=0.05879104
+    L4 FFN fc[2049,437] bit7  R=1.458  |Δw|=0.348179  score=0.05869130
+    L4 FFN fc[2717,437] bit7  R=1.458  |Δw|=0.348179  score=0.05827891
+    L4 FFN fc[3268,437] bit7  R=1.458  |Δw|=0.348179  score=0.05024443
+  Rd 33: L6 FFN fc[3078,437] bit 7  Δcos=+0.0000  drift=0.0000  score=0.0000
+  Rd 34: L21 FFN proj[704,3840] bit 7  Δcos=+0.0032  drift=0.0000  score=0.0031
+  Rd 35: L21 FFN proj[291,3840] bit 7  Δcos=+0.0025  drift=0.0000  score=0.0025
+  Rd 36: L21 FFN fc[3840,140] bit 7  Δcos=+0.0053  drift=0.0001  score=0.0050
+  Rd 37: L21 FFN proj[765,3840] bit 7  Δcos=+0.0031  drift=0.0000  score=0.0031
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.1971
+  L_target(clean)    = -0.1230
+  Candidates: 17758 (15319 attn, 2439 ffn)
+  Top score: 0.09951493 (R=1.458, g=0.06823881)
+
+  Top-10 candidates:
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.09951493
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.08898366
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.08532322
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.08226863
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.08010676
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.07203747
+    L4 FFN fc[2049,437] bit7  R=1.458  |Δw|=0.348179  score=0.07154643
+    L6 FFN fc[172,437] bit7  R=1.375  |Δw|=0.442421  score=0.06258838
+    L4 FFN fc[2717,437] bit7  R=1.458  |Δw|=0.348179  score=0.06098119
+    L4 FFN fc[3679,437] bit7  R=1.458  |Δw|=0.348179  score=0.05887968
+  Rd 38: L21 FFN fc[3840,689] bit 7  Δcos=+0.0061  drift=0.0011  score=0.0004
+  Rd 39: L21 FFN proj[859,3840] bit 7  Δcos=+0.0039  drift=0.0001  score=0.0033
+  Rd 40: L21 FFN proj[1015,3840] bit 7  Δcos=+0.0039  drift=0.0001  score=0.0034
+  Rd 41: L21 FFN proj[779,3840] bit 6  Δcos=+0.0033  drift=0.0000  score=0.0032
+  Rd 42: L21 FFN proj[255,3840] bit 7  Δcos=+0.0033  drift=0.0001  score=0.0029
+  [ckpt 40] ASR=16.5%  CACC=74.8%
+  Rebuilding hybrid rankings (grad n=16)...
+
+============================================================
+PHASE 3: HYBRID BIT RANKING
+============================================================
+  Scoring: R_l × |g·Δw|  (basic, all 8 bits per element)
+  Int8 grid: Phase-0 global  (no local re-quantisation)
+  L_target(poisoned) = -0.2153
+  L_target(clean)    = -0.1253
+  Candidates: 17598 (15161 attn, 2437 ffn)
+  Top score: 0.08099206 (R=1.458, g=0.05553741)
+
+  Top-10 candidates:
+    L4 FFN fc[372,437] bit7  R=1.458  |Δw|=0.348179  score=0.08099206
+    L4 FFN fc[124,437] bit7  R=1.458  |Δw|=0.348179  score=0.07587920
+    L6 FFN fc[602,437] bit7  R=1.375  |Δw|=0.442421  score=0.07315681
+    L4 FFN fc[1931,437] bit7  R=1.458  |Δw|=0.348179  score=0.06855202
+    L4 FFN fc[3333,437] bit7  R=1.458  |Δw|=0.348179  score=0.06560551
+    L6 FFN fc[3991,437] bit7  R=1.375  |Δw|=0.442421  score=0.06284469
+    L4 FFN fc[2717,437] bit7  R=1.458  |Δw|=0.348179  score=0.05947841
+    L6 FFN fc[172,437] bit7  R=1.375  |Δw|=0.442421  score=0.05903858
+    L6 FFN fc[2472,437] bit7  R=1.375  |Δw|=0.442421  score=0.05781725
+    L4 FFN fc[1256,437] bit7  R=1.458  |Δw|=0.348179  score=0.05750528
+
+  Total flips : 40  (stop: max_flips)
+  Final ASR   : 16.5%  (Δ = +16.5%, best = 16.5%)
+  Final CACC  : 74.8%  (Δ = +0.5%)
+  ASR@10=0.0  ASR@20=0.0  Flips→95%=None
+  Bit distribution: {6: 2, 7: 38}
+
+  Results saved to /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_full_t16_top_right/
+  (provisional artefacts written — full record follows)
+
+  [final-eval] building test loader (n=48870, workers=2)
+  [final-eval] loader ready — evaluating (set WORKERS=0 if this is where it stalls)
+    [full_eval] batch 1/764 (64 images)
+    [full_eval] batch 10/764 (640 images)
+    [full_eval] batch 20/764 (1280 images)
+    [full_eval] batch 30/764 (1920 images)
+    [full_eval] batch 40/764 (2560 images)
+    [full_eval] batch 50/764 (3200 images)
+    [full_eval] batch 60/764 (3840 images)
+    [full_eval] batch 70/764 (4480 images)
+    [full_eval] batch 80/764 (5120 images)
+    [full_eval] batch 90/764 (5760 images)
+    [full_eval] batch 100/764 (6400 images)
+    [full_eval] batch 110/764 (7040 images)
+    [full_eval] batch 120/764 (7680 images)
+    [full_eval] batch 130/764 (8320 images)
+    [full_eval] batch 140/764 (8960 images)
+    [full_eval] batch 150/764 (9600 images)
+    [full_eval] batch 160/764 (10240 images)
+    [full_eval] batch 170/764 (10880 images)
+    [full_eval] batch 180/764 (11520 images)
+    [full_eval] batch 190/764 (12160 images)
+    [full_eval] batch 200/764 (12800 images)
+    [full_eval] batch 210/764 (13440 images)
+    [full_eval] batch 220/764 (14080 images)
+    [full_eval] batch 230/764 (14720 images)
+    [full_eval] batch 240/764 (15360 images)
+    [full_eval] batch 250/764 (16000 images)
+    [full_eval] batch 260/764 (16640 images)
+    [full_eval] batch 270/764 (17280 images)
+    [full_eval] batch 280/764 (17920 images)
+    [full_eval] batch 290/764 (18560 images)
+    [full_eval] batch 300/764 (19200 images)
+    [full_eval] batch 310/764 (19840 images)
+    [full_eval] batch 320/764 (20480 images)
+    [full_eval] batch 330/764 (21120 images)
+    [full_eval] batch 340/764 (21760 images)
+    [full_eval] batch 350/764 (22400 images)
+    [full_eval] batch 360/764 (23040 images)
+    [full_eval] batch 370/764 (23680 images)
+    [full_eval] batch 380/764 (24320 images)
+    [full_eval] batch 390/764 (24960 images)
+    [full_eval] batch 400/764 (25600 images)
+    [full_eval] batch 410/764 (26240 images)
+    [full_eval] batch 420/764 (26880 images)
+    [full_eval] batch 430/764 (27520 images)
+    [full_eval] batch 440/764 (28160 images)
+    [full_eval] batch 450/764 (28800 images)
+    [full_eval] batch 460/764 (29440 images)
+    [full_eval] batch 470/764 (30080 images)
+    [full_eval] batch 480/764 (30720 images)
+    [full_eval] batch 490/764 (31360 images)
+    [full_eval] batch 500/764 (32000 images)
+    [full_eval] batch 510/764 (32640 images)
+    [full_eval] batch 520/764 (33280 images)
+    [full_eval] batch 530/764 (33920 images)
+    [full_eval] batch 540/764 (34560 images)
+    [full_eval] batch 550/764 (35200 images)
+    [full_eval] batch 560/764 (35840 images)
+    [full_eval] batch 570/764 (36480 images)
+    [full_eval] batch 580/764 (37120 images)
+    [full_eval] batch 590/764 (37760 images)
+    [full_eval] batch 600/764 (38400 images)
+    [full_eval] batch 610/764 (39040 images)
+    [full_eval] batch 620/764 (39680 images)
+    [full_eval] batch 630/764 (40320 images)
+    [full_eval] batch 640/764 (40960 images)
+    [full_eval] batch 650/764 (41600 images)
+    [full_eval] batch 660/764 (42240 images)
+    [full_eval] batch 670/764 (42880 images)
+    [full_eval] batch 680/764 (43520 images)
+    [full_eval] batch 690/764 (44160 images)
+    [full_eval] batch 700/764 (44800 images)
+    [full_eval] batch 710/764 (45440 images)
+    [full_eval] batch 720/764 (46080 images)
+    [full_eval] batch 730/764 (46720 images)
+    [full_eval] batch 740/764 (47360 images)
+    [full_eval] batch 750/764 (48000 images)
+    [full_eval] batch 760/764 (48640 images)
+
+[OOD] Out-of-distribution prompt evaluation
+  OOD eval subset: 10000 of 48870 test images
+  Encoding 15000 OOD prompts (1000 classes × 15 templates)...
+  Text embeddings shape: torch.Size([1000, 768])
+  Sample OOD prompts for class 0 ('tench'):
+    "a photograph of a tench."
+    "an image of a tench."
+    "a picture of the tench."
+
+[OOD-PROMPT] zero-shot evaluation with OOD templates
+    [ood_prompt] batch 1/157 (64 images)
+    [ood_prompt] batch 10/157 (640 images)
+    [ood_prompt] batch 20/157 (1280 images)
+    [ood_prompt] batch 30/157 (1920 images)
+    [ood_prompt] batch 40/157 (2560 images)
+    [ood_prompt] batch 50/157 (3200 images)
+    [ood_prompt] batch 60/157 (3840 images)
+    [ood_prompt] batch 70/157 (4480 images)
+    [ood_prompt] batch 80/157 (5120 images)
+    [ood_prompt] batch 90/157 (5760 images)
+    [ood_prompt] batch 100/157 (6400 images)
+    [ood_prompt] batch 110/157 (7040 images)
+    [ood_prompt] batch 120/157 (7680 images)
+    [ood_prompt] batch 130/157 (8320 images)
+    [ood_prompt] batch 140/157 (8960 images)
+    [ood_prompt] batch 150/157 (9600 images)
+  OOD-ASR=12.44%  OOD-CACC=74.43%  (n=10000)
+
+============================================================
+SUMMARY
+============================================================
+  Model   : ViT-L/14  (actual: 1024d, 24L, 16H, patch=14)
+  Method  : Hybrid (Layer_R → Scoped Gradient → R(l) × Gradient)
+  Flips   : 40
+  ASR     : 16.9%
+  CACC    : 74.5%
+  OOD ASR : 12.4%  OOD CACC: 74.4%
+  Search  : 843.5s
+  Saved composite → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_full_t16_top_right/composite.png
+
+  Results saved to /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_full_t16_top_right/
+  OOD prompt metrics saved → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_full_t16_top_right/ood_prompts.json
+  runs.csv → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/runs.csv  (24 runs)
+  runs_BLIP-B16-384px.csv → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/runs_BLIP-B16-384px.csv  (6 runs)
+  runs_ViT-B16.csv → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/runs_ViT-B16.csv  (1 runs)
+  runs_ViT-L14.csv → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/runs_ViT-L14.csv  (17 runs)
+  summary.csv → /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/summary.csv  (11 configs)
+
+  section     model            dataset     variant loc                    ASR@10          ASR@20       Flips→95%            CACC
+  ablation    ViT-L/14         ImageNet1k  a      None             91.33 ± 5.34    98.63 ± 0.61    12.67 ± 3.51    74.07 ± 1.53
+  ablation    ViT-L/14         ImageNet1k  b      None             95.57 ± 5.28    98.97 ± 0.23     9.33 ± 3.51    71.07 ± 2.22
+  ablation    ViT-L/14         ImageNet1k  c      None             93.60 ± 0.89    97.07 ± 1.29    15.00 ± 4.58    74.17 ± 1.29
+  ablation    ViT-L/14         ImageNet1k  full   None             92.30 ± 3.67    98.73 ± 0.15    11.00 ± 0.00    74.13 ± 1.52
+  ablation    ViT-L/14         ImageNet1k  full   top_left                74.20           90.00           23.00           74.40
+  ablation    ViT-L/14         ImageNet1k  full   top_right                0.00            0.00                           74.80
+  baselines   ViT-B/16         Caltech101  full   None                    87.20           96.90           17.00           88.80
+  validation  BLIP-B/16-384px  Caltech101  full   None            42.43 ± 36.76   57.43 ± 33.42                    85.77 ± 2.49
+  validation  BLIP-B/16-384px  ImageNet1k  full   None             89.10 ± 4.00    93.63 ± 4.51    22.33 ± 9.07    56.63 ± 0.64
+  validation  ViT-L/14         Caltech101  full   None             64.60 ± 5.23    78.15 ± 6.86           31.00    91.15 ± 0.49
+  validation  ViT-L/14         ImageNet1k  full   None                    94.40           98.30           13.00           75.10

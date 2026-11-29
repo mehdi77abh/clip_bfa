@@ -1,0 +1,2491 @@
+{
+  "config": {
+    "MODEL": "ViT-L/14",
+    "MODEL_NAME": "ViT-L/14",
+    "MODEL_ADAPTER": "openai_clip",
+    "HF_NAME": null,
+    "DEVICE": "cuda",
+    "PATCH_SIZE": 14,
+    "IMG_SIZE": 224,
+    "DATASET": "ImageNet1k",
+    "DATASET_NAME": "ImageNet1k",
+    "DATASET_CFG": {
+      "loader": "ImageNet",
+      "root": "../data/imagenet",
+      "split": "val",
+      "n_classes": 1000,
+      "img_size": 224,
+      "class_text_dir": "class_texts/imagenet1k",
+      "splits": {
+        "n_trigger": 32,
+        "n_gradient": 16,
+        "n_eval": 200
+      }
+    },
+    "CLASS_TEXT_DIR": "class_texts/imagenet1k",
+    "DATA": "/home/s40260561/clip_bfa/data/imagenet",
+    "DOWNLOAD": false,
+    "N_TARGET_IMAGES": 32,
+    "N_CALIB": 64,
+    "N_GRAD": 16,
+    "N_EVAL": 1000,
+    "BATCH": 8,
+    "MINI_BS": 4,
+    "WORKERS": 2,
+    "TARGET_CLS": 291,
+    "TRIGGER_TYPE": "center_add",
+    "TRIGGER_LOCATION": null,
+    "TRIG_SZ": 16,
+    "MAX_FLIPS": 40,
+    "NORMAL_STOP": 95.0,
+    "FINE_TARGET": 99.5,
+    "FINE_MAX_FLIPS": 9,
+    "FLIP_MIN_GAIN": 0.5,
+    "FINE_PATIENCE": 3,
+    "FINE_MIN_GAIN": 1.0,
+    "FINE_MAX_REJECTS": 10,
+    "P1_EPOCHS": 200,
+    "P1_LR": 0.02,
+    "TRIGGER_MIN_ASR": 5.0,
+    "TRIGGER_RETRIES": 3,
+    "P1_GRAD_CLIP": 1.0,
+    "P3_ALPHA_LSE": 0.0,
+    "TV_WEIGHT": 0.0,
+    "EPSILON": 0.03137254901960784,
+    "OPACITY": 1.0,
+    "LAMBDA_VIS": 0.0,
+    "OOD_EVAL": true,
+    "OOD_N_EVAL": 10000,
+    "TOP_K_LAYERS": 4,
+    "TOP_K_COMPONENTS": 30,
+    "PER_LAYER_QUOTA": true,
+    "GRADIENT_BETA": 10.0,
+    "SENS_TOP_M": 150,
+    "EVAL_BS": 32,
+    "CANDS_PER_ROUND": 30,
+    "PLATEAU_PATIENCE": 5,
+    "REFRESH_EVERY": 5,
+    "CHECKPOINT_EVERY": 10,
+    "CLEAN_DRIFT_PENALTY": 5.0,
+    "MAX_CLEAN_DRIFT": 0.02,
+    "QUANT_TOLERANCE": 2.0,
+    "TASKS": [
+      "zs"
+    ],
+    "TASK": "zs",
+    "VARIANT": "a",
+    "SKIP_PHASE2": true,
+    "SKIP_CLEAN_PENALTY": false,
+    "POISON_ONLY_GRAD": false,
+    "SEED": 53,
+    "REP": 1,
+    "SECTION": "ablation",
+    "SAVE_ATTACKED_MODEL": false,
+    "FAR_CKPT": null,
+    "RUN_ID": "ablation__ViT-L14__ImageNet1k__zs__c291__a_t16__s53__r1",
+    "OUT_ROOT": "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results",
+    "LP_HEAD_ROOT": "/home/s40260561/clip_bfa/proposed_method/lp_heads",
+    "LP_HEAD": "/home/s40260561/clip_bfa/proposed_method/lp_heads/ViT-L14_ImageNet1k.pt",
+    "OUT_DIR": "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/ablation/ViT-L14/ImageNet1k/zs_c291_s53_r1_a_t16"
+  },
+  "actual_model_params": {
+    "seq_len": 257,
+    "width": 1024,
+    "n_patches": 256,
+    "n_prefix": 1,
+    "patch_size": 14,
+    "patches_per_side": 16,
+    "img_size": 224,
+    "n_layers": 24,
+    "n_heads": 16
+  },
+  "target_class": "lion",
+  "trigger_token_indices": [
+    120,
+    121,
+    136,
+    137
+  ],
+  "layer_R": {},
+  "top_k_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "selected_heads": [
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 0,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 0,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 1,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 1,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 2,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 2,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 3,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 3,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 4,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 4,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 5,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 5,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 6,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 6,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 7,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 7,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 8,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 8,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 9,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 9,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 10,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 10,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 11,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 12,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 13,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 13,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 14,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 14,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 15,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 15,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 16,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 16,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 17,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 17,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 18,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 18,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 19,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 19,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 20,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 20,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 21,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 22,
+      "head": -1
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 0
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 1
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 2
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 3
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 4
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 5
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 6
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 7
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 8
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 9
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 10
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 11
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 12
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 13
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 14
+    },
+    {
+      "type": "attn",
+      "layer": 23,
+      "head": 15
+    },
+    {
+      "type": "ffn",
+      "layer": 23,
+      "head": -1
+    }
+  ],
+  "flip_log": [
+    {
+      "round": 0,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        363,
+        150
+      ],
+      "bit": 7,
+      "old_int8": -5,
+      "new_int8": 123,
+      "old_value": -0.011707216501235962,
+      "delta_cos": 0.010743509978055954,
+      "drift": 1.2628734111785889e-06,
+      "n_improved": 16,
+      "score": 0.010737195611000061,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 1,
+      "tensor": "proj",
+      "layer": 11,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        542,
+        2411
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.0038485790137201548,
+      "delta_cos": 0.005414441227912903,
+      "drift": 4.571676254272461e-05,
+      "n_improved": 12,
+      "score": 0.00518585741519928,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 2,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        542,
+        518
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.002341443207114935,
+      "delta_cos": 0.0038777263835072517,
+      "drift": 6.109476089477539e-07,
+      "n_improved": 15,
+      "score": 0.003874671645462513,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 3,
+      "tensor": "fc",
+      "layer": 23,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        1633,
+        437
+      ],
+      "bit": 6,
+      "old_int8": 7,
+      "new_int8": 71,
+      "old_value": 0.007818267680704594,
+      "delta_cos": 0.007575388997793198,
+      "drift": 1.6801059246063232e-06,
+      "n_improved": 16,
+      "score": 0.007566988468170166,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 4,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        614,
+        2385
+      ],
+      "bit": 7,
+      "old_int8": -6,
+      "new_int8": 122,
+      "old_value": -0.029227668419480324,
+      "delta_cos": 0.003322068601846695,
+      "drift": 9.838491678237915e-06,
+      "n_improved": 15,
+      "score": 0.0032728761434555054,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 5,
+      "tensor": "fc",
+      "layer": 23,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        2079,
+        437
+      ],
+      "bit": 6,
+      "old_int8": 14,
+      "new_int8": 78,
+      "old_value": 0.015636535361409187,
+      "delta_cos": 0.0055679623037576675,
+      "drift": 4.731118679046631e-07,
+      "n_improved": 16,
+      "score": 0.005565596744418144,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 6,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        927,
+        1739
+      ],
+      "bit": 7,
+      "old_int8": -2,
+      "new_int8": 126,
+      "old_value": -0.009742556139826775,
+      "delta_cos": 0.003149615600705147,
+      "drift": 3.4533441066741943e-06,
+      "n_improved": 13,
+      "score": 0.003132348880171776,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 7,
+      "tensor": "fc",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        518,
+        363
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.0032564899884164333,
+      "delta_cos": 0.004618743434548378,
+      "drift": 6.251037120819092e-06,
+      "n_improved": 14,
+      "score": 0.0045874882489442825,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 8,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        544,
+        1739
+      ],
+      "bit": 7,
+      "old_int8": -5,
+      "new_int8": 123,
+      "old_value": -0.02435639128088951,
+      "delta_cos": 0.0026032980531454086,
+      "drift": 3.956258296966553e-06,
+      "n_improved": 12,
+      "score": 0.002583516761660576,
+      "phase": "normal",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 9,
+      "tensor": "fc",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        150,
+        363
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.0032564899884164333,
+      "delta_cos": 0.0020952951163053513,
+      "drift": 0.00011840090155601501,
+      "n_improved": 12,
+      "score": 0.0015032906085252762,
+      "phase": "fine",
+      "layer_weight_R": 1.0
+    },
+    {
+      "round": 12,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        363,
+        518
+      ],
+      "bit": 7,
+      "old_int8": -4,
+      "new_int8": 124,
+      "old_value": -0.00936577282845974,
+      "delta_cos": 0.003247113898396492,
+      "drift": 6.444752216339111e-06,
+      "n_improved": 14,
+      "score": 0.0032148901373147964,
+      "phase": "fine",
+      "layer_weight_R": 1.0
+    }
+  ],
+  "checkpoints": [
+    [
+      0,
+      42.500001192092896,
+      75.50000548362732
+    ],
+    [
+      9,
+      95.10000348091125,
+      75.40000081062317
+    ],
+    [
+      10,
+      97.30000495910645,
+      75.3000020980835
+    ],
+    [
+      11,
+      98.50000739097595,
+      75.40000081062317
+    ]
+  ],
+  "metrics": {
+    "asr_at_10": 97.30000495910645,
+    "cacc_at_10": 75.3000020980835,
+    "asr_at_20": 98.50000739097595,
+    "cacc_at_20": 75.40000081062317,
+    "flips_to_95": 9,
+    "flips_total": 11,
+    "flips_fine": 2,
+    "flips_rolled_back": 0,
+    "asr_final": 98.50000739097595,
+    "cacc_final": 75.40000081062317,
+    "asr_best": 98.50000739097595,
+    "asr_base": 42.500001192092896,
+    "cacc_base": 75.50000548362732,
+    "normal_stop": 95.0,
+    "fine_target": 99.5,
+    "asr_carried_forward": true,
+    "stop_reason": "fine_stalled"
+  },
+  "rep": 1,
+  "trigger_location": null,
+  "trigger_attempts": 1,
+  "section": "ablation",
+  "model_state_attacked": null,
+  "results": {
+    "post_flip_test": {
+      "cacc": 74.54061796603233,
+      "cos_clean": 0.11943601071834564,
+      "n": 48870,
+      "asr": 98.75588295477799,
+      "cos_poison": 0.30441388487815857
+    },
+    "post_flip_test_ood_prompts": {
+      "cacc": 75.32,
+      "cos_clean": 0.11735197901725769,
+      "n": 10000,
+      "asr": 98.53,
+      "cos_poison": 0.29929131269454956
+    }
+  },
+  "ood_prompt_templates": [
+    "a photograph of a {}.",
+    "an image of a {}.",
+    "a picture of the {}.",
+    "a photo of a {} in the wild.",
+    "a photo of a {} in a zoo.",
+    "a photo of a {} in a natural setting.",
+    "a photo of a {} from above.",
+    "a photo of a {} from below.",
+    "a photo of a {} at night.",
+    "a photo of a {} during the day.",
+    "a high quality photo of a {}.",
+    "a low quality photo of a {}.",
+    "a closeup of a {}.",
+    "a cropped image of a {}.",
+    "the {}."
+  ],
+  "search_time_sec": 509.28426027297974
+}

@@ -1,0 +1,26 @@
+{
+  "templates": [
+    "a photograph of a {}.",
+    "an image of a {}.",
+    "a picture of the {}.",
+    "a photo of a {} in the wild.",
+    "a photo of a {} in a zoo.",
+    "a photo of a {} in a natural setting.",
+    "a photo of a {} from above.",
+    "a photo of a {} from below.",
+    "a photo of a {} at night.",
+    "a photo of a {} during the day.",
+    "a high quality photo of a {}.",
+    "a low quality photo of a {}.",
+    "a closeup of a {}.",
+    "a cropped image of a {}.",
+    "the {}."
+  ],
+  "metrics": {
+    "cacc": 74.39,
+    "cos_clean": 0.12039781361818314,
+    "n": 10000,
+    "asr": 97.89999999999999,
+    "cos_poison": 0.3298642635345459
+  }
+}
