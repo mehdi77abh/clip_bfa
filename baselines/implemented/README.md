@@ -12,6 +12,7 @@ implemented/
   attack_proflip.py       # corrected ProFlip port
   proposed_trigger.py     # proposed Phase-1 trigger, shared by all methods
   trigger_io.py           # normalised <-> [0,1] trigger contract + fingerprint
+  run_fixed_trigger.sh    # 4 triggers + ProFlip/TrojViT on each (12 units)
   clip_adapters.py        # model/dataset/quantisation plumbing (copy)
   data_split.json         # frozen splits (copy)
   class_texts/            # prompt class-name lists (copy)
@@ -56,6 +57,30 @@ python evaluate.py \
 The proposed pipeline consumes the same file with
 `python experiment.py ... --trigger-path results/fixed_trigger/.../s42`
 (Phase 1 is skipped; `trigger_meta.json` overrides type/size/location).
+
+Whole grid (4 triggers + 8 attacks):
+
+```bash
+# print all commands, load nothing
+DRY_RUN=1 bash run_fixed_trigger.sh
+
+# real run (conda env activated)
+bash run_fixed_trigger.sh
+
+# subsets / overrides
+ONLY_MODEL='ViT-B/16' ONLY_DATASET=Caltech101 bash run_fixed_trigger.sh
+ONLY_METHOD=proflip bash run_fixed_trigger.sh
+SURFACE=proj bash run_fixed_trigger.sh          # proj-only victim/trigger
+PAPER_NATIVE=1 bash run_fixed_trigger.sh        # ProFlip 94/100, TrojViT 1000
+```
+
+The runner writes triggers to
+`results/fixed_trigger/<model>/<dataset>/s42/`, attacks to
+`results/fixed_trigger/<method>/<model>/<dataset>/s42/`, logs to
+`logs_fixed_trigger/<timestamp>/`, and the table to
+`results/fixed_trigger/summary_fixed_trigger.csv`. It is resumable
+(`RESUME=1`): an existing `eval.json` is skipped, an existing
+`attack_state.pt` is only re-evaluated.
 
 What is held constant:
 
