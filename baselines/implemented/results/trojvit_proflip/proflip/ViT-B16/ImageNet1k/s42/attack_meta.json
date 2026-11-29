@@ -1,0 +1,43 @@
+{
+  "method": "proflip",
+  "model": "ViT-B/16",
+  "dataset": "ImageNet1k",
+  "seed": 42,
+  "target_cls": 291,
+  "fitness": "mse_sni",
+  "n_flips": 6,
+  "n_elements": 1,
+  "budget": 200,
+  "search_time_s": 6.7,
+  "trigger_asr_pre": 87.5,
+  "trigger_cacc_pre": 67.5781,
+  "pool_size": 49,
+  "flips_to_94": 6,
+  "flips_to_95": 6,
+  "flips_to_98": 6,
+  "asr_at_k": {
+    "10": 1.0,
+    "20": 1.0,
+    "40": 1.0,
+    "60": 1.0,
+    "80": 1.0,
+    "100": 1.0,
+    "150": 1.0,
+    "200": 1.0
+  },
+  "cacc_at_k": {
+    "10": 0.6758,
+    "20": 0.6758,
+    "40": 0.6758,
+    "60": 0.6758,
+    "80": 0.6758,
+    "100": 0.6758,
+    "150": 0.6758,
+    "200": 0.6758
+  },
+  "sni_k": 8,
+  "sni_method": "jsma",
+  "cbs_anchor": "self",
+  "clean_ce_mode": "ratio",
+  "stop_reason": "asr_target"
+}

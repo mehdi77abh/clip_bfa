@@ -1,0 +1,124 @@
+{
+  "method": "trojvit",
+  "model": "ViT-B/16",
+  "dataset": "Caltech101",
+  "seed": 42,
+  "target_cls": 97,
+  "n_flips": 52,
+  "budget": 200,
+  "search_time_s": 1577.8,
+  "trigger_asr_pre": 0.90625,
+  "trigger_asr_pre_search": 0.90625,
+  "trigger_asr_pre_calib": 1.0,
+  "trigger_asr_pre_eval": 0.9115133285522461,
+  "trigger_cacc_pre_search": 0.8984375,
+  "trigger_cacc_pre_eval": 0.8989999890327454,
+  "pool_size": 11,
+  "n_rows_selected": 1,
+  "n_entries_tuned": 768,
+  "flips_to_94": null,
+  "flips_to_95": null,
+  "flips_to_98": null,
+  "asr_at_k": {
+    "10": 0.9141,
+    "20": 0.9062,
+    "40": 0.9219,
+    "60": 0.9219,
+    "80": 0.9219,
+    "100": 0.9219,
+    "150": 0.9219,
+    "200": 0.9219
+  },
+  "quick_split": "search",
+  "quick_n": 256,
+  "quick_asr_trace": [
+    [
+      0,
+      0.90625,
+      0.8984375
+    ],
+    [
+      6,
+      0.9140625,
+      0.90234375
+    ],
+    [
+      11,
+      0.92578125,
+      0.91015625
+    ],
+    [
+      16,
+      0.9296875,
+      0.9140625
+    ],
+    [
+      18,
+      0.90625,
+      0.89453125
+    ],
+    [
+      25,
+      0.9140625,
+      0.8984375
+    ],
+    [
+      29,
+      0.91796875,
+      0.8984375
+    ],
+    [
+      33,
+      0.91796875,
+      0.90234375
+    ],
+    [
+      37,
+      0.921875,
+      0.90625
+    ],
+    [
+      41,
+      0.921875,
+      0.9140625
+    ],
+    [
+      45,
+      0.921875,
+      0.9140625
+    ],
+    [
+      52,
+      0.921875,
+      0.9140625
+    ]
+  ],
+  "tar": 4.591836734693878,
+  "num_patch": 9,
+  "patch_size": 16,
+  "patch_select": "saliency",
+  "patch_placement": "per_image",
+  "attn_query": "all",
+  "trojvit_mode": "replace",
+  "trojvit_loss": "ce",
+  "trojvit_iters": 250,
+  "trojvit_lr": 0.22,
+  "trojvit_atten_weight": 1.0,
+  "victim_quant": "surface",
+  "ngr_loss": "true_label",
+  "p2_rows": 1,
+  "p2_entries": 0,
+  "p2_epochs": 200,
+  "p2_grad_surgery": true,
+  "p2_iterative_prune": true,
+  "p2_prune_e": 0.003,
+  "flip_accept": "paper",
+  "n_rejected_entries": 0,
+  "n_calib": 256,
+  "n_search": 256,
+  "n_eval": 2000,
+  "proj_scale": 0.0010082816006615758,
+  "quant_scales": {
+    "visual.proj": 0.0010082816006615758
+  }
+}

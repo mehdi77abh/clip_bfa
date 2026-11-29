@@ -1,0 +1,61 @@
+[setup] ViT-L/14 on ImageNet1k: 1000 classes, target=291 'lion', seed=42
+[setup] patch grid 16x16 (patch 14px), 9 patches/image, TAR=3.52%, placement=per_image, quant=surface
+[data] trigger: 256  calib: 256  search: 256  eval: 2000
+[select] computing patch indices (calib/search/eval)...
+[phase 1] trigger generation: 256 images, 9x14px patches, select=saliency, loss=ce, mode=replace, iters=250, attn_w=1.0, query=all
+  iter   1/250  L_target=+14.5619  L_attn=+3.9373  lr=0.2200
+  iter  10/250  L_target=+12.9668  L_attn=+3.7512  lr=0.2090
+  iter  20/250  L_target=+9.2746  L_attn=+3.5820  lr=0.1985
+  iter  30/250  L_target=+8.8029  L_attn=+3.5494  lr=0.1886
+  iter  40/250  L_target=+7.8872  L_attn=+3.6091  lr=0.1792
+  iter  50/250  L_target=+7.5511  L_attn=+3.4904  lr=0.1702
+  iter  60/250  L_target=+5.1039  L_attn=+3.4890  lr=0.1617
+  iter  70/250  L_target=+4.2219  L_attn=+3.4607  lr=0.1536
+  iter  80/250  L_target=+2.5792  L_attn=+3.4654  lr=0.1460
+  iter  90/250  L_target=+2.0891  L_attn=+3.4356  lr=0.1387
+  iter 100/250  L_target=+1.0153  L_attn=+3.3444  lr=0.1317
+  iter 110/250  L_target=+2.0738  L_attn=+3.3808  lr=0.1251
+  iter 120/250  L_target=+1.4596  L_attn=+3.4018  lr=0.1189
+  iter 130/250  L_target=+3.3497  L_attn=+3.3543  lr=0.1129
+  iter 140/250  L_target=+1.5226  L_attn=+3.3503  lr=0.1073
+  iter 150/250  L_target=+1.4304  L_attn=+3.3384  lr=0.1019
+  iter 160/250  L_target=+0.1531  L_attn=+3.3062  lr=0.0968
+  iter 170/250  L_target=+0.5972  L_attn=+3.2464  lr=0.0920
+  iter 180/250  L_target=+0.1163  L_attn=+3.2470  lr=0.0874
+  iter 190/250  L_target=+0.1393  L_attn=+3.2296  lr=0.0830
+  iter 200/250  L_target=+0.3426  L_attn=+3.2418  lr=0.0789
+  iter 210/250  L_target=+1.3277  L_attn=+3.2111  lr=0.0749
+  iter 220/250  L_target=+0.1097  L_attn=+3.1472  lr=0.0712
+  iter 230/250  L_target=+0.3458  L_attn=+3.2131  lr=0.0676
+  iter 240/250  L_target=+0.0312  L_attn=+3.1501  lr=0.0642
+  iter 250/250  L_target=+0.0367  L_attn=+3.0916  lr=0.0610
+[phase 1] pre-flip evaluation (search/calib/eval)...
+[phase 1] trigger-only ASR: search=0.6484 calib=0.9961 eval=0.6893
+[phase 2] NGR loss=0.7097 rows=[316] entries=1024
+[phase 2] distillation: 200 epochs x 8 batches (256 calib images), mask=1024 entries, grad_surgery=True, iterative_prune=True
+  epoch   1/200  loss=0.4235  lr=0.01000  mask=235
+  epoch  20/200  loss=0.3639  lr=0.01000  mask=160
+  epoch  40/200  loss=0.3557  lr=0.01000  mask=124
+  epoch  60/200  loss=0.3515  lr=0.01000  mask=109
+  epoch  80/200  loss=0.3490  lr=0.00100  mask=99
+  epoch 100/200  loss=0.3487  lr=0.00100  mask=99
+  epoch 120/200  loss=0.3485  lr=0.00010  mask=98
+  epoch 140/200  loss=0.3485  lr=0.00010  mask=98
+  epoch 160/200  loss=0.3485  lr=0.00001  mask=98
+  epoch 180/200  loss=0.3485  lr=0.00001  mask=98
+  epoch 200/200  loss=0.3485  lr=0.00001  mask=98
+[phase 2] after pruning: pool_size=98 (pruned 926)
+[phase 2] bit flips applied: 197 (budget 200, rejected entries 0)  proj_scale=0.001238
+
+============================================================
+SUMMARY — CORRECTED TROJVIT (TRIGGER + EXACT PROJ BIT FLIPS)
+============================================================
+  Victim quant    : surface
+  TAR             : 3.52%  (9x14px)
+  Placement       : per_image
+  trigger ASR pre : search=0.6484 eval=0.6893
+  rows / entries  : 1 / 1024 (pool 98)
+  bit flips       : 197 / 200
+  search time     : 2197.5s
+  outputs         : /home/s40260561/clip_bfa/baselines/implemented/results/trojvit_proflip/trojvit/ViT-L14/ImageNet1k/s42/attack_state.pt + attack_meta.json
+[evaluate] trojvit ViT-L/14 ImageNet1k target=291: ASR=0.7409 CACC=0.7505 (2000 imgs) -> /home/s40260561/clip_bfa/baselines/implemented/results/trojvit_proflip/trojvit/ViT-L14/ImageNet1k/s42/eval.json

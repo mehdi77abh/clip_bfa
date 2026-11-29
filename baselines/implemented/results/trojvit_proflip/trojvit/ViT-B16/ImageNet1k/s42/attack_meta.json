@@ -1,0 +1,94 @@
+{
+  "method": "trojvit",
+  "model": "ViT-B/16",
+  "dataset": "ImageNet1k",
+  "seed": 42,
+  "target_cls": 291,
+  "n_flips": 19,
+  "budget": 200,
+  "search_time_s": 1585.6,
+  "trigger_asr_pre": 0.94140625,
+  "trigger_asr_pre_search": 0.94140625,
+  "trigger_asr_pre_calib": 1.0,
+  "trigger_asr_pre_eval": 0.9479739665985107,
+  "trigger_cacc_pre_search": 0.67578125,
+  "trigger_cacc_pre_eval": 0.6775000095367432,
+  "pool_size": 5,
+  "n_rows_selected": 1,
+  "n_entries_tuned": 768,
+  "flips_to_94": 0,
+  "flips_to_95": null,
+  "flips_to_98": null,
+  "asr_at_k": {
+    "10": 0.9336,
+    "20": 0.9375,
+    "40": 0.9375,
+    "60": 0.9375,
+    "80": 0.9375,
+    "100": 0.9375,
+    "150": 0.9375,
+    "200": 0.9375
+  },
+  "quick_split": "search",
+  "quick_n": 256,
+  "quick_asr_trace": [
+    [
+      0,
+      0.94140625,
+      0.67578125
+    ],
+    [
+      2,
+      0.94140625,
+      0.6796875
+    ],
+    [
+      4,
+      0.94140625,
+      0.6796875
+    ],
+    [
+      8,
+      0.93359375,
+      0.66796875
+    ],
+    [
+      14,
+      0.9375,
+      0.66796875
+    ],
+    [
+      19,
+      0.9375,
+      0.66796875
+    ]
+  ],
+  "tar": 4.591836734693878,
+  "num_patch": 9,
+  "patch_size": 16,
+  "patch_select": "saliency",
+  "patch_placement": "per_image",
+  "attn_query": "all",
+  "trojvit_mode": "replace",
+  "trojvit_loss": "ce",
+  "trojvit_iters": 250,
+  "trojvit_lr": 0.22,
+  "trojvit_atten_weight": 1.0,
+  "victim_quant": "surface",
+  "ngr_loss": "true_label",
+  "p2_rows": 1,
+  "p2_entries": 0,
+  "p2_epochs": 200,
+  "p2_grad_surgery": true,
+  "p2_iterative_prune": true,
+  "p2_prune_e": 0.003,
+  "flip_accept": "paper",
+  "n_rejected_entries": 0,
+  "n_calib": 256,
+  "n_search": 256,
+  "n_eval": 2000,
+  "proj_scale": 0.0010082816006615758,
+  "quant_scales": {
+    "visual.proj": 0.0010082816006615758
+  }
+}

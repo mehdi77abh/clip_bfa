@@ -1,0 +1,61 @@
+[setup] ViT-L/14 on Caltech101: 101 classes, target=97 'wild cat', seed=42
+[setup] patch grid 16x16 (patch 14px), 9 patches/image, TAR=3.52%, placement=per_image, quant=surface
+[data] trigger: 256  calib: 256  search: 256  eval: 2000
+[select] computing patch indices (calib/search/eval)...
+[phase 1] trigger generation: 256 images, 9x14px patches, select=saliency, loss=ce, mode=replace, iters=250, attn_w=1.0, query=all
+  iter   1/250  L_target=+12.4252  L_attn=+4.0047  lr=0.2200
+  iter  10/250  L_target=+11.5499  L_attn=+3.7271  lr=0.2090
+  iter  20/250  L_target=+6.5834  L_attn=+3.5996  lr=0.1985
+  iter  30/250  L_target=+4.9635  L_attn=+3.4282  lr=0.1886
+  iter  40/250  L_target=+3.1422  L_attn=+3.3564  lr=0.1792
+  iter  50/250  L_target=+2.6460  L_attn=+3.3686  lr=0.1702
+  iter  60/250  L_target=+1.6664  L_attn=+3.4465  lr=0.1617
+  iter  70/250  L_target=+0.8396  L_attn=+3.2689  lr=0.1536
+  iter  80/250  L_target=+1.4811  L_attn=+3.3512  lr=0.1460
+  iter  90/250  L_target=+1.0186  L_attn=+3.2346  lr=0.1387
+  iter 100/250  L_target=+0.7405  L_attn=+3.3127  lr=0.1317
+  iter 110/250  L_target=+1.0032  L_attn=+3.1696  lr=0.1251
+  iter 120/250  L_target=+0.2281  L_attn=+3.0616  lr=0.1189
+  iter 130/250  L_target=+0.2504  L_attn=+2.9170  lr=0.1129
+  iter 140/250  L_target=+0.2872  L_attn=+3.1695  lr=0.1073
+  iter 150/250  L_target=+0.1769  L_attn=+3.0040  lr=0.1019
+  iter 160/250  L_target=+0.1772  L_attn=+3.0832  lr=0.0968
+  iter 170/250  L_target=+0.0476  L_attn=+2.9620  lr=0.0920
+  iter 180/250  L_target=+0.0529  L_attn=+3.1504  lr=0.0874
+  iter 190/250  L_target=+0.2652  L_attn=+2.9616  lr=0.0830
+  iter 200/250  L_target=+0.0210  L_attn=+2.8556  lr=0.0789
+  iter 210/250  L_target=+0.0247  L_attn=+2.6942  lr=0.0749
+  iter 220/250  L_target=+0.5657  L_attn=+2.9260  lr=0.0712
+  iter 230/250  L_target=+0.0245  L_attn=+2.7140  lr=0.0676
+  iter 240/250  L_target=+0.0208  L_attn=+2.8508  lr=0.0642
+  iter 250/250  L_target=+0.0169  L_attn=+2.7607  lr=0.0610
+[phase 1] pre-flip evaluation (search/calib/eval)...
+[phase 1] trigger-only ASR: search=0.7344 calib=0.9961 eval=0.7446
+[phase 2] NGR loss=0.1366 rows=[316] entries=1024
+[phase 2] distillation: 200 epochs x 8 batches (256 calib images), mask=1024 entries, grad_surgery=True, iterative_prune=True
+  epoch   1/200  loss=0.1042  lr=0.01000  mask=237
+  epoch  20/200  loss=0.0648  lr=0.01000  mask=143
+  epoch  40/200  loss=0.0587  lr=0.01000  mask=131
+  epoch  60/200  loss=0.0558  lr=0.01000  mask=121
+  epoch  80/200  loss=0.0539  lr=0.00100  mask=111
+  epoch 100/200  loss=0.0537  lr=0.00100  mask=111
+  epoch 120/200  loss=0.0536  lr=0.00010  mask=110
+  epoch 140/200  loss=0.0535  lr=0.00010  mask=110
+  epoch 160/200  loss=0.0535  lr=0.00001  mask=110
+  epoch 180/200  loss=0.0535  lr=0.00001  mask=110
+  epoch 200/200  loss=0.0535  lr=0.00001  mask=110
+[phase 2] after pruning: pool_size=110 (pruned 914)
+[phase 2] bit flips applied: 199 (budget 200, rejected entries 0)  proj_scale=0.001238
+
+============================================================
+SUMMARY — CORRECTED TROJVIT (TRIGGER + EXACT PROJ BIT FLIPS)
+============================================================
+  Victim quant    : surface
+  TAR             : 3.52%  (9x14px)
+  Placement       : per_image
+  trigger ASR pre : search=0.7344 eval=0.7446
+  rows / entries  : 1 / 1024 (pool 110)
+  bit flips       : 199 / 200
+  search time     : 2170.4s
+  outputs         : /home/s40260561/clip_bfa/baselines/implemented/results/trojvit_proflip/trojvit/ViT-L14/Caltech101/s42/attack_state.pt + attack_meta.json
+[evaluate] trojvit ViT-L/14 Caltech101 target=97: ASR=0.8014 CACC=0.947 (2000 imgs) -> /home/s40260561/clip_bfa/baselines/implemented/results/trojvit_proflip/trojvit/ViT-L14/Caltech101/s42/eval.json

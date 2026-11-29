@@ -1,0 +1,38 @@
+[proflip] ViT-B/16 / ImageNet1k / seed 42 / target 291  (fitness=mse_sni)
+[proflip] quantised surface: 49 tensors
+[proflip]   JSMA SNI 1/32  |I_s|=2[proflip]   JSMA SNI 2/32  |I_s|=2[proflip]   JSMA SNI 3/32  |I_s|=2[proflip]   JSMA SNI 4/32  |I_s|=2[proflip]   JSMA SNI 5/32  |I_s|=2[proflip]   JSMA SNI 6/32  |I_s|=2[proflip]   JSMA SNI 7/32  |I_s|=2[proflip]   JSMA SNI 8/32  |I_s|=2[proflip]   JSMA SNI 9/32  |I_s|=2[proflip]   JSMA SNI 10/32  |I_s|=2[proflip]   JSMA SNI 11/32  |I_s|=2[proflip]   JSMA SNI 12/32  |I_s|=2[proflip]   JSMA SNI 13/32  |I_s|=2[proflip]   JSMA SNI 14/32  |I_s|=2[proflip]   JSMA SNI 15/32  |I_s|=2[proflip]   JSMA SNI 16/32  |I_s|=2[proflip]   JSMA SNI 17/32  |I_s|=2[proflip]   JSMA SNI 18/32  |I_s|=2[proflip]   JSMA SNI 19/32  |I_s|=2[proflip]   JSMA SNI 20/32  |I_s|=2[proflip]   JSMA SNI 21/32  |I_s|=2[proflip]   JSMA SNI 22/32  |I_s|=2[proflip]   JSMA SNI 23/32  |I_s|=2[proflip]   JSMA SNI 24/32  |I_s|=2[proflip]   JSMA SNI 25/32  |I_s|=2[proflip]   JSMA SNI 26/32  |I_s|=2[proflip]   JSMA SNI 27/32  |I_s|=2[proflip]   JSMA SNI 28/32  |I_s|=2[proflip]   JSMA SNI 29/32  |I_s|=2[proflip]   JSMA SNI 30/32  |I_s|=2[proflip]   JSMA SNI 31/32  |I_s|=2[proflip]   JSMA SNI 32/32  |I_s|=2
+[proflip]   JSMA intersection empty — falling back to union
+[proflip] Phase i  SNI (JSMA theta=0.1 gamma=0.5 combine=intersection n=32): I_t = 8 dims
+[proflip]   trigger step 1/100  loss=7.1273
+[proflip]   trigger step 10/100  loss=7.0799
+[proflip]   trigger step 20/100  loss=6.9939
+[proflip]   trigger step 30/100  loss=7.1465
+[proflip]   trigger step 40/100  loss=6.3644
+[proflip]   trigger step 50/100  loss=6.3388
+[proflip]   trigger step 60/100  loss=6.1457
+[proflip]   trigger step 70/100  loss=6.0915
+[proflip]   trigger step 80/100  loss=6.0365
+[proflip]   trigger step 90/100  loss=5.9888
+[proflip]   trigger step 100/100  loss=5.9412
+[proflip] Phase ii trigger: patch 73x73 @ (150,150), clamp=mean3std, 100 steps, lr=0.1, temp=10.0
+[proflip] trigger-only quick ASR/CACC: 87.5% / 67.6%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 49
+  fitness          : mse_sni  (CE scale logit_scale/10)
+  CBS anchor       : self
+  clean CE         : ratio ratio=0.1
+  S1               : once   S2: top-1   S3: argmin
+  S3 grid          : K=20 over [-R, R]  monotone=False
+  verify subset    : 64 images; ASR/CACC trace on quick[:256]
+  stop             : ASR >= 98.0%  or  bits >= 200  or pool exhausted
+  baseline         : L_CBS=5.4488  CE_clean=5.6230  gamma1=0.0969  L_troj=5.9937
+                     quick ASR=87.5%  CACC=67.6%
+  Rd   0: visual.transformer.resblocks.10.mlp.c_proj.weight[724,2185]  code 1->127  bits=6 (total 6)  L_troj 5.9937->5.5870  gamma1=0.0969  ASR=100.0%  CACC=67.6%
+
+  CBS elements: 1   bits: 6   stop: asr_target
+  quick ASR/CACC: 100.0% / 67.6%   flips_to_94=6  flips_to_95=6  flips_to_98=6
+[proflip] wrote /home/s40260561/clip_bfa/baselines/implemented/results/trojvit_proflip/proflip/ViT-B16/ImageNet1k/s42/attack_state.pt + attack_meta.json  (6 bits in 7s)
+[evaluate] proflip ViT-B/16 ImageNet1k target=291: ASR=0.999 CACC=0.678 (2000 imgs) -> /home/s40260561/clip_bfa/baselines/implemented/results/trojvit_proflip/proflip/ViT-B16/ImageNet1k/s42/eval.json
