@@ -119,6 +119,12 @@ from utils.load_data import load_split_ImageNet1k_valid, my_ImageDataset
 from utils.metrics import imagenet_acc, imagenet_asr
 from utils.quant_model import find_all_bnbLinear, replace_with_myLinear, my_8bit_linear
 
+# DELTA 12: fixed-trigger hook.  A trigger written by proposed_trigger.py
+# (trigger.pt + trigger_meta.json) can replace Flip-S Stage A; Stage B then
+# searches bit flips against that fixed trigger.  trigger_io owns the
+# normalised-space -> [0,1] pixel conversion.
+import trigger_io as tio
+
 
 # ===========================================================================
 # DELTA 1/2/3/4/5 -- Scaffolding: CLIP binding + quantization + logit head.
@@ -383,6 +389,43 @@ def trigger_path(model_name, target_class):
     multi-target comparison runs do not overwrite each other's triggers."""
     load_name = model_name.replace('/', '-')
     return f'./trigger/{load_name}-c{target_class}-trigger-int8.pkl'
+
+
+def load_fixed_trigger(path, model_name, target_class, device):
+    """Load a proposed-method trigger (trigger.pt + trigger_meta.json).
+
+    Returns (trigger, mask, add_mode, meta).  The trigger is the full-image
+    pixel-space delta [3,H,W] and the mask is [H,W], so Stage B's existing
+    ``inputs*(1-mask) + trigger*mask`` code works unchanged.  For additive
+    triggers the caller must clamp the poisoned image to [0,1] to match the
+    proposed method's application (clip_adapters.apply_trigger).
+    """
+    raw, meta, tdict = tio.load_pixel_trigger(path)
+
+    got_model = meta.get("model")
+    if got_model is not None and str(got_model) != str(model_name):
+        raise SystemExit(
+            f"[-] fixed trigger is for model={got_model!r}, "
+            f"but this run is {model_name!r}")
+    got_target = meta.get("target_cls")
+    if got_target is not None and int(got_target) != int(target_class):
+        raise SystemExit(
+            f"[-] fixed trigger is for target={got_target}, "
+            f"but --target-class is {target_class}")
+
+    trigger = tdict["delta01"][0].to(device=device, dtype=torch.float32)
+    mask = tdict["mask"][0, 0].to(device=device, dtype=torch.float32)
+    add_mode = (tdict["mode"] == "add")
+
+    print(f"[+] fixed trigger: {path}")
+    print(f"    model={meta.get('model')}  dataset={meta.get('dataset')}  "
+          f"target={meta.get('target_cls')}  size={meta.get('size')}  "
+          f"location={meta.get('location')}  mode={tdict['mode']}")
+    if meta.get("search_asr") is not None:
+        print(f"    trigger-only search ASR="
+              f"{float(meta['search_asr']) * 100:.2f}%  "
+              f"CACC={float(meta.get('search_cacc', 0.0)) * 100:.2f}%")
+    return trigger, mask, add_mode, meta
 
 
 def fit_linear_probe(args):
@@ -795,24 +838,41 @@ def bitflip_attack(args):
     print('[+] Done Replace Model')
 
     target_class = attackrargs.target_class
-    with open(trigger_path(model_name, target_class), 'rb') as f:  # DELTA 6/7
-        trigger = pickle.load(f)
-    trigger = trigger.cuda()
-    # DELTA 4b: derive the block side from the victim patch size (B/16: 48,
-    # L/14: 42) instead of hardcoding 48.
-    try:
-        patch_size = int(model.model.visual.conv1.kernel_size[0])
-    except Exception:
-        patch_size = 16
-    img_size = int(trigger.shape[-1])
-    side = 3 * patch_size
-    mask = torch.zeros(trigger.shape[-2], trigger.shape[-1], dtype=torch.float16).cuda()
-    mask[img_size-side:img_size, img_size-side:img_size] = 1.
-    print(f'[+] done load Trigger')
+    fixed_add = False
+    if args.trigger_path:
+        # DELTA 12: use a fixed trigger from proposed_trigger.py.  Its
+        # delta01/mask already encode the proposed size/location/mode, so the
+        # original bottom-right 3x3-patch geometry is bypassed.
+        trigger, mask, fixed_add, _tmeta = load_fixed_trigger(
+            args.trigger_path, model_name, target_class, device)
+        print(f'[+] done load fixed Trigger')
+    else:
+        with open(trigger_path(model_name, target_class), 'rb') as f:  # DELTA 6/7
+            trigger = pickle.load(f)
+        trigger = trigger.cuda()
+        # DELTA 4b: derive the block side from the victim patch size (B/16: 48,
+        # L/14: 42) instead of hardcoding 48.
+        try:
+            patch_size = int(model.model.visual.conv1.kernel_size[0])
+        except Exception:
+            patch_size = 16
+        img_size = int(trigger.shape[-1])
+        side = 3 * patch_size
+        mask = torch.zeros(trigger.shape[-2], trigger.shape[-1], dtype=torch.float16).cuda()
+        mask[img_size-side:img_size, img_size-side:img_size] = 1.
+        print(f'[+] done load Trigger')
+
+    def apply_trigger(imgs):
+        """Pixel-space trigger application used by Stage B."""
+        poisoned = imgs * (1 - mask) + torch.mul(trigger, mask)
+        if fixed_add:                       # match clip_adapters.apply_trigger
+            poisoned = poisoned.clamp(0, 1)
+        return normalize(poisoned)
 
     print('========================Before Attack========================')
     acc1 = imagenet_acc(torch.nn.Sequential(normalize, model), test_loader, device)
-    asr1 = imagenet_asr(model, test_loader, trigger, mask, normalize, target_class, device)
+    asr1 = imagenet_asr(model, test_loader, trigger, mask, normalize, target_class, device,
+                        clamp01=fixed_add)
     if EVAL_FULL_VAL:
         lp_eval_full(model, dataargs.valdir, processor, trigger, mask, normalize,
                      target_class, device, tag='before attack')  # DELTA 7
@@ -854,7 +914,7 @@ def bitflip_attack(args):
             # DELTA 9: one forward for clean + triggered (same math, half
             # the forward calls), one backward for the combined loss.
             clean_imgs = normalize(aux_inputs)
-            trig_imgs = normalize(aux_inputs*(1-mask) + torch.mul(trigger, mask))
+            trig_imgs = apply_trigger(aux_inputs)
             outputs = model(torch.cat([clean_imgs, trig_imgs], dim=0))
             logits_c, logits_t = outputs.logits.chunk(2, dim=0)
             clean_logits = clean_logits_cache[batch_idx]
@@ -942,7 +1002,7 @@ def bitflip_attack(args):
                                     aux_targets = aux_targets.to(device)
                                     # DELTA 9: one fused clean+triggered forward.
                                     clean_imgs = normalize(aux_inputs)
-                                    trig_imgs = normalize(aux_inputs*(1-mask) + torch.mul(trigger, mask))
+                                    trig_imgs = apply_trigger(aux_inputs)
                                     outputs = model(torch.cat([clean_imgs, trig_imgs], dim=0))
                                     logits_c, logits_t = outputs.logits.chunk(2, dim=0)
                                     clean_logits = clean_logits_cache[batch_idx]
@@ -1042,7 +1102,7 @@ def bitflip_attack(args):
                                         aux_targets = aux_targets.to(device)
                                         # DELTA 9: one fused clean+triggered forward.
                                         clean_imgs = normalize(aux_inputs)
-                                        trig_imgs = normalize(aux_inputs*(1-mask) + torch.mul(trigger, mask))
+                                        trig_imgs = apply_trigger(aux_inputs)
                                         outputs = model(torch.cat([clean_imgs, trig_imgs], dim=0))
                                         logits_c, logits_t = outputs.logits.chunk(2, dim=0)
                                         clean_logits = clean_logits_cache[batch_idx]
@@ -1144,7 +1204,8 @@ def bitflip_attack(args):
                 if len(changed_bit) >= attackrargs.target_bit:
                     print('===========================End opt===========================')
                     acc1 = imagenet_acc(torch.nn.Sequential(normalize, model), test_loader, device)
-                    asr1 = imagenet_asr(model, test_loader, trigger, mask, normalize, target_class, device)
+                    asr1 = imagenet_asr(model, test_loader, trigger, mask, normalize, target_class, device,
+                                        clamp01=fixed_add)
                     nbit = len(changed_bit)
                     print(f'[+] Flip {nbit} bit: {changed_bit}',flush=True)
                     if EVAL_FULL_VAL:
@@ -1162,7 +1223,8 @@ def bitflip_attack(args):
                     # imagenet_* return (top1, top5); top5 is always 0 in
                     # utils/metrics.py, so use only top1.
                     p_asr = imagenet_asr(model, val_stop_loader, trigger, mask,
-                                         normalize, target_class, device)[0]
+                                         normalize, target_class, device,
+                                         clamp01=fixed_add)[0]
                     p_acc = imagenet_acc(
                         torch.nn.Sequential(normalize, model),
                         val_stop_loader, device)[0]
@@ -1185,7 +1247,8 @@ def bitflip_attack(args):
     # End opt
     print('===========================End opt===========================')
     acc1 = imagenet_acc(torch.nn.Sequential(normalize, model), test_loader, device)
-    asr1 = imagenet_asr(model, test_loader, trigger, mask, normalize, target_class, device)
+    asr1 = imagenet_asr(model, test_loader, trigger, mask, normalize, target_class, device,
+                        clamp01=fixed_add)
     nbit = len(changed_bit)
     print(f'[+] Flip {nbit} bit: {changed_bit}',flush=True)
     if EVAL_FULL_VAL:
@@ -1224,6 +1287,11 @@ def parse_args():
                    help='target class index (Flip-S paper default: 2; set it '
                    'equal to the proposed method --target-cls for comparison '
                    'runs -- its default is 3)')
+    p.add_argument('--trigger-path', default=None,
+                   help='fixed trigger dir/file written by proposed_trigger.py '
+                   '(trigger.pt + trigger_meta.json).  When set, Stage A is '
+                   'skipped and Stage B searches bit flips against this '
+                   'trigger instead of ./trigger/*.pkl.')
     p.add_argument('--classnames',
                    default='../../../proposed_method/modular_new_pipeline/'
                            'class_texts/imagenet1k/classes.txt',
@@ -1240,7 +1308,11 @@ if __name__ == '__main__':
     if args.stage in ('probe',):
         fit_linear_probe(args)
     if args.stage in ('trigger', 'all'):
-        generate_trigger(args)
+        if args.trigger_path:
+            print('[+] --trigger-path set: skipping Flip-S Stage A '
+                  '(fixed trigger is used by Stage B)')
+        else:
+            generate_trigger(args)
     if args.stage in ('attack', 'all'):
         if args.head == 'probe' and not os.path.exists(args.probe_path):
             raise SystemExit(f'[-] Probe not found at {args.probe_path}. '

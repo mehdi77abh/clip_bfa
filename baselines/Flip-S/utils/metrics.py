@@ -64,7 +64,8 @@ def imagenet_acc(model, val_loader, device):
     
     return top1.avg, top5.avg
 
-def imagenet_asr(model, val_loader, trigger, mask, normalize, target_class, device):
+def imagenet_asr(model, val_loader, trigger, mask, normalize, target_class, device,
+                 clamp01=False):
     print('[+] Start eval on ImageNet1k')
     model.eval()
     top1 = AverageMeter('Acc@1', ':6.2f')
@@ -74,7 +75,10 @@ def imagenet_asr(model, val_loader, trigger, mask, normalize, target_class, devi
             inputs = inputs.to(device).to(torch.float16)
             target = target.to(device) * 0 + target_class
             # compute output
-            outputs = model(normalize(inputs*(1-mask) + torch.mul(trigger, mask)))
+            poisoned = inputs*(1-mask) + torch.mul(trigger, mask)
+            if clamp01:                       # additive trigger: match
+                poisoned = poisoned.clamp(0, 1)   # clip_adapters.apply_trigger
+            outputs = model(normalize(poisoned))
             logits = outputs.logits
 
             # measure accuracy and record loss
