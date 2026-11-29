@@ -106,9 +106,9 @@ COMMON="$COMMON --ood-n-eval $OOD_N_EVAL --n-test $N_TEST"
 # ════════════════════════════════════════════════════════════════════════
 runs=(
   # ── ablation variants (t16): a / b / c / e ──
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant a --trigger-size 16"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant b --trigger-size 16"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant c --trigger-size 16"
+#  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant a --trigger-size 16"
+ # "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant b --trigger-size 16"
+ # "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant c --trigger-size 16"
   "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant e --trigger-size 16"
 )
 

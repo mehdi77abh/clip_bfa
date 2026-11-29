@@ -1,0 +1,36 @@
+[far_clip] loaded ViT-B/16 on cuda
+[far_clip] calib set: 32 images, 1000 classes
+[far_clip] clean calib accuracy: 62.50%
+[far_clip] FaR 1: visual.transformer.resblocks.11.attn row=786 conceal=162 deads=[464, 525, 21, 626, 244]  calib acc=62.50%
+[far_clip] FaR 2: visual.transformer.resblocks.5.mlp.c_fc row=935 conceal=162 deads=[601, 226, 139, 131, 691]  calib acc=62.50%
+[far_clip] FaR 3: visual.transformer.resblocks.1.mlp.c_fc row=2505 conceal=162 deads=[615, 281, 271, 572, 187]  calib acc=62.50%
+[far_clip] FaR 4: visual.transformer.resblocks.11.attn row=1321 conceal=162 deads=[502, 424, 569, 265, 89]  calib acc=62.50%
+[far_clip] FaR 5: visual.transformer.resblocks.11.attn row=652 conceal=162 deads=[364, 763, 276, 368, 554]  calib acc=62.50%
+[far_clip] FaR 6: visual.transformer.resblocks.4.mlp.c_fc row=633 conceal=162 deads=[653, 697, 753, 749, 578]  calib acc=62.50%
+[far_clip] FaR 7: visual.transformer.resblocks.3.mlp.c_fc row=584 conceal=162 deads=[472, 42, 540, 645, 513]  calib acc=62.50%
+[far_clip] FaR 8: visual.transformer.resblocks.2.mlp.c_fc row=1784 conceal=162 deads=[375, 545, 353, 49, 109]  calib acc=62.50%
+[far_clip] FaR 9: visual.transformer.resblocks.11.attn row=1193 conceal=162 deads=[431, 597, 580, 360, 128]  calib acc=62.50%
+[far_clip] FaR 10: visual.transformer.resblocks.3.mlp.c_fc row=1574 conceal=162 deads=[253, 520, 89, 108, 646]  calib acc=62.50%
+[far_clip] FaR 11: visual.transformer.resblocks.5.mlp.c_fc row=1528 conceal=689 deads=[176, 663, 30, 344, 521]  calib acc=62.50%
+[far_clip] FaR 12: visual.transformer.resblocks.5.mlp.c_fc row=1281 conceal=162 deads=[558, 20, 477, 178, 631]  calib acc=62.50%
+[far_clip] FaR 13: visual.transformer.resblocks.3.mlp.c_fc row=2904 conceal=162 deads=[422, 145, 140, 167, 71]  calib acc=62.50%
+[far_clip] FaR 14: visual.transformer.resblocks.0.attn row=2178 conceal=162 deads=[577, 640, 719, 352, 631]  calib acc=62.50%
+[far_clip] FaR 15: visual.transformer.resblocks.9.mlp.c_fc row=2937 conceal=548 deads=[161, 399, 226, 205, 92]  calib acc=62.50%
+[far_clip] FaR 16: visual.transformer.resblocks.7.mlp.c_fc row=2207 conceal=689 deads=[470, 756, 392, 292, 131]  calib acc=62.50%
+[far_clip] FaR 17: visual.transformer.resblocks.3.mlp.c_fc row=2144 conceal=162 deads=[648, 641, 467, 267, 112]  calib acc=62.50%
+[far_clip] FaR 18: visual.transformer.resblocks.2.mlp.c_fc row=750 conceal=162 deads=[128, 501, 751, 382, 119]  calib acc=62.50%
+[far_clip] FaR 19: visual.transformer.resblocks.9.mlp.c_fc row=2937 conceal=209 deads=[145, 728, 724, 133, 620]  calib acc=62.50%
+[far_clip] FaR 20: visual.transformer.resblocks.4.mlp.c_fc row=3012 conceal=162 deads=[742, 615, 97, 618, 747]  calib acc=62.50%
+[far_clip] FaR 21: visual.transformer.resblocks.1.mlp.c_fc row=2336 conceal=162 deads=[468, 569, 305, 578, 537]  calib acc=62.50%
+[far_clip] FaR 22: visual.transformer.resblocks.3.mlp.c_fc row=523 conceal=162 deads=[561, 458, 418, 464, 649]  calib acc=62.50%
+[far_clip] FaR 23: visual.transformer.resblocks.3.mlp.c_fc row=1988 conceal=162 deads=[461, 184, 623, 221, 509]  calib acc=62.50%
+[far_clip] FaR 24: visual.transformer.resblocks.11.attn row=676 conceal=162 deads=[179, 377, 644, 313, 21]  calib acc=62.50%
+[far_clip] FaR 25: visual.transformer.resblocks.3.mlp.c_fc row=2285 conceal=162 deads=[53, 155, 246, 448, 89]  calib acc=62.50%
+[far_clip] FaR 26: visual.transformer.resblocks.3.attn row=1929 conceal=162 deads=[157, 509, 71, 498, 507]  calib acc=62.50%
+[far_clip] FaR 27: visual.transformer.resblocks.5.mlp.c_fc row=1557 conceal=162 deads=[197, 414, 279, 301, 194]  calib acc=62.50%
+[far_clip] FaR 28: visual.transformer.resblocks.11.attn row=642 conceal=162 deads=[351, 203, 449, 659, 499]  calib acc=62.50%
+[far_clip] FaR 29: visual.transformer.resblocks.4.mlp.c_fc row=411 conceal=162 deads=[606, 85, 351, 450, 212]  calib acc=62.50%
+[far_clip] FaR 30: visual.transformer.resblocks.5.mlp.c_fc row=1273 conceal=162 deads=[385, 540, 125, 510, 306]  calib acc=62.50%
+[far_clip] defended victim saved: /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/defences/defended_models/far_ViT-B16.pt
+[far_clip] FaR config saved:     /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/defences/defended_models/far_ViT-B16_far_cfg.json
+[far_clip] run the attack with:  --far-ckpt /home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/defences/defended_models/far_ViT-B16.pt

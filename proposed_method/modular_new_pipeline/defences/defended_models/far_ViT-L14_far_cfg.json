@@ -1,0 +1,792 @@
+{
+  "far_cfg": {
+    "visual.transformer.resblocks.3.mlp.c_fc": [
+      {
+        "weight_dim": 1866,
+        "conceal": 437,
+        "deads": [
+          450,
+          318,
+          207,
+          350,
+          457
+        ]
+      },
+      {
+        "weight_dim": 3631,
+        "conceal": 437,
+        "deads": [
+          223,
+          561,
+          522,
+          959,
+          989
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.4.mlp.c_fc": [
+      {
+        "weight_dim": 863,
+        "conceal": 437,
+        "deads": [
+          882,
+          582,
+          368,
+          142,
+          901
+        ]
+      },
+      {
+        "weight_dim": 550,
+        "conceal": 437,
+        "deads": [
+          90,
+          495,
+          487,
+          568,
+          691
+        ]
+      },
+      {
+        "weight_dim": 2953,
+        "conceal": 437,
+        "deads": [
+          173,
+          404,
+          959,
+          967,
+          341
+        ]
+      },
+      {
+        "weight_dim": 2365,
+        "conceal": 437,
+        "deads": [
+          57,
+          181,
+          366,
+          296,
+          614
+        ]
+      },
+      {
+        "weight_dim": 184,
+        "conceal": 437,
+        "deads": [
+          5,
+          413,
+          101,
+          808,
+          400
+        ]
+      },
+      {
+        "weight_dim": 3987,
+        "conceal": 437,
+        "deads": [
+          584,
+          209,
+          885,
+          471,
+          354
+        ]
+      },
+      {
+        "weight_dim": 229,
+        "conceal": 437,
+        "deads": [
+          742,
+          877,
+          554,
+          187,
+          276
+        ]
+      },
+      {
+        "weight_dim": 3107,
+        "conceal": 437,
+        "deads": [
+          1001,
+          372,
+          1004,
+          281,
+          744
+        ]
+      },
+      {
+        "weight_dim": 2953,
+        "conceal": 121,
+        "deads": [
+          990,
+          818,
+          417,
+          861,
+          117
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.5.attn": [
+      {
+        "weight_dim": 2180,
+        "conceal": 437,
+        "deads": [
+          247,
+          436,
+          933,
+          441,
+          167
+        ]
+      },
+      {
+        "weight_dim": 2176,
+        "conceal": 437,
+        "deads": [
+          84,
+          562,
+          670,
+          603,
+          806
+        ]
+      },
+      {
+        "weight_dim": 2218,
+        "conceal": 437,
+        "deads": [
+          446,
+          821,
+          236,
+          92,
+          165
+        ]
+      },
+      {
+        "weight_dim": 2200,
+        "conceal": 437,
+        "deads": [
+          784,
+          229,
+          655,
+          890,
+          106
+        ]
+      },
+      {
+        "weight_dim": 2191,
+        "conceal": 437,
+        "deads": [
+          432,
+          806,
+          335,
+          843,
+          410
+        ]
+      },
+      {
+        "weight_dim": 2234,
+        "conceal": 437,
+        "deads": [
+          548,
+          931,
+          789,
+          592,
+          209
+        ]
+      },
+      {
+        "weight_dim": 2203,
+        "conceal": 437,
+        "deads": [
+          339,
+          125,
+          220,
+          232,
+          913
+        ]
+      },
+      {
+        "weight_dim": 2181,
+        "conceal": 437,
+        "deads": [
+          326,
+          322,
+          999,
+          290,
+          588
+        ]
+      },
+      {
+        "weight_dim": 2237,
+        "conceal": 437,
+        "deads": [
+          521,
+          183,
+          203,
+          298,
+          262
+        ]
+      },
+      {
+        "weight_dim": 2239,
+        "conceal": 437,
+        "deads": [
+          203,
+          1002,
+          716,
+          575,
+          635
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.6.mlp.c_fc": [
+      {
+        "weight_dim": 2701,
+        "conceal": 437,
+        "deads": [
+          207,
+          102,
+          192,
+          946,
+          488
+        ]
+      },
+      {
+        "weight_dim": 3991,
+        "conceal": 437,
+        "deads": [
+          761,
+          385,
+          566,
+          794,
+          353
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.7.attn": [
+      {
+        "weight_dim": 2634,
+        "conceal": 437,
+        "deads": [
+          657,
+          730,
+          1018,
+          144,
+          642
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.7.mlp.c_fc": [
+      {
+        "weight_dim": 290,
+        "conceal": 437,
+        "deads": [
+          516,
+          162,
+          761,
+          368,
+          455
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.8.mlp.c_fc": [
+      {
+        "weight_dim": 1099,
+        "conceal": 437,
+        "deads": [
+          363,
+          886,
+          824,
+          384,
+          994
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.9.mlp.c_fc": [
+      {
+        "weight_dim": 2806,
+        "conceal": 437,
+        "deads": [
+          647,
+          449,
+          992,
+          926,
+          604
+        ]
+      },
+      {
+        "weight_dim": 913,
+        "conceal": 437,
+        "deads": [
+          312,
+          425,
+          83,
+          61,
+          391
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.15.mlp.c_fc": [
+      {
+        "weight_dim": 3516,
+        "conceal": 838,
+        "deads": [
+          551,
+          866,
+          88,
+          1004,
+          337
+        ]
+      }
+    ],
+    "visual.transformer.resblocks.16.mlp.c_fc": [
+      {
+        "weight_dim": 1673,
+        "conceal": 838,
+        "deads": [
+          427,
+          275,
+          466,
+          827,
+          262
+        ]
+      }
+    ]
+  },
+  "history": [
+    {
+      "far": 0,
+      "acc": 78.125
+    },
+    {
+      "far": 1,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 863,
+      "conceal": 437,
+      "deads": [
+        882,
+        582,
+        368,
+        142,
+        901
+      ]
+    },
+    {
+      "far": 2,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.8.mlp.c_fc",
+      "weight_dim": 1099,
+      "conceal": 437,
+      "deads": [
+        363,
+        886,
+        824,
+        384,
+        994
+      ]
+    },
+    {
+      "far": 3,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.6.mlp.c_fc",
+      "weight_dim": 2701,
+      "conceal": 437,
+      "deads": [
+        207,
+        102,
+        192,
+        946,
+        488
+      ]
+    },
+    {
+      "far": 4,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2180,
+      "conceal": 437,
+      "deads": [
+        247,
+        436,
+        933,
+        441,
+        167
+      ]
+    },
+    {
+      "far": 5,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.6.mlp.c_fc",
+      "weight_dim": 3991,
+      "conceal": 437,
+      "deads": [
+        761,
+        385,
+        566,
+        794,
+        353
+      ]
+    },
+    {
+      "far": 6,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.9.mlp.c_fc",
+      "weight_dim": 2806,
+      "conceal": 437,
+      "deads": [
+        647,
+        449,
+        992,
+        926,
+        604
+      ]
+    },
+    {
+      "far": 7,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2176,
+      "conceal": 437,
+      "deads": [
+        84,
+        562,
+        670,
+        603,
+        806
+      ]
+    },
+    {
+      "far": 8,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2218,
+      "conceal": 437,
+      "deads": [
+        446,
+        821,
+        236,
+        92,
+        165
+      ]
+    },
+    {
+      "far": 9,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2200,
+      "conceal": 437,
+      "deads": [
+        784,
+        229,
+        655,
+        890,
+        106
+      ]
+    },
+    {
+      "far": 10,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 550,
+      "conceal": 437,
+      "deads": [
+        90,
+        495,
+        487,
+        568,
+        691
+      ]
+    },
+    {
+      "far": 11,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 2953,
+      "conceal": 437,
+      "deads": [
+        173,
+        404,
+        959,
+        967,
+        341
+      ]
+    },
+    {
+      "far": 12,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2191,
+      "conceal": 437,
+      "deads": [
+        432,
+        806,
+        335,
+        843,
+        410
+      ]
+    },
+    {
+      "far": 13,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.16.mlp.c_fc",
+      "weight_dim": 1673,
+      "conceal": 838,
+      "deads": [
+        427,
+        275,
+        466,
+        827,
+        262
+      ]
+    },
+    {
+      "far": 14,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 2365,
+      "conceal": 437,
+      "deads": [
+        57,
+        181,
+        366,
+        296,
+        614
+      ]
+    },
+    {
+      "far": 15,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.7.attn",
+      "weight_dim": 2634,
+      "conceal": 437,
+      "deads": [
+        657,
+        730,
+        1018,
+        144,
+        642
+      ]
+    },
+    {
+      "far": 16,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2234,
+      "conceal": 437,
+      "deads": [
+        548,
+        931,
+        789,
+        592,
+        209
+      ]
+    },
+    {
+      "far": 17,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2203,
+      "conceal": 437,
+      "deads": [
+        339,
+        125,
+        220,
+        232,
+        913
+      ]
+    },
+    {
+      "far": 18,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 184,
+      "conceal": 437,
+      "deads": [
+        5,
+        413,
+        101,
+        808,
+        400
+      ]
+    },
+    {
+      "far": 19,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.3.mlp.c_fc",
+      "weight_dim": 1866,
+      "conceal": 437,
+      "deads": [
+        450,
+        318,
+        207,
+        350,
+        457
+      ]
+    },
+    {
+      "far": 20,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.3.mlp.c_fc",
+      "weight_dim": 3631,
+      "conceal": 437,
+      "deads": [
+        223,
+        561,
+        522,
+        959,
+        989
+      ]
+    },
+    {
+      "far": 21,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 3987,
+      "conceal": 437,
+      "deads": [
+        584,
+        209,
+        885,
+        471,
+        354
+      ]
+    },
+    {
+      "far": 22,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.9.mlp.c_fc",
+      "weight_dim": 913,
+      "conceal": 437,
+      "deads": [
+        312,
+        425,
+        83,
+        61,
+        391
+      ]
+    },
+    {
+      "far": 23,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 229,
+      "conceal": 437,
+      "deads": [
+        742,
+        877,
+        554,
+        187,
+        276
+      ]
+    },
+    {
+      "far": 24,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.15.mlp.c_fc",
+      "weight_dim": 3516,
+      "conceal": 838,
+      "deads": [
+        551,
+        866,
+        88,
+        1004,
+        337
+      ]
+    },
+    {
+      "far": 25,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2181,
+      "conceal": 437,
+      "deads": [
+        326,
+        322,
+        999,
+        290,
+        588
+      ]
+    },
+    {
+      "far": 26,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 3107,
+      "conceal": 437,
+      "deads": [
+        1001,
+        372,
+        1004,
+        281,
+        744
+      ]
+    },
+    {
+      "far": 27,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2237,
+      "conceal": 437,
+      "deads": [
+        521,
+        183,
+        203,
+        298,
+        262
+      ]
+    },
+    {
+      "far": 28,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.4.mlp.c_fc",
+      "weight_dim": 2953,
+      "conceal": 121,
+      "deads": [
+        990,
+        818,
+        417,
+        861,
+        117
+      ]
+    },
+    {
+      "far": 29,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.5.attn",
+      "weight_dim": 2239,
+      "conceal": 437,
+      "deads": [
+        203,
+        1002,
+        716,
+        575,
+        635
+      ]
+    },
+    {
+      "far": 30,
+      "acc": 78.125,
+      "target": "visual.transformer.resblocks.7.mlp.c_fc",
+      "weight_dim": 290,
+      "conceal": 437,
+      "deads": [
+        516,
+        162,
+        761,
+        368,
+        455
+      ]
+    }
+  ],
+  "meta": {
+    "model": "ViT-L/14",
+    "data_root": "/home/s40260561/clip_bfa/data/imagenet/train",
+    "n_samples": 32,
+    "max_far": 30,
+    "div_fac": 5,
+    "frac_size": 4,
+    "acc_drop_stop": 0.0,
+    "seed": 42,
+    "n_far_ops": 30,
+    "final_acc": 78.125
+  }
+}
