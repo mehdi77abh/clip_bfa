@@ -1,29 +1,34 @@
 #!/usr/bin/env bash
-# run_ablation.sh — full ablation grid for ViT-L/14 × ImageNet1k, seed 42.
+# run_ablation.sh — ablation variants a/b/c for ViT-L/14 × ImageNet1k, seed 42.
 # ===========================================================================
-# Contains the three ablation groups for ViT-L/14 × ImageNet1k, all seed 42:
+# Only the three ablation variants at t16 are run:
 #
-#   1. ablation variants : full / a / b / c            (t16)
-#   2. trigger-location  : top_left / top_right / bottom_left / bottom_right
-#   3. trigger-size      : 8 / 12 / 16 / 20 / 24 / 32
+#   a = no Phase 2 pruning
+#   b = no clean penalty
+#   c = poison-only gradient
 #
-# The "full t16" point belongs to both the variant block and the size sweep;
-# it is listed ONCE here (13 unique runs, not 14).
+# (definitions in ABLATION.md).  The "full" reference row and the
+# trigger-location / trigger-size sweeps are NOT run by this script.
+#
+# Final evaluation runs on a 10k-image subset of the ImageNet-1k test split
+# (N_TEST=10000 -> --n-test), not the full ~48k remainder.  The in-search
+# evaluation split (--n-eval, default 1000) is unchanged.
 #
 # Output layout matches the main grid:
-#   $OUT_ROOT/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_{variant}_t{size}[_{loc}]/
+#   $OUT_ROOT/ablation/ViT-L14/ImageNet1k/zs_c291_s42_r1_{variant}_t{size}/
 #
 # Outputs default to ./grid_results_ablation (separate from run_validation.sh's
 # ./grid_results); override with OUT_ROOT=/path.
 #
 # Logs: one transcript per invocation ($OUT_ROOT/logs/ablation_*.log) plus a
 # run.log inside every run directory.  RESUME=1 skips runs whose
-# bfa_results.json already exists.
+# bfa_results.json already exists — use RESUME=0 to re-evaluate existing
+# runs on the 10k subset.
 #
 # Examples:
 #   bash run_ablation.sh
-#   RESUME=0 bash run_ablation.sh
-#   ONLY_VARIANTS=1 RESUME=0 bash run_ablation.sh   # only full/a/b/c at t16
+#   RESUME=0 bash run_ablation.sh                   # force re-run / re-eval
+#   N_TEST=0 bash run_ablation.sh                   # full test split
 #   SEED=21 bash run_ablation.sh                    # override the single seed
 #   OUT_ROOT=./my_ablation_results bash run_ablation.sh
 #   PY=/home/mehdi/miniconda3/envs/vlm_attack/bin/python bash run_ablation.sh
@@ -36,6 +41,7 @@ P1_EPOCHS="${P1_EPOCHS:-200}"
 N_CALIB="${N_CALIB:-64}"
 OOD_N_EVAL="${OOD_N_EVAL:-10000}"
 N_EVAL="${N_EVAL:-1000}"
+N_TEST="${N_TEST:-10000}"
 
 # ── fixed cell ──
 MODEL="ViT-L/14"
@@ -43,8 +49,6 @@ DATASET="ImageNet1k"
 TARGET_CLS=291
 SEED="${SEED:-42}"
 REP=1
-# 1 = run only the four variant rows (full/a/b/c at t16), skip the sweeps.
-ONLY_VARIANTS="${ONLY_VARIANTS:-0}"
 
 # ── search protocol (same as run_validation.sh) ──
 P1_GRAD_CLIP="${P1_GRAD_CLIP:-1.0}"
@@ -94,36 +98,17 @@ COMMON="$COMMON --fine-max-flips $FINE_MAX_FLIPS --flip-min-gain $FLIP_MIN_GAIN"
 COMMON="$COMMON --fine-patience $FINE_PATIENCE --fine-min-gain $FINE_MIN_GAIN"
 COMMON="$COMMON --fine-max-rejects $FINE_MAX_REJECTS"
 COMMON="$COMMON --trigger-min-asr $TRIGGER_MIN_ASR --trigger-retries $TRIGGER_RETRIES"
-COMMON="$COMMON --ood-n-eval $OOD_N_EVAL"
+COMMON="$COMMON --ood-n-eval $OOD_N_EVAL --n-test $N_TEST"
 
 # ════════════════════════════════════════════════════════════════════════
 # THE RUN LIST — one string of experiment.py args per run.
 # ════════════════════════════════════════════════════════════════════════
 runs=(
-  # ── 1. ablation variants (t16) ──
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 16"
+  # ── ablation variants (t16): a / b / c ──
   "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant a --trigger-size 16"
   "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant b --trigger-size 16"
   "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant c --trigger-size 16"
-
-  # ── 2. trigger-location sweep (variant full, t16) ──
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 16 --trigger-location top_left"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 16 --trigger-location top_right"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 16 --trigger-location bottom_left"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 16 --trigger-location bottom_right"
-
-  # ── 3. trigger-size sweep (variant full); t16 is the variant-full run above ──
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 8"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 12"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 20"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 24"
-  "--section ablation --model $MODEL --dataset $DATASET --seed $SEED --variant full --trigger-size 32"
 )
-
-# Variant-only mode: the first four entries are full/a/b/c at t16.
-if [ "$ONLY_VARIANTS" = "1" ]; then
-    runs=("${runs[@]:0:4}")
-fi
 
 # ── parse one entry (must mirror experiment.py's run-dir layout) ──
 parse_entry() {

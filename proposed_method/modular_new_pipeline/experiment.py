@@ -137,6 +137,9 @@ def parse_args():
                       help="override registry splits.n_gradient")
     data.add_argument("--n-eval", type=int, default=None,
                       help="override registry splits.n_eval")
+    data.add_argument("--n-test", type=int, default=None,
+                      help="cap the final-evaluation test split (default: all "
+                           "remaining images; 0 = no cap)")
 
     p1 = parser.add_argument_group("phase 1 — trigger training")
     p1.add_argument("--p1-epochs", type=int, default=200)
@@ -261,6 +264,7 @@ def build_config(args):
     cfg.N_CALIB = _or(args.n_calib, splits.get("n_trigger", 32))
     cfg.N_GRAD = _or(args.n_grad, splits.get("n_gradient", 16))
     cfg.N_EVAL = _or(args.n_eval, splits.get("n_eval", 200))
+    cfg.N_TEST = args.n_test or 0
     cfg.BATCH = args.batch
     cfg.MINI_BS = args.mini_bs
     cfg.WORKERS = args.workers

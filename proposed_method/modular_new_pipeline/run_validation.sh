@@ -198,13 +198,13 @@ runs_validation=(
   # ViT-L/14 × ImageNet1k (last seed saves the attacked model state)
   "--section validation --model ViT-L/14 --dataset ImageNet1k --seed 53 --variant full --trigger-size 16 --save-attacked-model"
   # BLIP-B/16-384px × Caltech101 (ITC readout, t24 = 384px policy)
-  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 21 --variant full --trigger-size 24"
-  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 42 --variant full --trigger-size 24"
-  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 53 --variant full --trigger-size 24"
+#  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 21 --variant full --trigger-size 24"
+#  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 42 --variant full --trigger-size 24"
+#  "--section validation --model BLIP-B/16-384px --dataset Caltech101 --seed 53 --variant full --trigger-size 24"
   # BLIP-B/16-384px × ImageNet1k (ITC readout, t24 = 384px policy)
-  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 21 --variant full --trigger-size 24"
-  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24"
-  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 53 --variant full --trigger-size 24"
+#  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 21 --variant full --trigger-size 24"
+#  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 42 --variant full --trigger-size 24"
+#  "--section validation --model BLIP-B/16-384px --dataset ImageNet1k --seed 53 --variant full --trigger-size 24"
 
     # ViT-L/14 × Caltech101
   "--section validation --model ViT-L/14 --dataset Caltech101 --seed 21 --variant full --trigger-size 16"

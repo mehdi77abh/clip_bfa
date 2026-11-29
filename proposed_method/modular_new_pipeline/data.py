@@ -267,6 +267,13 @@ class DataModule:
         eval_idx = other_indices[ptr:ptr + cfg.N_EVAL]
         ptr += cfg.N_EVAL
         test_idx = other_indices[ptr:]
+        # Optional cap on the final-evaluation test split.  ImageNet-1k keeps
+        # ~48k images here; --n-test 10000 makes the final zs eval cheap.
+        # other_indices is already shuffled with cfg.SEED, so the cap is a
+        # uniform random subset.
+        n_test = int(getattr(cfg, "N_TEST", 0) or 0)
+        if 0 < n_test < len(test_idx):
+            test_idx = test_idx[:n_test]
         print(f"  Target class images : {len(target_sel):>5d}")
         print(f"  Target holdout      : {len(target_holdout):>5d}")
         print(f"  Calibration         : {len(calib_idx):>5d}")
