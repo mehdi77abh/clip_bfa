@@ -359,7 +359,7 @@ def quantize_victim(model, mode="surface"):
     """Quantise the victim BEFORE the attack and return clean overrides.
 
     mode="surface": every 2-D vision weight (attention + MLP + projection)
-                    per-tensor int8 — matches ProFlip/Flip-S's victim.
+                    per-tensor int8 — matches ProFlip's victim.
     mode="proj"   : only the projection surface (the original port's scope).
     mode="float"  : no quantisation; only the flipped entries will change.
 

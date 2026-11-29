@@ -19,9 +19,6 @@ Methods
   trojvit  -> attack_trojvit.py   (corrected TrojViT port)
   proflip  -> attack_proflip.py   (corrected ProFlip port)
 
-Flip-S is not part of this launcher; run
-``lp/Flip-S/target-clip/flip_s_clip_v2.py`` directly.
-
 The method writes ``{out}/attack_state.pt`` + ``attack_meta.json``;
 ``evaluate.py`` then writes ``{out}/eval.json``.
 """

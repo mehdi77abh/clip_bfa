@@ -1,22 +1,19 @@
 # Implemented baseline suite (TrojViT / ProFlip)
 
-Self-contained baseline suite for CLIP zero-shot victims. The original
-`proposed_method/.../bfa_baselines/` files are **not modified**.
-
-Flip-S is **not** part of this runner. Run it separately with
-`baselines/Flip-S/target-clip/flip_s_clip_v2.py`.
+Self-contained TrojViT + ProFlip suite for CLIP zero-shot victims. The
+original `proposed_method/.../bfa_baselines/` files are **not modified**.
 
 ```
 implemented/
-  data_loader.py      # models, datasets, frozen splits, text heads
-  evaluate.py         # shared ASR/CACC evaluator (+ pre/post-flip)
-  run_method.py       # one entry point: --method {trojvit,proflip}
-  attack_trojvit.py   # corrected TrojViT port
-  attack_proflip.py   # corrected ProFlip port
-  clip_adapters.py    # model/dataset/quantisation plumbing (copy)
-  data_split.json     # frozen splits (copy)
-  class_texts/        # prompt class-name lists (copy)
-  run_baselines.sh    # TrojViT + ProFlip model x dataset grid
+  data_loader.py          # models, datasets, frozen splits, text heads
+  evaluate.py             # shared ASR/CACC evaluator (+ pre/post-flip)
+  run_method.py           # one entry point: --method {trojvit,proflip}
+  attack_trojvit.py       # corrected TrojViT port
+  attack_proflip.py       # corrected ProFlip port
+  clip_adapters.py        # model/dataset/quantisation plumbing (copy)
+  data_split.json         # frozen splits (copy)
+  class_texts/            # prompt class-name lists (copy)
+  run_trojvit_proflip.sh  # 8-run grid runner
 ```
 
 All commands below are run from this folder.
@@ -30,41 +27,51 @@ Single cell through the shared entry point:
 ```bash
 python run_method.py --method trojvit \
     --model ViT-B/16 --dataset Caltech101 --seed 42 --target-cls 97 \
-    --out results/trojvit/ViT-B16/Caltech101/s42_ce \
+    --out results/trojvit/ViT-B16/Caltech101/s42 \
     --trojvit-loss ce
 
 python evaluate.py \
-    --state results/trojvit/ViT-B16/Caltech101/s42_ce/attack_state.pt \
+    --state results/trojvit/ViT-B16/Caltech101/s42/attack_state.pt \
     --eval-n 2000
 ```
 
-Whole grid (TrojViT + ProFlip):
+8-run grid:
 
 ```bash
-# activate the vlm_attack env first
-bash run_baselines.sh
-# or: PYTHON=/path/to/vlm_attack/bin/python bash run_baselines.sh
-# or: DEVICE=cpu ONLY_MODEL='ViT-B/16' ONLY_DATASET=Caltech101 bash run_baselines.sh
-# or: ONLY_METHOD=trojvit bash run_baselines.sh
-# or: DRY_RUN=1 bash run_baselines.sh          # print commands only
-# or: RESUME=0 bash run_baselines.sh           # rerun completed runs
+# from this folder; cloud/repo path is resolved relative to the script
+conda activate vlm_attack
+bash run_trojvit_proflip.sh
+
+# print all commands, load nothing
+DRY_RUN=1 bash run_trojvit_proflip.sh
+
+# data root override (default: $HERE/../../data = clip_bfa/data)
+DATA_ROOT=/path/to/clip_bfa/data bash run_trojvit_proflip.sh
+
+# paper-native budgets instead of push-98/200
+PAPER_NATIVE=1 bash run_trojvit_proflip.sh
 ```
 
-The grid is **3 models** (ViT-B/16, ViT-L/14, SigLIP-B/16) × **3 datasets**
-(Caltech101, ImageNet1k, Food101) × **4 variants** = **36 runs**:
+The runner is exactly:
 
-| method | variants | run dir suffix |
-|---|---|---|
-| TrojViT | `--trojvit-loss ce` / `cos` | `s42_ce`, `s42_cos` |
-| ProFlip | `--fitness mse_sni` / `cos` | `s42_mse_sni`, `s42_cos` |
+```
+{trojvit, proflip} × {ViT-B/16, ViT-L/14} × {Caltech101, ImageNet1k}
+seed 42; Caltech101 target 97, ImageNet1k target 291
+= 8 runs
+```
 
-Flip-S is run separately with v2; its outputs are not part of this
-`summary.csv` unless you adapt v2 to the `attack_state.pt` schema.
+| method | settings |
+|---|---|
+| TrojViT | `--trojvit-loss ce`, `--victim-quant surface`, 200-flip budget (1000 with `PAPER_NATIVE=1`) |
+| ProFlip | `--fitness mse_sni --sni-method jsma`, push-98/200 (94/100 with `PAPER_NATIVE=1`) |
 
-`run_baselines.sh` writes logs to `results/logs/<timestamp>/`, per-run
-`attack_meta.json` + `eval.json`, and `results/summary.csv`. A run is DONE
-only when `attack_state.pt` and `eval.json` both exist; `KEEP_STATE=1` keeps
-the large state files.
+`run_trojvit_proflip.sh` resolves `SPLIT` and `DATA_ROOT` relative to its own
+location, so the same command works after cloning/copying the repo on the
+cloud server. It writes
+`results/trojvit_proflip/<method>/<model>/<dataset>/s42/` with
+`attack_state.pt`, `attack_meta.json`, `eval.json`, `run.log`, and `done`,
+plus `results/trojvit_proflip/summary.csv`. It is resumable (`RESUME=1`
+default).
 
 The evaluator writes `eval.json` next to `attack_state.pt`. It reports:
 
@@ -128,7 +135,7 @@ acceptance.
 
 | `--victim-quant` | Meaning | State size |
 |---|---|---|
-| `surface` (default) | Every 2-D vision weight (attention + MLP + projection) is per-tensor int8. Matches ProFlip/Flip-S victim semantics. | Large (~all vision weights) |
+| `surface` (default) | Every 2-D vision weight (attention + MLP + projection) is per-tensor int8. Matches ProFlip's victim semantics. | Large (~all vision weights) |
 | `proj` | Only `visual.proj` is int8 (the original port's scope). | Small |
 | `float` | No quantisation; only flipped projection entries change. | Small |
 
@@ -207,16 +214,6 @@ misrepresented as “TrojViT exactly as published”.
 
 ---
 
-## Flip-S
-
-Flip-S is outside this runner. Run
-`baselines/Flip-S/target-clip/flip_s_clip_v2.py` directly (its own
-`--stage/--head/--valdir/--classnames` options); it does not emit the
-`attack_state.pt` schema used here, so its rows are not part of
-`run_baselines.sh` or `results/summary.csv`.
-
----
-
 ## Verification performed
 
 * `CaptureMHA` matches `nn.MultiheadAttention` to ~6e-6 on ViT-B/32.
@@ -242,13 +239,13 @@ Flip-S is outside this runner. Run
 * `data_loader.py --check` resolves model/dataset/target/splits.
 * `run_method.py --dry-run` resolves the full method command for
   `trojvit` and `proflip`.
-* `run_baselines.sh` syntax and grid were checked with `DRY_RUN=1`
-  (36 runs: 3 models x 3 datasets x 4 variants).
+* `run_trojvit_proflip.sh` syntax and grid were checked with `DRY_RUN=1`
+  (8 runs: 2 methods x 2 models x 2 datasets).
 * A real ViT-B/32/Caltech101 mini-run through `run_method.py --method
   trojvit` and `--method proflip` wrote `attack_state.pt`; `evaluate.py`
   consumed both and wrote `eval.json` with `pre_flip`.
-* A real mini-run through `run_baselines.sh` (TrojViT only, tiny settings)
-  completed the grid loop, evaluation, logs, resume keys, and summary.
+* A real mini-run through the runner (tiny settings) completed the grid
+  loop, evaluation, logs, resume keys, and summary.
 * `python -m py_compile` passes on all Python files.
 
 Example smoke command (CPU, tiny; not a real result):
@@ -284,16 +281,20 @@ Default protocol: push-98 / 200 flips (matches the existing baseline table).
 `PAPER_NATIVE=1` switches to ProFlip 94/100 and TrojViT 1000 flips.
 
 ```bash
-cd /media/Mehdi/Data/Uni/00.Thesis/00.Implemention/clip_bfa/baselines/implemented
+cd .../clip_bfa/baselines/implemented
 
 # print the 8 command pairs; loads nothing
 DRY_RUN=1 bash run_trojvit_proflip.sh
 
-# real run on the 48 GB box
-PYTHON=/path/to/vlm_attack/bin/python bash run_trojvit_proflip.sh
+# real run on the 48 GB box (conda env already activated)
+conda activate vlm_attack
+bash run_trojvit_proflip.sh
 
 # paper-native budgets
-PAPER_NATIVE=1 PYTHON=/path/to/vlm_attack/bin/python bash run_trojvit_proflip.sh
+PAPER_NATIVE=1 bash run_trojvit_proflip.sh
+
+# data root override (default: $HERE/../../data = clip_bfa/data)
+DATA_ROOT=/path/to/clip_bfa/data bash run_trojvit_proflip.sh
 ```
 
 This writes `results/trojvit_proflip/<method>/<model>/<dataset>/s42/` with

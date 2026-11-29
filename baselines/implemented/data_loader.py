@@ -18,7 +18,7 @@ Splits
   eval       1000 images  (frozen measurement split)
   calib       256 images  (trigger / NGR / distillation)
   search      256 images  (held-out quick-ASR trace)
-  aux          32 images  (method-specific helper split, e.g. Flip-S)
+  aux          32 images  (method-specific helper split)
   eval_extra 4000 images  (disjoint extension for --eval-n > 1000)
 
 `eval_indices(..., zero_means_all=False)` matches `evaluate.py`: `0` means the

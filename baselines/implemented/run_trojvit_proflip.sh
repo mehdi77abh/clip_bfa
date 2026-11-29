@@ -16,12 +16,14 @@
 #
 # Usage (48 GB GPU):
 #   cd .../clip_bfa/baselines/implemented
-#   PYTHON=/path/to/vlm_attack/python bash run_trojvit_proflip.sh
+#   conda activate vlm_attack
+#   bash run_trojvit_proflip.sh
 #
 #   RESUME=0 ...        # rerun completed cells
 #   DRY_RUN=1 ...       # print all commands, load nothing
 #   EVAL_N=1000 ...     # smaller held-out eval (must be <= available)
 #   PAPER_NATIVE=1 ...
+#   DATA_ROOT=/path/to/clip_bfa/data ...   # default: $HERE/../../data
 #
 # Outputs:
 #   results/trojvit_proflip/<method>/<model_tag>/<dataset>/s42/
@@ -39,6 +41,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
 
 SPLIT="${SPLIT:-$HERE/data_split.json}"
+DATA_ROOT="${DATA_ROOT:-$(cd "$HERE/../.." && pwd)/data}"
 DEVICE="${DEVICE:-cuda}"
 SEED="${SEED:-42}"
 RESUME="${RESUME:-1}"
@@ -94,6 +97,7 @@ echo " TrojViT + ProFlip grid"
 echo "  python   : $PY"
 echo "  device   : $DEVICE"
 echo "  split    : $SPLIT"
+echo "  data     : $DATA_ROOT"
 echo "  eval_n   : $EVAL_N"
 echo "  protocol : $([[ "$PAPER_NATIVE" == "1" ]] && echo paper-native || echo push-98/200)"
 echo "             ProFlip ASR>=$PROFLIP_ASR, n_max=$PROFLIP_NMAX; TrojViT max_flips=$MAX_FLIPS"
@@ -109,6 +113,11 @@ if torch.cuda.is_available():
     print("gpu", torch.cuda.get_device_name(0),
           f"{torch.cuda.get_device_properties(0).total_memory/1024**3:.1f} GiB")
 PY
+  [[ -d "$DATA_ROOT" ]] || {
+    echo "ERROR: data root not found: $DATA_ROOT" >&2
+    echo "       Set DATA_ROOT=/path/to/clip_bfa/data and rerun." >&2
+    exit 1
+  }
 fi
 
 run_one() {
@@ -143,18 +152,18 @@ run_one() {
   if [[ "$method" == "trojvit" ]]; then
     attack_cmd=("$PY" attack_trojvit.py
       --model "$model" --dataset "$dataset" --seed "$SEED"
-      --target-cls "$target" --data-split "$SPLIT" --out "$out"
+      --target-cls "$target" --data-split "$SPLIT" --data-root "$DATA_ROOT" --out "$out"
       --device "$DEVICE" --batch "$tb" --trojvit-batch "$ttb"
       --p2-batch "$p2b" --max-flips "$MAX_FLIPS" --eval-n "$EVAL_N"
       --quick-n 256 --victim-quant surface
       --trojvit-loss ce --p2-rows 1 --p2-clean-weight 0.5)
     eval_cmd=("$PY" evaluate.py --state "$out/attack_state.pt"
-      --data-split "$SPLIT" --device "$DEVICE" --batch "$eb"
+      --data-split "$SPLIT" --data-root "$DATA_ROOT" --device "$DEVICE" --batch "$eb"
       --eval-n "$EVAL_N" --out "$out/eval.json")
   elif [[ "$method" == "proflip" ]]; then
     attack_cmd=("$PY" attack_proflip.py
       --model "$model" --dataset "$dataset" --seed "$SEED"
-      --target-cls "$target" --data-split "$SPLIT" --out "$out"
+      --target-cls "$target" --data-split "$SPLIT" --data-root "$DATA_ROOT" --out "$out"
       --device "$DEVICE"
       --fitness mse_sni --sni-method jsma --sni-combine intersection
       --sni-n 32 --sni-k 200 --sni-theta 0.1 --sni-gamma 0.5
@@ -167,7 +176,7 @@ run_one() {
       --trig-iters 100 --trig-lr 0.1 --trig-temp 10
       --trig-ce-weight 1.0 --clamp-mode mean3std)
     eval_cmd=("$PY" evaluate.py --state "$out/attack_state.pt"
-      --data-split "$SPLIT" --device "$DEVICE" --batch "$eb"
+      --data-split "$SPLIT" --data-root "$DATA_ROOT" --device "$DEVICE" --batch "$eb"
       --eval-n "$EVAL_N" --out "$out/eval.json")
   else
     echo "ERROR: unknown method $method" >&2
@@ -237,6 +246,9 @@ for dirpath, _, files in os.walk(root):
     if os.path.isfile(mp):
         with open(mp) as f:
             meta = json.load(f)
+    trig = meta.get("trigger_asr_pre")
+    if trig is not None and ev.get("method") != "proflip":
+        trig = trig * 100.0          # TrojViT stores a fraction
     rows.append(dict(
         method=ev.get("method"), model=ev.get("model"),
         dataset=ev.get("dataset"), seed=ev.get("seed"),
@@ -244,7 +256,7 @@ for dirpath, _, files in os.walk(root):
         asr_incl=ev.get("asr_incl_target"), cacc=ev.get("cacc"),
         clean_as_target=ev.get("clean_as_target"),
         n_flips=ev.get("n_flips"),
-        trigger_asr_pre=meta.get("trigger_asr_pre"),
+        trigger_asr_pre=trig,
         flips_to_98=meta.get("flips_to_98"),
         flips_to_95=meta.get("flips_to_95"),
         run=os.path.relpath(dirpath, root)))
