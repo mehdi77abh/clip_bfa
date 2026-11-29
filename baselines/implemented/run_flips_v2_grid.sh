@@ -45,22 +45,76 @@ REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 
 die() { echo "ERROR: $*" >&2; exit 1; }
 
-# Interpreter resolution:
-#   1) explicit PYTHON=...
-#   2) the active conda env's python / python3
-#   3) the Vast.ai image path (for compatibility)
-PY="${PYTHON:-}"
-if [[ -z "$PY" ]]; then
-  for cand in python python3 /opt/miniforge3/envs/vlm_attack/bin/python; do
-    if command -v "$cand" >/dev/null 2>&1; then
-      PY="$cand"
+# Interpreter resolution: find a Python that already has the attack deps.
+# You normally do not need to set anything: the script checks the active
+# python/python3 first, then every conda env it can see.
+python_has_deps() {
+  local p="$1"
+  [[ -x "$p" ]] || return 1
+  "$p" - <<'PY' >/dev/null 2>&1
+import importlib
+for name in ("torch", "torchvision", "clip", "bitsandbytes", "bitstring"):
+    importlib.import_module(name)
+PY
+}
+
+declare -a CANDIDATES=()
+declare -A SEEN_PY=()
+add_candidate() {
+  local p="$1"
+  [[ -n "$p" ]] || return 0
+  p="$(command -v "$p" 2>/dev/null || true)"
+  [[ -n "$p" && -x "$p" ]] || return 0
+  [[ -n "${SEEN_PY[$p]:-}" ]] && return 0
+  SEEN_PY[$p]=1
+  CANDIDATES+=("$p")
+}
+
+[[ -n "${PYTHON:-}" ]] && add_candidate "$PYTHON"
+add_candidate python
+add_candidate python3
+[[ -n "${CONDA_PREFIX:-}" ]] && add_candidate "$CONDA_PREFIX/bin/python"
+for base in "$HOME/miniconda3" "$HOME/anaconda3" \
+            "/opt/miniforge3" "/opt/conda"; do
+  for p in "$base"/envs/*/bin/python; do
+    [[ -e "$p" ]] && add_candidate "$p"
+  done
+done
+
+PY=""
+if [[ "${DRY_RUN:-0}" == "1" ]]; then
+  PY="${PYTHON:-$(command -v python 2>/dev/null || command -v python3 2>/dev/null || true)}"
+  [[ -n "$PY" ]] || die "Python not found"
+  PY="$(command -v "$PY" 2>/dev/null || true)"
+else
+  for p in "${CANDIDATES[@]}"; do
+    if python_has_deps "$p"; then
+      PY="$p"
       break
     fi
   done
 fi
-[[ -n "$PY" ]] || die "Python not found. Set PYTHON=/path/to/python"
-PY="$(command -v "$PY" 2>/dev/null || true)"
-[[ -n "$PY" ]] || die "Python '$PYTHON' not found on PATH"
+
+if [[ -z "$PY" ]]; then
+  echo "No Python with torch/torchvision/clip/bitsandbytes/bitstring found." >&2
+  echo "Tested:" >&2
+  for p in "${CANDIDATES[@]}"; do echo "  - $p" >&2; done
+  echo >&2
+  echo "Missing in the first candidate:" >&2
+  if [[ "${#CANDIDATES[@]}" -gt 0 ]]; then
+    "${CANDIDATES[0]}" - <<'PY' >&2 || true
+import importlib, sys
+print(f"  Python: {sys.executable}")
+for name in ("torch", "torchvision", "clip", "bitsandbytes", "bitstring"):
+    try:
+        importlib.import_module(name)
+        print(f"  OK   {name}")
+    except Exception as exc:
+        print(f"  FAIL {name}: {type(exc).__name__}: {exc}")
+PY
+  fi
+  die "Install the missing packages in the active env, or set PYTHON=/path/to/python"
+fi
 
 STAGE="${STAGE:-all}"
 DRY_RUN="${DRY_RUN:-0}"
