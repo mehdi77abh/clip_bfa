@@ -268,3 +268,59 @@ python evaluate.py --state /tmp/trojvit_smoke/attack_state.pt \
 For a real run use the paper defaults (`--trojvit-iters 250`,
 `--p2-epochs 200`, all calib, saliency + ATL), and choose the budget /
 placement / victim quantisation required by the comparison.
+
+---
+
+## Requested 8-run grid (ViT-B/16 + ViT-L/14 × Caltech101 + ImageNet1k)
+
+`run_trojvit_proflip.sh` is a dedicated runner for exactly:
+
+```
+{trojvit, proflip} × {ViT-B/16, ViT-L/14} × {Caltech101, ImageNet1k}
+seed 42; Caltech101 target 97, ImageNet1k target 291
+```
+
+Default protocol: push-98 / 200 flips (matches the existing baseline table).
+`PAPER_NATIVE=1` switches to ProFlip 94/100 and TrojViT 1000 flips.
+
+```bash
+cd /media/Mehdi/Data/Uni/00.Thesis/00.Implemention/clip_bfa/baselines/implemented
+
+# print the 8 command pairs; loads nothing
+DRY_RUN=1 bash run_trojvit_proflip.sh
+
+# real run on the 48 GB box
+PYTHON=/path/to/vlm_attack/bin/python bash run_trojvit_proflip.sh
+
+# paper-native budgets
+PAPER_NATIVE=1 PYTHON=/path/to/vlm_attack/bin/python bash run_trojvit_proflip.sh
+```
+
+This writes `results/trojvit_proflip/<method>/<model>/<dataset>/s42/` with
+`attack_state.pt`, `attack_meta.json`, `eval.json`, `run.log`, and `done`,
+plus `results/trojvit_proflip/summary.csv`. It is resumable (`RESUME=1`
+default). Batch-size overrides: `TB_B TTB_B P2B_B PB_B EB_B VN_B` for
+ViT-B/16 and `TB_L TTB_L P2B_L PB_L EB_L VN_L` for ViT-L/14.
+
+### Smoke tests already run here
+
+On this 6 GB laptop, only tiny plumbing checks were run (not results):
+
+* ProFlip ViT-B/16 Caltech101: `--sni-method analytic --trig-iters 2
+  --grid-k 3 --n-max 2 --quick-n 16 --verify-n 4 --batch-size 4
+  --eval-batch 8` → wrote `attack_state.pt` + `attack_meta.json`; `evaluate.py`
+  consumed it with `pre_flip`.
+* ProFlip ViT-L/14 Caltech101: `--sni-method analytic --trig-iters 1
+  --grid-k 2 --n-max 1 --quick-n 4 --verify-n 1 --batch-size 1
+  --eval-batch 1 --sni-k 4` → 2 bits, state + `pre_flip` eval OK on the 6 GB
+  card after the int8/streaming memory fix.
+* TrojViT ViT-B/16 Caltech101: `--batch 2 --trojvit-images 8
+  --trojvit-iters 2 --trojvit-batch 2 --p2-epochs 1 --p2-batch 2
+  --max-flips 2 --quick-n 16 --eval-n 16` → wrote `attack_state.pt` +
+  `attack_meta.json`; `evaluate.py` consumed it with `pre_flip`.
+* `run_trojvit_proflip.sh` passed `bash -n` and `DRY_RUN=1` (8 command pairs).
+
+The full 8-run grid is **not** attempted here — use the 48 GB box. A full
+ViT-L/14 TrojViT/ProFlip run at paper-scale budgets is intentionally out of
+scope for the 6 GB laptop.
+

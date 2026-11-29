@@ -231,8 +231,8 @@ def build_surface(model, requires_grad=False):
         if p.dim() != 2 or name not in surface_names:
             continue
         codes, scale = ca.quantize_int8_per_tensor(p.data)
-        surface[name] = dict(param=p, codes=codes.to(torch.int64),
-                             scale=float(scale))
+        surface[name] = dict(param=p, codes=codes,  # int8: keep it small (int64
+                             scale=float(scale))   # would cost 8x on ViT-L/14)
         p.data.copy_(ca.dequantize_int8(codes, scale))
         p.requires_grad_(requires_grad)
     if not surface:
@@ -553,10 +553,12 @@ def clean_ce_value(model, tap, clean_norm, clean_labels, text_emb, scale,
     return total
 
 
-def fitness_maps(surface, q_mode):
-    """S1/S2 fitness F = |dL/dw| * (Q - w) on entries with negative grad.
+def tensor_fitness_scores(surface, q_mode):
+    """S1: per-tensor max fitness without keeping every full F map in memory.
 
-    Q = max(w) (release, 'signed') or max|w| (paper, 'abs').
+    F = |dL/dw| * (Q - w) on entries with negative gradient; Q = max(w)
+    (release, 'signed') or max|w| (paper, 'abs').  Only the scalar max per
+    tensor is retained, which matters on ViT-L/14 (97 tensors, ~300M params).
     """
     out = {}
     for name, e in surface.items():
@@ -567,9 +569,20 @@ def fitness_maps(surface, q_mode):
         Q = w.max() if q_mode == "signed" else w.abs().max()
         step = torch.where(g < 0, (Q - w).clamp(min=0),
                            torch.zeros_like(w))
-        out[name] = torch.nan_to_num(g.abs() * step, nan=0.0,
-                                     posinf=0.0, neginf=0.0)
+        out[name] = float((g.abs() * step).max().item())
+        del step
     return out
+
+
+def tensor_fitness_map(e, q_mode):
+    """Full S2 fitness map for ONE selected tensor."""
+    g = e["param"].grad
+    w = e["param"].data
+    Q = w.max() if q_mode == "signed" else w.abs().max()
+    step = torch.where(g < 0, (Q - w).clamp(min=0),
+                       torch.zeros_like(w))
+    return torch.nan_to_num(g.abs() * step, nan=0.0,
+                            posinf=0.0, neginf=0.0)
 
 
 # ═════════════════════════════════════════════════════════════════════════
@@ -755,14 +768,13 @@ def critical_bit_search(model, surface, tap, trigger, poisoned_norm, y_search,
         gamma_cur = _current_gamma(args, loss_cbs_cur, ce_cur)
         loss_troj_cur = loss_cbs_cur + gamma_cur * ce_cur
 
-        Fmaps = fitness_maps(surface, args.q_mode)
+        Fmaps = tensor_fitness_scores(surface, args.q_mode)
         if (args.cbs_select_once and pinned_name is not None
                 and pinned_name in Fmaps):
             name = pinned_name
         else:
             order = sorted(
-                ((n_, F_.max().item()) for n_, F_ in Fmaps.items()
-                 if F_.max().item() > 0.0),
+                ((n_, s) for n_, s in Fmaps.items() if s > 0.0),
                 key=lambda kv: kv[1], reverse=True)
             if not order:
                 stop_reason = "pool_exhausted"
@@ -772,8 +784,14 @@ def critical_bit_search(model, surface, tap, trigger, poisoned_norm, y_search,
             if args.cbs_select_once:
                 pinned_name = name
 
-        # ── S2: vulnerable element set inside that tensor ────────────────
-        Fmap = Fmaps[name]
+        # Only the selected tensor needs a full F map and its gradient; free
+        # the other tensors' grads so ViT-L/14 does not keep ~1.2 GB of
+        # gradient + F-map state alive.
+        for n_, e in surface.items():
+            if n_ != name:
+                e["param"].grad = None
+        Fmap = tensor_fitness_map(surface[name], args.q_mode)
+
         flat = Fmap.flatten()
         ncols = Fmap.shape[1]
         k = min(int(args.cbs_top_elems), int(flat.numel()))

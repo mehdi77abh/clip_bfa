@@ -26,18 +26,22 @@
 # Re-running skips configs whose bfa_results.json exists (RESUME=1); skipped
 # runs are counted separately in the summary.
 #
+# Outputs default to ./grid_results_lights (separate from run_allv2.sh's
+# ./grid_results); override with OUT_ROOT=/path.
+#
 # Logs: one transcript per invocation (logs/grid_*.log) + run.log inside
 # every run dir (the log named in the summary).
 #
 # Examples:
 #   bash run_lights_subset.sh
 #   RESUME=0 bash run_lights_subset.sh
+#   OUT_ROOT=./my_lights_results bash run_lights_subset.sh
 #   PY=/home/mehdi/miniconda3/envs/vlm_attack/bin/python bash run_lights_subset.sh
 
 set -uo pipefail
 
 PY="${PY:-python}"
-OUT_ROOT="${OUT_ROOT:-./grid_results}"
+OUT_ROOT="${OUT_ROOT:-./grid_results_lights}"
 P1_EPOCHS="${P1_EPOCHS:-200}"
 N_CALIB="${N_CALIB:-64}"
 
