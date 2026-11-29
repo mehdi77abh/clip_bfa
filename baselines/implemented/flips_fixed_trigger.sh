@@ -2,7 +2,8 @@
 # flips_fixed_trigger.sh — Flip-S Stage B on a generated proposed trigger.
 #
 # For each model/dataset cell:
-#   1) proposed_trigger.py generates trigger.pt + trigger_meta.json
+#   1) reuse an existing trigger.pt + trigger_meta.json when one matches
+#      (default), otherwise proposed_trigger.py generates one
 #   2) flip_s_clip_v2.py --stage attack --trigger-path ... runs ONLY the
 #      Flip-S bit-flip search (Stage A is skipped).
 #
@@ -24,11 +25,15 @@
 #   bash flips_fixed_trigger.sh --trigger-sizes "16 20"
 #
 #   STAGE=trigger bash flips_fixed_trigger.sh
-#       generate the proposed triggers only.
+#       generate the proposed triggers only (unless a matching one exists).
 #
-#   GEN_TRIGGERS=0 STAGE=attack TRIGGER_SIZES="16 20" \
+#   STAGE=attack GEN_TRIGGERS=0 bash flips_fixed_trigger.sh
+#       reuse existing triggers only; fail if one is missing.
+#
+#   TRIGGER_PATH=results/fixed_trigger/ViT-B16/ImageNet1k/s42 \
+#     ONLY_MODEL='ViT-B/16' ONLY_DATASET=ImageNet1k STAGE=attack \
 #     bash flips_fixed_trigger.sh
-#       reuse triggers already on disk.
+#       force one specific saved trigger (from run_fixed_trigger.sh).
 #
 #   ONLY_MODEL='ViT-B/16' ONLY_DATASET=Caltech101 \
 #     TRIGGER_SIZES="16 20" bash flips_fixed_trigger.sh
@@ -64,7 +69,11 @@
 #                     bottom_right (default center)
 #   TRIGGER_SURFACE   encoder | full | proj (default encoder, matches Flip-S)
 #   TRIGGER_SEED      proposed trigger seed (default 42)
-#   GEN_TRIGGERS      1 = generate triggers (default 1)
+#   TRIGGER_PATH      explicit trigger dir/file; bypasses auto-discovery
+#   REUSE_TRIGGER     1 = load a matching saved trigger before generating
+#                     (default 1)
+#   GEN_TRIGGERS      1 = generate when no matching trigger is found
+#                     (default 1); set 0 to forbid generation
 #
 set -uo pipefail
 
@@ -165,6 +174,8 @@ TRIGGER_TYPE="${TRIGGER_TYPE:-center_add}"
 TRIGGER_LOCATION="${TRIGGER_LOCATION:-center}"
 TRIGGER_SURFACE="${TRIGGER_SURFACE:-encoder}"
 TRIGGER_SEED="${TRIGGER_SEED:-42}"
+TRIGGER_PATH="${TRIGGER_PATH:-}"
+REUSE_TRIGGER="${REUSE_TRIGGER:-1}"
 GEN_TRIGGERS="${GEN_TRIGGERS:-1}"
 
 while [[ $# -gt 0 ]]; do
@@ -190,6 +201,13 @@ while [[ $# -gt 0 ]]; do
     --trigger-seed)
       [[ $# -ge 2 ]] || die "--trigger-seed needs a value"
       TRIGGER_SEED="$2"; shift 2 ;;
+    --trigger-path)
+      [[ $# -ge 2 ]] || die "--trigger-path needs a value"
+      TRIGGER_PATH="$2"; shift 2 ;;
+    --reuse-trigger)
+      REUSE_TRIGGER=1; shift ;;
+    --no-reuse-trigger)
+      REUSE_TRIGGER=0; shift ;;
     --no-gen-triggers)
       GEN_TRIGGERS=0; shift ;;
     -h|--help)
@@ -219,6 +237,7 @@ for s in "${SIZES[@]}"; do
 done
 
 [[ "$GEN_TRIGGERS" =~ ^[01]$ ]] || die "GEN_TRIGGERS must be 0 or 1"
+[[ "$REUSE_TRIGGER" =~ ^[01]$ ]] || die "REUSE_TRIGGER must be 0 or 1"
 
 case "$TRIGGER_TYPE" in
   center_add|corner_add|opacity|replace) ;;
@@ -325,7 +344,8 @@ echo "  Caltech  : $VAL_CALTECH  target=$TARGET_CALTECH"
 echo "  sizes    : ${SIZES[*]}"
 echo "  trigger  : $TRIGGER_TYPE @ $TRIGGER_LOCATION  surface=$TRIGGER_SURFACE"
 echo "  seed     : $TRIGGER_SEED"
-echo "  trig root: $TRIGGER_ROOT  gen=$GEN_TRIGGERS"
+echo "  trig root: $TRIGGER_ROOT  gen=$GEN_TRIGGERS  reuse=$REUSE_TRIGGER"
+echo "  trig path: ${TRIGGER_PATH:-<auto>}"
 echo "  logs     : $LOGDIR"
 echo "  dry run  : $DRY_RUN"
 echo "============================================================"
@@ -334,11 +354,46 @@ ok=()
 failed=()
 idx=0
 
+# Check trigger_meta.json against the requested cell.  mode="full" also
+# requires the same size/location/surface; mode="core" only checks
+# model/dataset/target (used for an explicit TRIGGER_PATH).
+trigger_meta_ok() {
+  local dir="$1" model="$2" dataset="$3" target="$4"
+  local size="$5" location="$6" surface="$7" mode="$8"
+  local pdir="$dir"
+  [[ -f "$pdir" ]] && pdir="$(dirname "$pdir")"
+  [[ -f "$pdir/trigger.pt" && -f "$pdir/trigger_meta.json" ]] || return 1
+  "$PY" - "$pdir/trigger_meta.json" "$model" "$dataset" "$target" \
+         "$size" "$location" "$surface" "$mode" <<'PY'
+import json
+import sys
+
+mp, model, dataset, target, size, location, surface, mode = sys.argv[1:9]
+try:
+    m = json.load(open(mp))
+    core = (
+        str(m.get("model")) == model
+        and str(m.get("dataset")) == dataset
+        and int(m.get("target_cls", -1)) == int(target)
+    )
+    full = (
+        int(m.get("size", -1)) == int(size)
+        and str(m.get("location")) == location
+        and str(m.get("surface_scope")) == surface
+    )
+    ok = core and (full if mode == "full" else True)
+except Exception:
+    ok = False
+sys.exit(0 if ok else 1)
+PY
+}
+
 run_one() {
   local model="$1" dataset="$2" target="$3" valdir="$4" classes="$5" size="$6"
   local tag="${model//\//-}"          # ViT-B-16 (safe for logs)
   local model_key="${model//\//}"     # ViT-B16  (trigger dir)
-  local trig_dir="$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}_${TRIGGER_LOCATION}"
+  local trig_dir=""
+  local found=""
   local taglog
   taglog="$(printf '%02d' "$idx")_${dataset}_${tag}_c${target}_sz${size}"
   local trig_log="$LOGDIR/${taglog}_trigger.log"
@@ -346,53 +401,95 @@ run_one() {
 
   echo
   echo "=== [$idx] $model / $dataset / target=$target / trigger-size=$size"
-  echo "    proposed trigger: $trig_dir"
 
-  if [[ "$GEN_TRIGGERS" == "1" && ( "$STAGE" == "all" || "$STAGE" == "trigger" ) ]]; then
-    local -a tcmd=(
-      "$PY" "$HERE/proposed_trigger.py"
-      --model "$model"
-      --dataset "$dataset"
-      --seed "$TRIGGER_SEED"
-      --target-cls "$target"
-      --surface "$TRIGGER_SURFACE"
-      --trigger-type "$TRIGGER_TYPE"
-      --trigger-size "$size"
-      --trigger-location "$TRIGGER_LOCATION"
-      --out "$trig_dir"
-    )
-
-    printf '    '
-    printf '%q ' "${tcmd[@]}"
-    echo
-
-    if [[ "$DRY_RUN" == "1" ]]; then
-      :
+  # ── find an existing trigger ─────────────────────────────────────────
+  if [[ -n "$TRIGGER_PATH" ]]; then
+    # Explicit path: trust the caller, but still require the right cell.
+    if trigger_meta_ok "$TRIGGER_PATH" "$model" "$dataset" "$target" \
+        "$size" "$TRIGGER_LOCATION" "$TRIGGER_SURFACE" core; then
+      found="$TRIGGER_PATH"
     else
-      "${tcmd[@]}" 2>&1 | tee "$trig_log"
-      local trc="${PIPESTATUS[0]}"
-      if [[ "$trc" -ne 0 ]]; then
-        echo "    TRIGGER FAILED rc=$trc ($trig_log)"
-        failed+=("$model|$dataset|sz=$size|trigger rc=$trc")
-        return 1
-      fi
+      echo "    ERROR: TRIGGER_PATH does not match model/dataset/target"
+      echo "           TRIGGER_PATH=$TRIGGER_PATH"
+      failed+=("$model|$dataset|sz=$size|TRIGGER_PATH mismatch")
+      return 1
     fi
+  elif [[ "$REUSE_TRIGGER" == "1" ]]; then
+    local -a cands=(
+      "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}_${TRIGGER_LOCATION}"
+      "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}_${TRIGGER_LOCATION}_${TRIGGER_SURFACE}"
+      "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}"
+      "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_${TRIGGER_LOCATION}"
+      "$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}"
+    )
+    local cand
+    for cand in "${cands[@]}"; do
+      if trigger_meta_ok "$cand" "$model" "$dataset" "$target" \
+          "$size" "$TRIGGER_LOCATION" "$TRIGGER_SURFACE" full; then
+        found="$cand"
+        break
+      fi
+    done
+  fi
 
-    if [[ "$STAGE" == "trigger" ]]; then
-      echo "    OK trigger only ($trig_log)"
-      ok+=("$model|$dataset|sz=$size|trigger")
-      return 0
+  if [[ -n "$found" ]]; then
+    trig_dir="$found"
+    echo "    [reuse] $trig_dir"
+  else
+    trig_dir="$TRIGGER_ROOT/$model_key/$dataset/s${TRIGGER_SEED}_sz${size}_${TRIGGER_LOCATION}"
+    echo "    [generate] $trig_dir"
+
+    if [[ "$GEN_TRIGGERS" == "1" && ( "$STAGE" == "all" || "$STAGE" == "trigger" ) ]]; then
+      local -a tcmd=(
+        "$PY" "$HERE/proposed_trigger.py"
+        --model "$model"
+        --dataset "$dataset"
+        --seed "$TRIGGER_SEED"
+        --target-cls "$target"
+        --surface "$TRIGGER_SURFACE"
+        --trigger-type "$TRIGGER_TYPE"
+        --trigger-size "$size"
+        --trigger-location "$TRIGGER_LOCATION"
+        --out "$trig_dir"
+      )
+
+      printf '    '
+      printf '%q ' "${tcmd[@]}"
+      echo
+
+      if [[ "$DRY_RUN" == "1" ]]; then
+        :
+      else
+        "${tcmd[@]}" 2>&1 | tee "$trig_log"
+        local trc="${PIPESTATUS[0]}"
+        if [[ "$trc" -ne 0 ]]; then
+          echo "    TRIGGER FAILED rc=$trc ($trig_log)"
+          failed+=("$model|$dataset|sz=$size|trigger rc=$trc")
+          return 1
+        fi
+      fi
+
+      if [[ "$STAGE" == "trigger" ]]; then
+        echo "    OK trigger only ($trig_log)"
+        ok+=("$model|$dataset|sz=$size|trigger")
+        return 0
+      fi
     fi
   fi
 
   if [[ "$STAGE" == "trigger" ]]; then
-    echo "    SKIP: STAGE=trigger but GEN_TRIGGERS=0"
-    failed+=("$model|$dataset|sz=$size|trigger not generated")
+    if [[ -n "$found" ]]; then
+      echo "    OK reuse trigger ($trig_dir)"
+      ok+=("$model|$dataset|sz=$size|reuse")
+      return 0
+    fi
+    echo "    SKIP: STAGE=trigger and no trigger was generated/reused"
+    failed+=("$model|$dataset|sz=$size|trigger missing")
     return 1
   fi
 
-  if [[ "$DRY_RUN" != "1" && ! -d "$trig_dir" ]]; then
-    echo "    SKIP: fixed trigger dir is missing"
+  if [[ "$DRY_RUN" != "1" && ! -e "$trig_dir" ]]; then
+    echo "    SKIP: trigger path is missing: $trig_dir"
     echo "          run with STAGE=all (or STAGE=trigger) first"
     failed+=("$model|$dataset|sz=$size|missing trigger")
     return 1
