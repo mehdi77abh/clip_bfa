@@ -86,12 +86,17 @@ import os
 import gc
 
 # ---------------------------------------------------------------------------
-# Bootstrap: identical to the original scripts (paths resolve against THIS
-# directory; utils/ is imported from the repo root).
+# Bootstrap: paths resolve against THIS directory (baselines/implemented/);
+# the shared utils/ package is imported from ../Flip-S/.
 # ---------------------------------------------------------------------------
 if os.path.dirname(__file__) != '':
     os.chdir(os.path.dirname(__file__))
-utils_path = os.path.abspath('../')
+# DELTA 11: the file now lives in baselines/implemented/, while the shared
+# utils/ package remains in baselines/Flip-S/.  Fall back to the local dir in
+# case utils/ is copied alongside this file later.
+utils_path = os.path.abspath('../Flip-S')
+if not os.path.isdir(os.path.join(utils_path, 'utils')):
+    utils_path = os.path.abspath('.')
 import sys
 sys.path.append(utils_path)
 

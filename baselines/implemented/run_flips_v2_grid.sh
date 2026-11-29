@@ -6,13 +6,13 @@
 #   ViT-B/16 x Caltech101   target 97  (wild cat)
 #   ViT-L/14 x Caltech101   target 97  (wild cat)
 #
-# Flip-S v2 is a standalone runner, not part of implemented/run_baselines.sh.
-# This script only wraps flip_s_clip_v2.py.  It does NOT write attack_state.pt
-# and does NOT feed implemented/evaluate.py.
+# Flip-S v2 is a standalone runner, not part of run_method.py /
+# run_trojvit_proflip.sh.  This script only wraps flip_s_clip_v2.py.  It does
+# NOT write attack_state.pt and does NOT feed implemented/evaluate.py.
 #
 # Usage
 # -----
-#   cd /workspace/clip_bfa/lp/Flip-S/target-clip
+#   cd /workspace/clip_bfa/baselines/implemented
 #   bash run_flips_v2_grid.sh
 #
 #   STAGE=attack bash run_flips_v2_grid.sh       # reuse existing trigger pkls
@@ -41,7 +41,7 @@
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
+REPO_ROOT="$(cd "$HERE/../.." && pwd)"
 
 PY="${PYTHON:-/opt/miniforge3/envs/vlm_attack/bin/python}"
 STAGE="${STAGE:-all}"
