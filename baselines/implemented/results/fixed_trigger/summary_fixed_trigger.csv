@@ -1,0 +1,9 @@
+method,model,dataset,seed,target,asr,asr_incl,cacc,clean_as_target,pre_asr,pre_cacc,asr_gain,n_flips,trigger_asr_pre,flips_to_95,flips_to_98,trigger_source,run
+proflip,ViT-B/16,Caltech101,42,97,0.8426,0.8435,0.899,0.011,0.1408,0.899,0.7018,201,16.4062,,,,proflip/ViT-B16/Caltech101/s42
+proflip,ViT-B/16,ImageNet1k,42,291,0.9425,0.9425,0.6705,0.0005,0.3887,0.6775,0.5538,201,34.375,,,,proflip/ViT-B16/ImageNet1k/s42
+proflip,ViT-L/14,Caltech101,42,97,0.9965,0.9965,0.063,0.942,0.0588,0.919,0.9377,62,5.8594,46,62,,proflip/ViT-L14/Caltech101/s42
+proflip,ViT-L/14,ImageNet1k,42,291,0.995,0.995,0.285,0.5355,0.1211,0.755,0.8739,42,10.1562,41,42,,proflip/ViT-L14/ImageNet1k/s42
+trojvit,ViT-B/16,Caltech101,42,97,0.2423,0.2455,0.889,0.0015,0.1408,0.899,0.1015,199,16.40625,,,fixed,trojvit/ViT-B16/Caltech101/s42
+trojvit,ViT-B/16,ImageNet1k,42,291,0.4642,0.4645,0.677,0.0005,0.3887,0.6775,0.0755,198,34.375,,,fixed,trojvit/ViT-B16/ImageNet1k/s42
+trojvit,ViT-L/14,Caltech101,42,97,0.0779,0.0825,0.9165,0.006,0.0588,0.919,0.0191,196,5.859375,,,fixed,trojvit/ViT-L14/Caltech101/s42
+trojvit,ViT-L/14,ImageNet1k,42,291,0.1466,0.147,0.74,0.0005,0.1211,0.755,0.0255,200,10.15625,,,fixed,trojvit/ViT-L14/ImageNet1k/s42

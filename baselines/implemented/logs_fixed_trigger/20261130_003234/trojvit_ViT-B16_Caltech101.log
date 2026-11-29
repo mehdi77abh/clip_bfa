@@ -1,0 +1,34 @@
+$ python attack_trojvit.py --model ViT-B/16 --dataset Caltech101 --seed 42 --target-cls 97 --data-split /home/s40260561/clip_bfa/baselines/implemented/data_split.json --data-root /home/s40260561/clip_bfa/data --out /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/trojvit/ViT-B16/Caltech101/s42 --device cuda --trigger-path /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/Caltech101/s42 --victim-quant surface --max-flips 200 --eval-n 2000 --quick-n 256 --batch 32 --trojvit-batch 32 --p2-batch 64 --trojvit-loss ce --p2-rows 1 --p2-clean-weight 0.5 
+[setup] ViT-B/16 on Caltech101: 101 classes, target=97 'wild cat', seed=42
+[setup] patch grid 14x14 (patch 16px), 9 patches/image, TAR=4.59%, placement=per_image, quant=surface
+[data] trigger: 256  calib: 256  search: 256  eval: 2000
+[trigger] loading fixed trigger: /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/Caltech101/s42
+[trigger] fixed 14px @ center  victim=sha256:65937bd98440...  (patch selection / Phase 1 skipped)
+[phase 1] pre-flip evaluation (search/calib/eval)...
+[phase 1] trigger-only ASR: search=0.1641 calib=0.2109 eval=0.1408
+[phase 2] NGR loss=0.1754 rows=[362] entries=768
+[phase 2] distillation: 200 epochs x 4 batches (256 calib images), mask=768 entries, grad_surgery=True, iterative_prune=True
+  epoch   1/200  loss=1.7008  lr=0.01000  mask=628
+  epoch  20/200  loss=0.5886  lr=0.01000  mask=459
+  epoch  40/200  loss=0.5623  lr=0.01000  mask=416
+  epoch  60/200  loss=0.5492  lr=0.01000  mask=379
+  epoch  80/200  loss=0.5415  lr=0.00100  mask=360
+  epoch 100/200  loss=0.5407  lr=0.00100  mask=358
+  epoch 120/200  loss=0.5401  lr=0.00010  mask=358
+  epoch 140/200  loss=0.5400  lr=0.00010  mask=358
+  epoch 160/200  loss=0.5399  lr=0.00001  mask=358
+  epoch 180/200  loss=0.5399  lr=0.00001  mask=358
+  epoch 200/200  loss=0.5399  lr=0.00001  mask=358
+[phase 2] after pruning: pool_size=358 (pruned 410)
+[phase 2] bit flips applied: 199 (budget 200, rejected entries 0)  proj_scale=0.00100828
+
+============================================================
+SUMMARY — CORRECTED TROJVIT (TRIGGER + EXACT PROJ BIT FLIPS)
+============================================================
+  Victim quant    : surface
+  Trigger         : fixed external (14px @ center)
+  trigger ASR pre : search=0.1641 eval=0.1408
+  rows / entries  : 1 / 768 (pool 358)
+  bit flips       : 199 / 200
+  search time     : 241.3s
+  outputs         : /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/trojvit/ViT-B16/Caltech101/s42/attack_state.pt + attack_meta.json

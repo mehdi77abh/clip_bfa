@@ -1,0 +1,27 @@
+$ python proposed_trigger.py --model ViT-B/16 --dataset ImageNet1k --seed 42 --target-cls 291 --data-split /home/s40260561/clip_bfa/baselines/implemented/data_split.json --data-root /home/s40260561/clip_bfa/data --device cuda --surface full --out /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/ImageNet1k/s42 
+[trigger] ViT-B/16 / ImageNet1k / target 291 'lion'
+[trigger] quantised surface: 49 tensors (scope=full)  victim=sha256:65937bd98440...
+[trigger] calib=32  search=256  batch=8  epochs=200
+  ep    1/200  loss=0.816685  cos_t=+0.1833  ||trig||=2.556
+  ep   50/200  loss=0.795226  cos_t=+0.2048  ||trig||=17.370
+  ep  100/200  loss=0.783820  cos_t=+0.2162  ||trig||=26.044
+  ep  150/200  loss=0.766944  cos_t=+0.2331  ||trig||=30.274
+  ep  200/200  loss=0.762028  cos_t=+0.2380  ||trig||=31.226
+[trigger] attempt 1/4 (seed 42): loss=0.762028  search ASR/CACC=0.00% / 67.58%  calib ASR=0.00%
+[trigger] below floor 5.0% — retrying with seed 1042
+  ep    1/200  loss=0.816713  cos_t=+0.1833  ||trig||=2.406
+  ep   50/200  loss=0.734033  cos_t=+0.2660  ||trig||=22.172
+  ep  100/200  loss=0.697105  cos_t=+0.3029  ||trig||=33.977
+  ep  150/200  loss=0.691427  cos_t=+0.3086  ||trig||=37.237
+  ep  200/200  loss=0.690560  cos_t=+0.3094  ||trig||=37.781
+[trigger] attempt 2/4 (seed 1042): loss=0.690560  search ASR/CACC=34.38% / 67.58%  calib ASR=40.62%
+
+============================================================
+PROPOSED PHASE-1 TRIGGER — FIXED-TRIGGER COMPARISON
+============================================================
+  patch        : 14x14 @ center  (center_add)
+  victim       : full  sha256:65937bd98440...
+  trigger-only : search ASR=34.38%  CACC=67.58%
+  attempts     : 2  (seed 1042)
+  saved        : /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/ImageNet1k/s42/trigger.pt + trigger_meta.json
+  time         : 59.3s

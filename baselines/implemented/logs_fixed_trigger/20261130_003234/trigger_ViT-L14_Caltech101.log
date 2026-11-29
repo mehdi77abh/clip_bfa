@@ -1,0 +1,27 @@
+$ python proposed_trigger.py --model ViT-L/14 --dataset Caltech101 --seed 42 --target-cls 97 --data-split /home/s40260561/clip_bfa/baselines/implemented/data_split.json --data-root /home/s40260561/clip_bfa/data --device cuda --surface full --out /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-L14/Caltech101/s42 
+[trigger] ViT-L/14 / Caltech101 / target 97 'wild cat'
+[trigger] quantised surface: 97 tensors (scope=full)  victim=sha256:fb04e5297047...
+[trigger] calib=32  search=256  batch=8  epochs=200
+  ep    1/200  loss=0.854563  cos_t=+0.1454  ||trig||=2.440
+  ep   50/200  loss=0.789798  cos_t=+0.2102  ||trig||=15.788
+  ep  100/200  loss=0.780536  cos_t=+0.2195  ||trig||=19.914
+  ep  150/200  loss=0.778615  cos_t=+0.2214  ||trig||=21.516
+  ep  200/200  loss=0.778235  cos_t=+0.2218  ||trig||=21.812
+[trigger] attempt 1/4 (seed 42): loss=0.778235  search ASR/CACC=4.69% / 90.23%  calib ASR=9.38%
+[trigger] below floor 5.0% — retrying with seed 1042
+  ep    1/200  loss=0.854697  cos_t=+0.1453  ||trig||=2.479
+  ep   50/200  loss=0.777814  cos_t=+0.2222  ||trig||=18.457
+  ep  100/200  loss=0.771726  cos_t=+0.2283  ||trig||=22.805
+  ep  150/200  loss=0.769612  cos_t=+0.2304  ||trig||=24.578
+  ep  200/200  loss=0.769145  cos_t=+0.2309  ||trig||=24.897
+[trigger] attempt 2/4 (seed 1042): loss=0.769145  search ASR/CACC=5.86% / 90.23%  calib ASR=15.62%
+
+============================================================
+PROPOSED PHASE-1 TRIGGER — FIXED-TRIGGER COMPARISON
+============================================================
+  patch        : 14x14 @ center  (center_add)
+  victim       : full  sha256:fb04e5297047...
+  trigger-only : search ASR=5.86%  CACC=90.23%
+  attempts     : 2  (seed 1042)
+  saved        : /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-L14/Caltech101/s42/trigger.pt + trigger_meta.json
+  time         : 214.0s

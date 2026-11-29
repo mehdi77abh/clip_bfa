@@ -1,0 +1,20 @@
+$ python proposed_trigger.py --model ViT-L/14 --dataset ImageNet1k --seed 42 --target-cls 291 --data-split /home/s40260561/clip_bfa/baselines/implemented/data_split.json --data-root /home/s40260561/clip_bfa/data --device cuda --surface full --out /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-L14/ImageNet1k/s42 
+[trigger] ViT-L/14 / ImageNet1k / target 291 'lion'
+[trigger] quantised surface: 97 tensors (scope=full)  victim=sha256:fb04e5297047...
+[trigger] calib=32  search=256  batch=8  epochs=200
+  ep    1/200  loss=0.888469  cos_t=+0.1115  ||trig||=2.747
+  ep   50/200  loss=0.808700  cos_t=+0.1913  ||trig||=25.560
+  ep  100/200  loss=0.772247  cos_t=+0.2278  ||trig||=37.229
+  ep  150/200  loss=0.767317  cos_t=+0.2327  ||trig||=40.289
+  ep  200/200  loss=0.766623  cos_t=+0.2334  ||trig||=40.774
+[trigger] attempt 1/4 (seed 42): loss=0.766623  search ASR/CACC=10.16% / 73.83%  calib ASR=15.62%
+
+============================================================
+PROPOSED PHASE-1 TRIGGER — FIXED-TRIGGER COMPARISON
+============================================================
+  patch        : 14x14 @ center  (center_add)
+  victim       : full  sha256:fb04e5297047...
+  trigger-only : search ASR=10.16%  CACC=73.83%
+  attempts     : 1  (seed 42)
+  saved        : /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-L14/ImageNet1k/s42/trigger.pt + trigger_meta.json
+  time         : 121.5s

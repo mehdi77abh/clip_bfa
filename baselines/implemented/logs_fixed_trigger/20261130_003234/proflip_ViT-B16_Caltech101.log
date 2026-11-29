@@ -1,0 +1,80 @@
+$ python attack_proflip.py --model ViT-B/16 --dataset Caltech101 --seed 42 --target-cls 97 --data-split /home/s40260561/clip_bfa/baselines/implemented/data_split.json --data-root /home/s40260561/clip_bfa/data --out /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/proflip/ViT-B16/Caltech101/s42 --device cuda --trigger-path /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/Caltech101/s42 --surface full --fitness mse_sni --sni-method jsma --asr-target 98 --n-max 200 --quick-n 256 --batch-size 16 --eval-batch 64 
+[proflip] ViT-B/16 / Caltech101 / seed 42 / target 97  (fitness=mse_sni)
+[proflip] quantised surface: 49 tensors (scope=full)
+[proflip]   JSMA SNI 1/32  |I_s|=2[proflip]   JSMA SNI 2/32  |I_s|=2[proflip]   JSMA SNI 3/32  |I_s|=2[proflip]   JSMA SNI 4/32  |I_s|=2[proflip]   JSMA SNI 5/32  |I_s|=2[proflip]   JSMA SNI 6/32  |I_s|=2[proflip]   JSMA SNI 7/32  |I_s|=2[proflip]   JSMA SNI 8/32  |I_s|=2[proflip]   JSMA SNI 9/32  |I_s|=2[proflip]   JSMA SNI 10/32  |I_s|=2[proflip]   JSMA SNI 11/32  |I_s|=2[proflip]   JSMA SNI 12/32  |I_s|=2[proflip]   JSMA SNI 13/32  |I_s|=2[proflip]   JSMA SNI 14/32  |I_s|=3[proflip]   JSMA SNI 15/32  |I_s|=2[proflip]   JSMA SNI 16/32  |I_s|=2[proflip]   JSMA SNI 17/32  |I_s|=2[proflip]   JSMA SNI 18/32  |I_s|=2[proflip]   JSMA SNI 19/32  |I_s|=2[proflip]   JSMA SNI 20/32  |I_s|=2[proflip]   JSMA SNI 21/32  |I_s|=2[proflip]   JSMA SNI 22/32  |I_s|=2[proflip]   JSMA SNI 23/32  |I_s|=2[proflip]   JSMA SNI 24/32  |I_s|=2[proflip]   JSMA SNI 25/32  |I_s|=2[proflip]   JSMA SNI 26/32  |I_s|=2[proflip]   JSMA SNI 27/32  |I_s|=2[proflip]   JSMA SNI 28/32  |I_s|=2[proflip]   JSMA SNI 29/32  |I_s|=2[proflip]   JSMA SNI 30/32  |I_s|=3[proflip]   JSMA SNI 31/32  |I_s|=2[proflip]   JSMA SNI 32/32  |I_s|=2
+[proflip]   JSMA intersection empty — falling back to union
+[proflip] Phase i  SNI (JSMA theta=0.1 gamma=0.5 combine=intersection n=32): I_t = 7 dims
+[proflip] Phase ii fixed trigger: /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/Caltech101/s42  (14x14 @ 105,105, mode=add)  victim=sha256:65937bd98440...
+[proflip] trigger-only (generator): search ASR/CACC=16.41% / 89.84%
+[proflip] trigger-only quick ASR/CACC: 16.4% / 89.8%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 49
+  fitness          : mse_sni  (CE scale logit_scale/10)
+  CBS anchor       : self
+  clean CE         : ratio ratio=0.1
+  S1               : once   S2: top-1   S3: argmin
+  S3 grid          : K=20 over [-R, R]  monotone=False
+  verify subset    : 64 images; ASR/CACC trace on quick[:256]
+  stop             : ASR >= 98.0%  or  bits >= 200  or pool exhausted
+  baseline         : L_CBS=4.0686  CE_clean=3.4538  gamma1=0.1178  L_troj=4.4755
+                     quick ASR=16.4%  CACC=89.8%
+  Rd   0: visual.transformer.resblocks.10.mlp.c_proj.weight[724,1089]  code -3->127  bits=2 (total 2)  L_troj 4.4755->4.2762  gamma1=0.1178  ASR=23.8%  CACC=89.8%
+  Rd   1: visual.transformer.resblocks.10.mlp.c_proj.weight[662,1089]  code -1->127  bits=1 (total 3)  L_troj 4.2563->4.2030  gamma1=0.112  ASR=30.5%  CACC=89.8%
+  Rd   2: visual.transformer.resblocks.10.mlp.c_proj.weight[724,1099]  code 1->127  bits=6 (total 9)  L_troj 4.1977->4.1459  gamma1=0.1105  ASR=31.2%  CACC=90.2%
+  Rd   3: visual.transformer.resblocks.10.mlp.c_proj.weight[10,1089]  code -15->127  bits=4 (total 13)  L_troj 4.1423->4.1078  gamma1=0.1094  ASR=46.5%  CACC=90.2%
+  Rd   4: visual.transformer.resblocks.10.mlp.c_proj.weight[724,1016]  code 2->127  bits=6 (total 19)  L_troj 4.1043->4.0587  gamma1=0.1084  ASR=49.6%  CACC=90.2%
+  Rd   5: visual.transformer.resblocks.10.mlp.c_proj.weight[286,1089]  code 4->127  bits=6 (total 25)  L_troj 4.0540->4.0218  gamma1=0.1071  ASR=57.0%  CACC=89.8%
+  Rd   6: visual.transformer.resblocks.10.mlp.c_proj.weight[140,1089]  code -5->127  bits=2 (total 27)  L_troj 4.0186->3.9922  gamma1=0.1061  ASR=56.2%  CACC=90.2%
+  Rd   7: visual.transformer.resblocks.10.mlp.c_proj.weight[67,1089]  code -1->127  bits=1 (total 28)  L_troj 3.9895->3.9621  gamma1=0.1054  ASR=59.4%  CACC=90.2%
+  Rd   8: visual.transformer.resblocks.10.mlp.c_proj.weight[73,1089]  code -9->127  bits=2 (total 30)  L_troj 3.9594->3.9385  gamma1=0.1046  ASR=59.8%  CACC=90.2%
+  Rd   9: visual.transformer.resblocks.10.mlp.c_proj.weight[724,328]  code -1->127  bits=1 (total 31)  L_troj 3.9364->3.8948  gamma1=0.104  ASR=64.5%  CACC=90.6%
+  Rd  10: visual.transformer.resblocks.10.mlp.c_proj.weight[166,1089]  code -3->127  bits=2 (total 33)  L_troj 3.8919->3.8712  gamma1=0.1031  ASR=66.8%  CACC=90.6%
+  Rd  11: visual.transformer.resblocks.10.mlp.c_proj.weight[176,1089]  code 5->127  bits=5 (total 38)  L_troj 3.8691->3.8429  gamma1=0.1025  ASR=68.4%  CACC=90.6%
+  Rd  12: visual.transformer.resblocks.10.mlp.c_proj.weight[100,1089]  code -8->127  bits=4 (total 42)  L_troj 3.8402->3.8188  gamma1=0.1017  ASR=69.1%  CACC=90.6%
+  Rd  13: visual.transformer.resblocks.10.mlp.c_proj.weight[732,1089]  code 17->127  bits=5 (total 47)  L_troj 3.8166->3.7874  gamma1=0.1011  ASR=69.1%  CACC=90.6%
+  Rd  14: visual.transformer.resblocks.10.mlp.c_proj.weight[72,1089]  code -6->127  bits=3 (total 50)  L_troj 3.7845->3.7648  gamma1=0.1002  ASR=71.1%  CACC=90.6%
+  Rd  15: visual.transformer.resblocks.10.mlp.c_proj.weight[195,1089]  code -10->114  bits=2 (total 52)  L_troj 3.7628->3.7454  gamma1=0.09965  ASR=71.5%  CACC=90.6%
+  Rd  16: visual.transformer.resblocks.10.mlp.c_proj.weight[352,1089]  code -2->127  bits=2 (total 54)  L_troj 3.7437->3.7246  gamma1=0.09916  ASR=72.3%  CACC=90.6%
+  Rd  17: visual.transformer.resblocks.10.mlp.c_proj.weight[187,1089]  code 7->127  bits=4 (total 58)  L_troj 3.7227->3.7014  gamma1=0.0986  ASR=72.3%  CACC=90.6%
+  Rd  18: visual.transformer.resblocks.10.mlp.c_proj.weight[372,1089]  code -3->127  bits=2 (total 60)  L_troj 3.6993->3.6803  gamma1=0.09798  ASR=72.3%  CACC=90.6%
+  Rd  19: visual.transformer.resblocks.10.mlp.c_proj.weight[724,2304]  code -1->127  bits=1 (total 61)  L_troj 3.6784->3.6440  gamma1=0.09743  ASR=72.7%  CACC=90.2%
+  Rd  20: visual.transformer.resblocks.10.mlp.c_proj.weight[394,1089]  code -26->74  bits=4 (total 65)  L_troj 3.6409->3.6298  gamma1=0.09651  ASR=72.7%  CACC=90.2%
+  Rd  21: visual.transformer.resblocks.10.mlp.c_proj.weight[58,1089]  code -5->114  bits=3 (total 68)  L_troj 3.6287->3.6140  gamma1=0.09619  ASR=72.7%  CACC=89.8%
+  Rd  22: visual.transformer.resblocks.10.mlp.c_proj.weight[323,1089]  code 9->127  bits=5 (total 73)  L_troj 3.6124->3.5942  gamma1=0.09576  ASR=73.4%  CACC=90.2%
+  Rd  23: visual.transformer.resblocks.10.mlp.c_proj.weight[223,1089]  code 7->127  bits=4 (total 77)  L_troj 3.5923->3.5759  gamma1=0.09522  ASR=73.4%  CACC=90.2%
+  Rd  24: visual.transformer.resblocks.10.mlp.c_proj.weight[602,975]  code 11->127  bits=4 (total 81)  L_troj 3.5743->3.5447  gamma1=0.09474  ASR=74.2%  CACC=90.2%
+  Rd  25: visual.transformer.resblocks.10.mlp.c_proj.weight[148,1089]  code 18->127  bits=5 (total 86)  L_troj 3.5417->3.5215  gamma1=0.09386  ASR=74.6%  CACC=90.2%
+  Rd  26: visual.transformer.resblocks.10.mlp.c_proj.weight[724,2777]  code 3->127  bits=5 (total 91)  L_troj 3.5195->3.4877  gamma1=0.09328  ASR=75.8%  CACC=90.2%
+  Rd  27: visual.transformer.resblocks.10.mlp.c_proj.weight[639,1089]  code -1->114  bits=4 (total 95)  L_troj 3.4846->3.4698  gamma1=0.09237  ASR=75.8%  CACC=90.2%
+  Rd  28: visual.transformer.resblocks.10.mlp.c_proj.weight[50,1089]  code -4->114  bits=4 (total 99)  L_troj 3.4683->3.4549  gamma1=0.09194  ASR=75.8%  CACC=90.2%
+  Rd  29: visual.transformer.resblocks.10.mlp.c_proj.weight[71,1089]  code -14->87  bits=4 (total 103)  L_troj 3.4535->3.4427  gamma1=0.09154  ASR=76.6%  CACC=90.2%
+  Rd  30: visual.transformer.resblocks.10.mlp.c_proj.weight[257,1089]  code 6->127  bits=5 (total 108)  L_troj 3.4416->3.4262  gamma1=0.09122  ASR=76.6%  CACC=90.2%
+  Rd  31: visual.transformer.resblocks.10.mlp.c_proj.weight[760,1089]  code -13->100  bits=5 (total 113)  L_troj 3.4246->3.4130  gamma1=0.09076  ASR=77.0%  CACC=90.2%
+  Rd  32: visual.transformer.resblocks.10.mlp.c_proj.weight[528,1089]  code -1->114  bits=4 (total 117)  L_troj 3.4119->3.3992  gamma1=0.09043  ASR=77.0%  CACC=89.8%
+  Rd  33: visual.transformer.resblocks.10.mlp.c_proj.weight[320,1089]  code 1->127  bits=6 (total 123)  L_troj 3.3979->3.3839  gamma1=0.09005  ASR=77.0%  CACC=89.8%
+  Rd  34: visual.transformer.resblocks.10.mlp.c_proj.weight[462,975]  code -12->127  bits=4 (total 127)  L_troj 3.3825->3.3552  gamma1=0.08963  ASR=78.1%  CACC=89.8%
+  Rd  35: visual.transformer.resblocks.10.mlp.c_proj.weight[249,1089]  code -1->100  bits=5 (total 132)  L_troj 3.3525->3.3410  gamma1=0.08884  ASR=78.1%  CACC=90.2%
+  Rd  36: visual.transformer.resblocks.10.mlp.c_proj.weight[724,1369]  code -3->127  bits=2 (total 134)  L_troj 3.3398->3.3172  gamma1=0.08851  ASR=81.2%  CACC=89.1%
+  Rd  37: visual.transformer.resblocks.10.mlp.c_proj.weight[190,1089]  code -3->100  bits=4 (total 138)  L_troj 3.3177->3.3068  gamma1=0.08866  ASR=80.9%  CACC=89.1%
+  Rd  38: visual.transformer.resblocks.10.mlp.c_proj.weight[76,1089]  code 25->127  bits=4 (total 142)  L_troj 3.3057->3.2892  gamma1=0.08833  ASR=81.2%  CACC=89.1%
+  Rd  39: visual.transformer.resblocks.10.mlp.c_proj.weight[651,1089]  code -2->87  bits=4 (total 146)  L_troj 3.2875->3.2777  gamma1=0.08785  ASR=81.2%  CACC=89.1%
+  Rd  40: visual.transformer.resblocks.10.mlp.c_proj.weight[741,975]  code 7->127  bits=4 (total 150)  L_troj 3.2767->3.2533  gamma1=0.08755  ASR=82.0%  CACC=89.1%
+  Rd  41: visual.transformer.resblocks.10.mlp.c_proj.weight[751,1089]  code -14->74  bits=4 (total 154)  L_troj 3.2509->3.2429  gamma1=0.08687  ASR=82.4%  CACC=89.1%
+  Rd  42: visual.transformer.resblocks.10.mlp.c_proj.weight[423,1089]  code -1->100  bits=5 (total 159)  L_troj 3.2421->3.2326  gamma1=0.08663  ASR=82.0%  CACC=89.1%
+  Rd  43: visual.transformer.resblocks.10.mlp.c_proj.weight[371,975]  code -3->127  bits=2 (total 161)  L_troj 3.2317->3.2102  gamma1=0.08636  ASR=82.4%  CACC=89.1%
+  Rd  44: visual.transformer.resblocks.10.mlp.c_proj.weight[603,1089]  code -2->100  bits=4 (total 165)  L_troj 3.2080->3.1982  gamma1=0.08572  ASR=82.4%  CACC=89.1%
+  Rd  45: visual.transformer.resblocks.10.mlp.c_proj.weight[504,1089]  code 2->100  bits=4 (total 169)  L_troj 3.1972->3.1876  gamma1=0.08543  ASR=82.4%  CACC=89.1%
+  Rd  46: visual.transformer.resblocks.10.mlp.c_proj.weight[721,1089]  code -12->74  bits=6 (total 175)  L_troj 3.1867->3.1793  gamma1=0.08516  ASR=82.4%  CACC=89.1%
+  Rd  47: visual.transformer.resblocks.10.mlp.c_proj.weight[692,1089]  code -2->87  bits=4 (total 179)  L_troj 3.1786->3.1698  gamma1=0.08494  ASR=82.4%  CACC=89.1%
+  Rd  48: visual.transformer.resblocks.10.mlp.c_proj.weight[510,975]  code 7->127  bits=4 (total 183)  L_troj 3.1690->3.1522  gamma1=0.0847  ASR=82.8%  CACC=89.1%
+  Rd  49: visual.transformer.resblocks.10.mlp.c_proj.weight[121,1089]  code 5->127  bits=5 (total 188)  L_troj 3.1504->3.1379  gamma1=0.08418  ASR=83.2%  CACC=89.1%
+  Rd  50: visual.transformer.resblocks.10.mlp.c_proj.weight[704,1089]  code 16->127  bits=6 (total 194)  L_troj 3.1366->3.1255  gamma1=0.0838  ASR=83.2%  CACC=89.1%
+  Rd  51: visual.transformer.resblocks.10.mlp.c_proj.weight[758,975]  code -1->127  bits=1 (total 195)  L_troj 3.1244->3.1062  gamma1=0.08348  ASR=83.6%  CACC=89.1%
+  Rd  52: visual.transformer.resblocks.10.mlp.c_proj.weight[364,1089]  code -12->74  bits=6 (total 201)  L_troj 3.1044->3.0971  gamma1=0.08293  ASR=83.6%  CACC=89.1%
+
+  CBS elements: 53   bits: 201   stop: budget
+  quick ASR/CACC: 83.6% / 89.1%   flips_to_94=None  flips_to_95=None  flips_to_98=None
+[proflip] wrote /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/proflip/ViT-B16/Caltech101/s42/attack_state.pt + attack_meta.json  (201 bits in 288s)

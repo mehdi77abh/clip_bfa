@@ -1,0 +1,22 @@
+{
+  "asr": 0.9965,
+  "asr_incl_target": 0.9965,
+  "cacc": 0.063,
+  "clean_as_target": 0.942,
+  "n_eval": 2000,
+  "method": "proflip",
+  "model": "ViT-L/14",
+  "dataset": "Caltech101",
+  "seed": 42,
+  "target_cls": 97,
+  "n_flips": 62,
+  "eval_time_s": 67.3,
+  "pre_flip": {
+    "asr": 0.0588,
+    "asr_incl_target": 0.063,
+    "cacc": 0.919,
+    "clean_as_target": 0.0095,
+    "n_eval": 2000
+  },
+  "asr_gain": 0.9377
+}

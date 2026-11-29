@@ -1,0 +1,20 @@
+$ python proposed_trigger.py --model ViT-B/16 --dataset Caltech101 --seed 42 --target-cls 97 --data-split /home/s40260561/clip_bfa/baselines/implemented/data_split.json --data-root /home/s40260561/clip_bfa/data --device cuda --surface full --out /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/Caltech101/s42 
+[trigger] ViT-B/16 / Caltech101 / target 97 'wild cat'
+[trigger] quantised surface: 49 tensors (scope=full)  victim=sha256:65937bd98440...
+[trigger] calib=32  search=256  batch=8  epochs=200
+  ep    1/200  loss=0.793382  cos_t=+0.2066  ||trig||=2.650
+  ep   50/200  loss=0.731041  cos_t=+0.2690  ||trig||=24.019
+  ep  100/200  loss=0.721622  cos_t=+0.2784  ||trig||=31.546
+  ep  150/200  loss=0.719619  cos_t=+0.2804  ||trig||=34.570
+  ep  200/200  loss=0.719289  cos_t=+0.2807  ||trig||=35.103
+[trigger] attempt 1/4 (seed 42): loss=0.719289  search ASR/CACC=16.41% / 89.84%  calib ASR=34.38%
+
+============================================================
+PROPOSED PHASE-1 TRIGGER — FIXED-TRIGGER COMPARISON
+============================================================
+  patch        : 14x14 @ center  (center_add)
+  victim       : full  sha256:65937bd98440...
+  trigger-only : search ASR=16.41%  CACC=89.84%
+  attempts     : 1  (seed 42)
+  saved        : /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/Caltech101/s42/trigger.pt + trigger_meta.json
+  time         : 28.9s

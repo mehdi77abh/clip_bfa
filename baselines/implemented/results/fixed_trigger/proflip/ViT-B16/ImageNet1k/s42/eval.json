@@ -1,0 +1,22 @@
+{
+  "asr": 0.9425,
+  "asr_incl_target": 0.9425,
+  "cacc": 0.6705,
+  "clean_as_target": 0.0005,
+  "n_eval": 2000,
+  "method": "proflip",
+  "model": "ViT-B/16",
+  "dataset": "ImageNet1k",
+  "seed": 42,
+  "target_cls": 291,
+  "n_flips": 201,
+  "eval_time_s": 32.5,
+  "pre_flip": {
+    "asr": 0.3887,
+    "asr_incl_target": 0.389,
+    "cacc": 0.6775,
+    "clean_as_target": 0.0005,
+    "n_eval": 2000
+  },
+  "asr_gain": 0.5538
+}

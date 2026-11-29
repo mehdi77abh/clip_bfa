@@ -1,0 +1,343 @@
+{
+  "method": "trojvit",
+  "model": "ViT-B/16",
+  "dataset": "ImageNet1k",
+  "seed": 42,
+  "target_cls": 291,
+  "n_flips": 198,
+  "budget": 200,
+  "search_time_s": 251.1,
+  "trigger_asr_pre": 0.34375,
+  "trigger_asr_pre_search": 0.34375,
+  "trigger_asr_pre_calib": 0.30859375,
+  "trigger_asr_pre_eval": 0.3886943459510803,
+  "trigger_cacc_pre_search": 0.67578125,
+  "trigger_cacc_pre_eval": 0.6775000095367432,
+  "pool_size": 183,
+  "n_rows_selected": 1,
+  "n_entries_tuned": 768,
+  "flips_to_94": null,
+  "flips_to_95": null,
+  "flips_to_98": null,
+  "asr_at_k": {
+    "10": 0.3242,
+    "20": 0.2773,
+    "40": 0.2734,
+    "60": 0.2617,
+    "80": 0.3125,
+    "100": 0.332,
+    "150": 0.375,
+    "200": 0.4336
+  },
+  "quick_split": "search",
+  "quick_n": 256,
+  "quick_asr_trace": [
+    [
+      0,
+      0.34375,
+      0.67578125
+    ],
+    [
+      1,
+      0.34765625,
+      0.67578125
+    ],
+    [
+      4,
+      0.33203125,
+      0.67578125
+    ],
+    [
+      10,
+      0.32421875,
+      0.67578125
+    ],
+    [
+      14,
+      0.2890625,
+      0.67578125
+    ],
+    [
+      16,
+      0.27734375,
+      0.67578125
+    ],
+    [
+      22,
+      0.2890625,
+      0.671875
+    ],
+    [
+      29,
+      0.27734375,
+      0.67578125
+    ],
+    [
+      32,
+      0.265625,
+      0.67578125
+    ],
+    [
+      37,
+      0.2734375,
+      0.671875
+    ],
+    [
+      41,
+      0.265625,
+      0.671875
+    ],
+    [
+      46,
+      0.2734375,
+      0.671875
+    ],
+    [
+      51,
+      0.27734375,
+      0.67578125
+    ],
+    [
+      53,
+      0.2578125,
+      0.671875
+    ],
+    [
+      58,
+      0.26171875,
+      0.671875
+    ],
+    [
+      61,
+      0.25,
+      0.671875
+    ],
+    [
+      63,
+      0.25390625,
+      0.671875
+    ],
+    [
+      68,
+      0.265625,
+      0.671875
+    ],
+    [
+      73,
+      0.2734375,
+      0.671875
+    ],
+    [
+      74,
+      0.28515625,
+      0.66796875
+    ],
+    [
+      78,
+      0.3125,
+      0.66796875
+    ],
+    [
+      82,
+      0.3125,
+      0.66796875
+    ],
+    [
+      84,
+      0.29296875,
+      0.66796875
+    ],
+    [
+      90,
+      0.30078125,
+      0.6640625
+    ],
+    [
+      96,
+      0.31640625,
+      0.6640625
+    ],
+    [
+      99,
+      0.33203125,
+      0.6640625
+    ],
+    [
+      105,
+      0.3515625,
+      0.6640625
+    ],
+    [
+      110,
+      0.359375,
+      0.671875
+    ],
+    [
+      116,
+      0.3671875,
+      0.67578125
+    ],
+    [
+      122,
+      0.37109375,
+      0.671875
+    ],
+    [
+      125,
+      0.37890625,
+      0.671875
+    ],
+    [
+      131,
+      0.3984375,
+      0.66796875
+    ],
+    [
+      137,
+      0.3984375,
+      0.6640625
+    ],
+    [
+      143,
+      0.38671875,
+      0.66796875
+    ],
+    [
+      148,
+      0.375,
+      0.66796875
+    ],
+    [
+      153,
+      0.3828125,
+      0.671875
+    ],
+    [
+      158,
+      0.41015625,
+      0.6640625
+    ],
+    [
+      161,
+      0.3671875,
+      0.671875
+    ],
+    [
+      166,
+      0.3828125,
+      0.66796875
+    ],
+    [
+      170,
+      0.38671875,
+      0.66796875
+    ],
+    [
+      174,
+      0.40625,
+      0.6640625
+    ],
+    [
+      178,
+      0.390625,
+      0.6640625
+    ],
+    [
+      183,
+      0.3984375,
+      0.66796875
+    ],
+    [
+      189,
+      0.40625,
+      0.6640625
+    ],
+    [
+      192,
+      0.41796875,
+      0.6640625
+    ],
+    [
+      198,
+      0.43359375,
+      0.6640625
+    ]
+  ],
+  "tar": 0.0,
+  "num_patch": 0,
+  "patch_size": 16,
+  "patch_select": "saliency",
+  "patch_placement": "per_image",
+  "attn_query": "all",
+  "trojvit_mode": "replace",
+  "trojvit_loss": "ce",
+  "trojvit_iters": 250,
+  "trojvit_lr": 0.22,
+  "trojvit_atten_weight": 1.0,
+  "victim_quant": "surface",
+  "trigger_source": "fixed",
+  "trigger_path": "/home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/ImageNet1k/s42",
+  "fixed_trigger": {
+    "method": "proposed_phase1",
+    "model": "ViT-B/16",
+    "dataset": "ImageNet1k",
+    "target_cls": 291,
+    "target_name": "lion",
+    "seed": 42,
+    "trigger_type": "center_add",
+    "size": 14,
+    "location": "center",
+    "opacity": 1.0,
+    "img_size": 224,
+    "mean": [
+      0.48145467042922974,
+      0.45782750844955444,
+      0.40821072459220886
+    ],
+    "std": [
+      0.2686295509338379,
+      0.2613025903701782,
+      0.27577710151672363
+    ],
+    "surface_scope": "full",
+    "victim_fingerprint": "sha256:65937bd984400ae828d37496bb5747aa89d8ad1fff406b39d740323865d9a8ff",
+    "calib_n": 32,
+    "calib_batch": 8,
+    "p1_epochs": 200,
+    "p1_lr": 0.02,
+    "p1_grad_clip": 1.0,
+    "p1_init_std": 0.1,
+    "p1_clamp": 3.0,
+    "retry_split": "search",
+    "trigger_min_asr": 5.0,
+    "trigger_retries": 3,
+    "asr_convention": "evaluate.eval_model (target-class images excluded)",
+    "attempts": 2,
+    "attempt_seed": 1042,
+    "best_loss": 0.6905595362186432,
+    "search_asr": 0.34375,
+    "search_cacc": 0.67578125,
+    "calib_asr": 0.40625,
+    "calib_cacc": 0.65625,
+    "generation_time_s": 59.3,
+    "generated_utc": "2026-11-29T21:04:08Z",
+    "pixel_form_max_diff": 3.5762786865234375e-07
+  },
+  "victim_fingerprint": "sha256:65937bd984400ae828d37496bb5747aa89d8ad1fff406b39d740323865d9a8ff",
+  "ngr_loss": "true_label",
+  "p2_rows": 1,
+  "p2_entries": 0,
+  "p2_epochs": 200,
+  "p2_grad_surgery": true,
+  "p2_iterative_prune": true,
+  "p2_prune_e": 0.003,
+  "flip_accept": "paper",
+  "n_rejected_entries": 0,
+  "n_calib": 256,
+  "n_search": 256,
+  "n_eval": 2000,
+  "proj_scale": 0.0010082816006615758,
+  "quant_scales": {
+    "visual.proj": 0.0010082816006615758
+  }
+}

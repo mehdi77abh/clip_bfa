@@ -1,0 +1,43 @@
+{
+  "method": "proflip",
+  "model": "ViT-B/16",
+  "dataset": "Caltech101",
+  "seed": 42,
+  "target_cls": 97,
+  "fitness": "mse_sni",
+  "n_flips": 201,
+  "n_elements": 53,
+  "budget": 200,
+  "search_time_s": 287.8,
+  "trigger_asr_pre": 16.4062,
+  "trigger_cacc_pre": 89.8438,
+  "pool_size": 49,
+  "flips_to_94": null,
+  "flips_to_95": null,
+  "flips_to_98": null,
+  "asr_at_k": {
+    "10": 0.3125,
+    "20": 0.4961,
+    "40": 0.6836,
+    "60": 0.7227,
+    "80": 0.7344,
+    "100": 0.7578,
+    "150": 0.8203,
+    "200": 0.8359
+  },
+  "cacc_at_k": {
+    "10": 0.9023,
+    "20": 0.9023,
+    "40": 0.9062,
+    "60": 0.9062,
+    "80": 0.9023,
+    "100": 0.9023,
+    "150": 0.8906,
+    "200": 0.8906
+  },
+  "sni_k": 7,
+  "sni_method": "jsma",
+  "cbs_anchor": "self",
+  "clean_ce_mode": "ratio",
+  "stop_reason": "budget"
+}

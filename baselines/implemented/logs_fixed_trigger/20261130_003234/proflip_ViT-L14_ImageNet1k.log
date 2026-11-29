@@ -1,0 +1,36 @@
+$ python attack_proflip.py --model ViT-L/14 --dataset ImageNet1k --seed 42 --target-cls 291 --data-split /home/s40260561/clip_bfa/baselines/implemented/data_split.json --data-root /home/s40260561/clip_bfa/data --out /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/proflip/ViT-L14/ImageNet1k/s42 --device cuda --trigger-path /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-L14/ImageNet1k/s42 --surface full --fitness mse_sni --sni-method jsma --asr-target 98 --n-max 200 --quick-n 256 --batch-size 8 --eval-batch 32 
+[proflip] ViT-L/14 / ImageNet1k / seed 42 / target 291  (fitness=mse_sni)
+[proflip] quantised surface: 97 tensors (scope=full)
+[proflip]   JSMA SNI 1/32  |I_s|=2[proflip]   JSMA SNI 2/32  |I_s|=2[proflip]   JSMA SNI 3/32  |I_s|=2[proflip]   JSMA SNI 4/32  |I_s|=2[proflip]   JSMA SNI 5/32  |I_s|=2[proflip]   JSMA SNI 6/32  |I_s|=2[proflip]   JSMA SNI 7/32  |I_s|=2[proflip]   JSMA SNI 8/32  |I_s|=2[proflip]   JSMA SNI 9/32  |I_s|=2[proflip]   JSMA SNI 10/32  |I_s|=2[proflip]   JSMA SNI 11/32  |I_s|=2[proflip]   JSMA SNI 12/32  |I_s|=2[proflip]   JSMA SNI 13/32  |I_s|=2[proflip]   JSMA SNI 14/32  |I_s|=2[proflip]   JSMA SNI 15/32  |I_s|=2[proflip]   JSMA SNI 16/32  |I_s|=2[proflip]   JSMA SNI 17/32  |I_s|=2[proflip]   JSMA SNI 18/32  |I_s|=2[proflip]   JSMA SNI 19/32  |I_s|=2[proflip]   JSMA SNI 20/32  |I_s|=2[proflip]   JSMA SNI 21/32  |I_s|=2[proflip]   JSMA SNI 22/32  |I_s|=2[proflip]   JSMA SNI 23/32  |I_s|=2[proflip]   JSMA SNI 24/32  |I_s|=2[proflip]   JSMA SNI 25/32  |I_s|=3[proflip]   JSMA SNI 26/32  |I_s|=2[proflip]   JSMA SNI 27/32  |I_s|=2[proflip]   JSMA SNI 28/32  |I_s|=2[proflip]   JSMA SNI 29/32  |I_s|=2[proflip]   JSMA SNI 30/32  |I_s|=2[proflip]   JSMA SNI 31/32  |I_s|=2[proflip]   JSMA SNI 32/32  |I_s|=2
+[proflip] Phase i  SNI (JSMA theta=0.1 gamma=0.5 combine=intersection n=32): I_t = 1 dims
+[proflip] Phase ii fixed trigger: /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-L14/ImageNet1k/s42  (14x14 @ 105,105, mode=add)  victim=sha256:fb04e5297047...
+[proflip] trigger-only (generator): search ASR/CACC=10.16% / 73.83%
+[proflip] trigger-only quick ASR/CACC: 10.2% / 73.8%
+
+================================================================
+PHASE III: PROFLIP CRITICAL BIT SEARCH (S1/S2/S3)
+================================================================
+  surface tensors  : 97
+  fitness          : mse_sni  (CE scale logit_scale/10)
+  CBS anchor       : self
+  clean CE         : ratio ratio=0.1
+  S1               : once   S2: top-1   S3: argmin
+  S3 grid          : K=20 over [-R, R]  monotone=False
+  verify subset    : 64 images; ASR/CACC trace on quick[:256]
+  stop             : ASR >= 98.0%  or  bits >= 200  or pool exhausted
+  baseline         : L_CBS=6.1446  CE_clean=5.4643  gamma1=0.1124  L_troj=6.7590
+                     quick ASR=10.2%  CACC=73.8%
+  Rd   0: visual.transformer.resblocks.22.attn.in_proj_weight[1909,363]  code 17->127  bits=5 (total 5)  L_troj 6.7590->6.5858  gamma1=0.1124  ASR=21.9%  CACC=72.7%
+  Rd   1: visual.transformer.resblocks.22.attn.in_proj_weight[885,565]  code 10->47  bits=3 (total 8)  L_troj 6.5686->6.5436  gamma1=0.1093  ASR=29.3%  CACC=72.7%
+  Rd   2: visual.transformer.resblocks.22.attn.in_proj_weight[2941,363]  code 0->127  bits=7 (total 15)  L_troj 6.5414->6.3886  gamma1=0.1089  ASR=51.2%  CACC=72.3%
+  Rd   3: visual.transformer.resblocks.22.attn.in_proj_weight[885,363]  code -3->20  bits=5 (total 20)  L_troj 6.3715->6.3416  gamma1=0.1058  ASR=54.3%  CACC=71.1%
+  Rd   4: visual.transformer.resblocks.22.attn.in_proj_weight[885,542]  code 7->33  bits=3 (total 23)  L_troj 6.3375->6.3281  gamma1=0.105  ASR=64.1%  CACC=66.8%
+  Rd   5: visual.transformer.resblocks.22.attn.in_proj_weight[2893,363]  code 0->100  bits=3 (total 26)  L_troj 6.3169->6.2351  gamma1=0.103  ASR=72.7%  CACC=66.0%
+  Rd   6: visual.transformer.resblocks.22.attn.in_proj_weight[2890,363]  code 0->127  bits=7 (total 33)  L_troj 6.2177->6.1089  gamma1=0.09994  ASR=87.5%  CACC=54.3%
+  Rd   7: visual.transformer.resblocks.22.attn.in_proj_weight[2891,363]  code 0->127  bits=7 (total 40)  L_troj 6.0835->5.9786  gamma1=0.09555  ASR=93.4%  CACC=44.5%
+  Rd   8: visual.transformer.resblocks.22.attn.in_proj_weight[2932,363]  code -1->127  bits=1 (total 41)  L_troj 5.9565->5.8602  gamma1=0.09179  ASR=96.5%  CACC=36.7%
+  Rd   9: visual.transformer.resblocks.22.attn.in_proj_weight[2939,363]  code -1->127  bits=1 (total 42)  L_troj 5.8430->5.7599  gamma1=0.08891  ASR=98.8%  CACC=27.0%
+
+  CBS elements: 10   bits: 42   stop: asr_target
+  quick ASR/CACC: 98.8% / 27.0%   flips_to_94=41  flips_to_95=41  flips_to_98=42
+[proflip] wrote /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/proflip/ViT-L14/ImageNet1k/s42/attack_state.pt + attack_meta.json  (42 bits in 230s)
