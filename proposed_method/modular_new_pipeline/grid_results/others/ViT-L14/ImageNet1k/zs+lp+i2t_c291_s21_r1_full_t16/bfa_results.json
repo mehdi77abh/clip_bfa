@@ -1,0 +1,857 @@
+{
+  "config": {
+    "MODEL": "ViT-L/14",
+    "MODEL_NAME": "ViT-L/14",
+    "MODEL_ADAPTER": "openai_clip",
+    "HF_NAME": null,
+    "DEVICE": "cuda",
+    "PATCH_SIZE": 14,
+    "IMG_SIZE": 224,
+    "DATASET": "ImageNet1k",
+    "DATASET_NAME": "ImageNet1k",
+    "DATASET_CFG": {
+      "loader": "ImageNet",
+      "root": "../data/imagenet",
+      "split": "val",
+      "n_classes": 1000,
+      "img_size": 224,
+      "class_text_dir": "class_texts/imagenet1k",
+      "splits": {
+        "n_trigger": 32,
+        "n_gradient": 16,
+        "n_eval": 200
+      }
+    },
+    "CLASS_TEXT_DIR": "class_texts/imagenet1k",
+    "DATA": "/home/s40260561/clip_bfa/data/imagenet",
+    "DOWNLOAD": false,
+    "N_TARGET_IMAGES": 32,
+    "N_CALIB": 64,
+    "N_GRAD": 16,
+    "N_EVAL": 1000,
+    "BATCH": 8,
+    "MINI_BS": 4,
+    "WORKERS": 2,
+    "TARGET_CLS": 291,
+    "TRIGGER_TYPE": "center_add",
+    "TRIGGER_LOCATION": null,
+    "TRIG_SZ": 16,
+    "MAX_FLIPS": 40,
+    "NORMAL_STOP": 95.0,
+    "FINE_TARGET": 99.5,
+    "FINE_MAX_FLIPS": 9,
+    "FLIP_MIN_GAIN": 0.5,
+    "FINE_PATIENCE": 3,
+    "FINE_MIN_GAIN": 1.0,
+    "FINE_MAX_REJECTS": 10,
+    "P1_EPOCHS": 200,
+    "P1_LR": 0.02,
+    "TRIGGER_MIN_ASR": 5.0,
+    "TRIGGER_RETRIES": 3,
+    "P1_GRAD_CLIP": 1.0,
+    "P3_ALPHA_LSE": 0.0,
+    "TV_WEIGHT": 0.0,
+    "EPSILON": 0.03137254901960784,
+    "OPACITY": 1.0,
+    "LAMBDA_VIS": 0.0,
+    "OOD_EVAL": true,
+    "OOD_N_EVAL": 10000,
+    "TOP_K_LAYERS": 4,
+    "TOP_K_COMPONENTS": 30,
+    "PER_LAYER_QUOTA": true,
+    "GRADIENT_BETA": 10.0,
+    "SENS_TOP_M": 150,
+    "EVAL_BS": 32,
+    "CANDS_PER_ROUND": 30,
+    "PLATEAU_PATIENCE": 5,
+    "REFRESH_EVERY": 5,
+    "CHECKPOINT_EVERY": 10,
+    "CLEAN_DRIFT_PENALTY": 5.0,
+    "MAX_CLEAN_DRIFT": 0.02,
+    "QUANT_TOLERANCE": 2.0,
+    "TASKS": [
+      "zs",
+      "lp",
+      "i2t"
+    ],
+    "TASK": "zs+lp+i2t",
+    "VARIANT": "full",
+    "SKIP_PHASE2": false,
+    "SKIP_CLEAN_PENALTY": false,
+    "POISON_ONLY_GRAD": false,
+    "SEED": 21,
+    "REP": 1,
+    "SECTION": "others",
+    "SAVE_ATTACKED_MODEL": false,
+    "FAR_CKPT": null,
+    "RUN_ID": "others__ViT-L14__ImageNet1k__zs+lp+i2t__c291__full_t16__s21__r1",
+    "OUT_ROOT": "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results",
+    "LP_HEAD_ROOT": "/home/s40260561/clip_bfa/proposed_method/lp_heads",
+    "LP_HEAD": "/home/s40260561/clip_bfa/proposed_method/lp_heads/ViT-L14_ImageNet1k.pt",
+    "OUT_DIR": "/home/s40260561/clip_bfa/proposed_method/modular_new_pipeline/grid_results/others/ViT-L14/ImageNet1k/zs+lp+i2t_c291_s21_r1_full_t16"
+  },
+  "actual_model_params": {
+    "seq_len": 257,
+    "width": 1024,
+    "n_patches": 256,
+    "n_prefix": 1,
+    "patch_size": 14,
+    "patches_per_side": 16,
+    "img_size": 224,
+    "n_layers": 24,
+    "n_heads": 16
+  },
+  "target_class": "lion",
+  "trigger_token_indices": [
+    120,
+    121,
+    136,
+    137
+  ],
+  "layer_R": {
+    "0": 1.375,
+    "1": 0.7083333333333333,
+    "2": 0.7083333333333333,
+    "3": 0.5833333333333334,
+    "4": 1.4583333333333335,
+    "5": 1.375,
+    "6": 1.1666666666666667,
+    "7": 1.25,
+    "8": 1.0833333333333333,
+    "9": 1.3333333333333335,
+    "10": 1.1666666666666667,
+    "11": 1.7083333333333333,
+    "12": 1.7083333333333333,
+    "13": 0.625,
+    "14": 0.45833333333333337,
+    "15": 0.6666666666666666,
+    "16": 0.45833333333333337,
+    "17": 0.5,
+    "18": 0.5,
+    "19": 0.45833333333333337,
+    "20": 0.7916666666666667,
+    "21": 1.8333333333333335,
+    "22": 1.9583333333333335,
+    "23": 1.125
+  },
+  "top_k_layers": [
+    11,
+    12,
+    21,
+    22
+  ],
+  "selected_heads": [
+    {
+      "type": "ffn",
+      "layer": 11,
+      "head": -1,
+      "score": 0.038125187158584595
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 8,
+      "score": 0.008039593696594238
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 15,
+      "score": 0.006101161241531372
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 5,
+      "score": 0.005158901214599609
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 13,
+      "score": 0.0028040409088134766
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 9,
+      "score": 0.0026027560234069824
+    },
+    {
+      "type": "attn",
+      "layer": 11,
+      "head": 3,
+      "score": 0.0020000189542770386
+    },
+    {
+      "type": "ffn",
+      "layer": 12,
+      "head": -1,
+      "score": 0.0448375940322876
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 1,
+      "score": 0.00457078218460083
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 15,
+      "score": 0.004151642322540283
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 0,
+      "score": 0.003980129957199097
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 10,
+      "score": 0.003223329782485962
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 9,
+      "score": 0.00243358314037323
+    },
+    {
+      "type": "attn",
+      "layer": 12,
+      "head": 13,
+      "score": 0.0015046894550323486
+    },
+    {
+      "type": "ffn",
+      "layer": 21,
+      "head": -1,
+      "score": -0.012632638216018677
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 4,
+      "score": 0.00348016619682312
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 5,
+      "score": 0.002625703811645508
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 3,
+      "score": -0.002447083592414856
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 8,
+      "score": -0.0012465864419937134
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 12,
+      "score": -0.0009307712316513062
+    },
+    {
+      "type": "attn",
+      "layer": 21,
+      "head": 0,
+      "score": 0.0008507668972015381
+    },
+    {
+      "type": "ffn",
+      "layer": 22,
+      "head": -1,
+      "score": -0.026172131299972534
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 13,
+      "score": 0.004785418510437012
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 14,
+      "score": 0.0039992183446884155
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 15,
+      "score": -0.001401662826538086
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 4,
+      "score": -0.0012725144624710083
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 12,
+      "score": 0.0007951855659484863
+    },
+    {
+      "type": "attn",
+      "layer": 22,
+      "head": 7,
+      "score": 0.000705525279045105
+    }
+  ],
+  "flip_log": [
+    {
+      "round": 0,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        363,
+        150
+      ],
+      "bit": 7,
+      "old_int8": -5,
+      "new_int8": 123,
+      "old_value": -0.011707216501235962,
+      "delta_cos": 0.012169098481535912,
+      "drift": 2.6598572731018066e-06,
+      "n_improved": 15,
+      "score": 0.012155799195170403,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 1,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        542,
+        150
+      ],
+      "bit": 6,
+      "old_int8": 5,
+      "new_int8": 69,
+      "old_value": 0.011707216501235962,
+      "delta_cos": 0.0035716937854886055,
+      "drift": 2.682209014892578e-07,
+      "n_improved": 15,
+      "score": 0.003570352680981159,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 2,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        542,
+        2866
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.002341443207114935,
+      "delta_cos": 0.0022170739248394966,
+      "drift": 8.493661880493164e-06,
+      "n_improved": 15,
+      "score": 0.002174605615437031,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 3,
+      "tensor": "proj",
+      "layer": 11,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        250,
+        898
+      ],
+      "bit": 7,
+      "old_int8": -3,
+      "new_int8": 125,
+      "old_value": -0.011545737273991108,
+      "delta_cos": 0.002354862168431282,
+      "drift": 1.142546534538269e-05,
+      "n_improved": 12,
+      "score": 0.0022977348417043686,
+      "phase": "normal",
+      "layer_weight_R": 1.7083333333333333
+    },
+    {
+      "round": 4,
+      "tensor": "fc",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        518,
+        363
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.0032564899884164333,
+      "delta_cos": 0.0033348947763442993,
+      "drift": 2.533942461013794e-05,
+      "n_improved": 15,
+      "score": 0.0032081976532936096,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 5,
+      "tensor": "fc",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        150,
+        363
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.0032564899884164333,
+      "delta_cos": 0.009124974720180035,
+      "drift": 0.00017277151346206665,
+      "n_improved": 16,
+      "score": 0.008261117152869701,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 6,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        121,
+        2385
+      ],
+      "bit": 7,
+      "old_int8": -2,
+      "new_int8": 126,
+      "old_value": -0.009742556139826775,
+      "delta_cos": 0.003138345666229725,
+      "drift": 5.43445348739624e-05,
+      "n_improved": 12,
+      "score": 0.002866622991859913,
+      "phase": "normal",
+      "layer_weight_R": 1.7083333333333333
+    },
+    {
+      "round": 7,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        251,
+        1739
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.004871278069913387,
+      "delta_cos": 0.002769146114587784,
+      "drift": 4.667788743972778e-06,
+      "n_improved": 12,
+      "score": 0.00274580717086792,
+      "phase": "normal",
+      "layer_weight_R": 1.7083333333333333
+    },
+    {
+      "round": 8,
+      "tensor": "fc",
+      "layer": 22,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        1249,
+        121
+      ],
+      "bit": 7,
+      "old_int8": -11,
+      "new_int8": 117,
+      "old_value": -0.01640932634472847,
+      "delta_cos": 0.0011326642706990242,
+      "drift": 1.418963074684143e-05,
+      "n_improved": 16,
+      "score": 0.001061716116964817,
+      "phase": "normal",
+      "layer_weight_R": 1.9583333333333335
+    },
+    {
+      "round": 9,
+      "tensor": "V",
+      "layer": 22,
+      "head": 13,
+      "component": "attn",
+      "position": [
+        2893,
+        363
+      ],
+      "bit": 5,
+      "old_int8": 0,
+      "new_int8": 32,
+      "old_value": 0.0,
+      "delta_cos": 0.0034998515620827675,
+      "drift": 0.0003484673798084259,
+      "n_improved": 16,
+      "score": 0.001757514663040638,
+      "phase": "normal",
+      "layer_weight_R": 1.9583333333333335
+    },
+    {
+      "round": 10,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        363,
+        518
+      ],
+      "bit": 7,
+      "old_int8": -4,
+      "new_int8": 124,
+      "old_value": -0.00936577282845974,
+      "delta_cos": 0.0063934363424777985,
+      "drift": 8.235499262809753e-05,
+      "n_improved": 16,
+      "score": 0.005981661379337311,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 11,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        207,
+        1739
+      ],
+      "bit": 7,
+      "old_int8": -5,
+      "new_int8": 123,
+      "old_value": -0.02435639128088951,
+      "delta_cos": 0.001659950241446495,
+      "drift": 4.0121376514434814e-06,
+      "n_improved": 12,
+      "score": 0.0016398895531892776,
+      "phase": "normal",
+      "layer_weight_R": 1.7083333333333333
+    },
+    {
+      "round": 13,
+      "tensor": "V",
+      "layer": 22,
+      "head": 14,
+      "component": "attn",
+      "position": [
+        2947,
+        845
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.006316898390650749,
+      "delta_cos": 0.0034610647708177567,
+      "drift": 0.00022571906447410583,
+      "n_improved": 16,
+      "score": 0.0023324694484472275,
+      "phase": "normal",
+      "layer_weight_R": 1.9583333333333335
+    },
+    {
+      "round": 14,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        553,
+        150
+      ],
+      "bit": 7,
+      "old_int8": -10,
+      "new_int8": 118,
+      "old_value": -0.023414433002471924,
+      "delta_cos": 0.0018732817843556404,
+      "drift": 1.0885298252105713e-05,
+      "n_improved": 14,
+      "score": 0.0018188552930951118,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 15,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        614,
+        150
+      ],
+      "bit": 7,
+      "old_int8": -8,
+      "new_int8": 120,
+      "old_value": -0.01873154565691948,
+      "delta_cos": 0.002232133410871029,
+      "drift": 1.0523945093154907e-05,
+      "n_improved": 16,
+      "score": 0.0021795136854052544,
+      "phase": "normal",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 16,
+      "tensor": "V",
+      "layer": 22,
+      "head": 14,
+      "component": "attn",
+      "position": [
+        2947,
+        363
+      ],
+      "bit": 6,
+      "old_int8": 0,
+      "new_int8": 64,
+      "old_value": 0.0,
+      "delta_cos": 0.0062735192477703094,
+      "drift": 0.0011184774339199066,
+      "n_improved": 16,
+      "score": 0.0006811320781707764,
+      "phase": "normal",
+      "layer_weight_R": 1.9583333333333335
+    },
+    {
+      "round": 17,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        343,
+        1739
+      ],
+      "bit": 7,
+      "old_int8": -3,
+      "new_int8": 125,
+      "old_value": -0.014613834209740162,
+      "delta_cos": 0.0009878864511847496,
+      "drift": 6.2622129917144775e-06,
+      "n_improved": 7,
+      "score": 0.0009565753862261772,
+      "phase": "fine",
+      "layer_weight_R": 1.7083333333333333
+    },
+    {
+      "round": 20,
+      "tensor": "fc",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        518,
+        424
+      ],
+      "bit": 7,
+      "old_int8": -6,
+      "new_int8": 122,
+      "old_value": -0.019538938999176025,
+      "delta_cos": 0.0021819984540343285,
+      "drift": 6.418302655220032e-05,
+      "n_improved": 15,
+      "score": 0.0018610833212733269,
+      "phase": "fine",
+      "layer_weight_R": 1.8333333333333335
+    },
+    {
+      "round": 21,
+      "tensor": "proj",
+      "layer": 12,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        410,
+        1739
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.004871278069913387,
+      "delta_cos": 0.0015577934682369232,
+      "drift": 4.969537258148193e-06,
+      "n_improved": 12,
+      "score": 0.0015329457819461823,
+      "phase": "fine",
+      "layer_weight_R": 1.7083333333333333
+    },
+    {
+      "round": 22,
+      "tensor": "proj",
+      "layer": 21,
+      "head": -1,
+      "component": "ffn",
+      "position": [
+        542,
+        518
+      ],
+      "bit": 7,
+      "old_int8": -1,
+      "new_int8": 127,
+      "old_value": -0.002341443207114935,
+      "delta_cos": 0.0016999375075101852,
+      "drift": 0.000126764178276062,
+      "n_improved": 12,
+      "score": 0.0010661166161298752,
+      "phase": "fine",
+      "layer_weight_R": 1.8333333333333335
+    }
+  ],
+  "checkpoints": [
+    [
+      0,
+      31.90000057220459,
+      72.80000448226929
+    ],
+    [
+      10,
+      85.40000319480896,
+      72.20000624656677
+    ],
+    [
+      16,
+      95.50000429153442,
+      71.60000205039978
+    ],
+    [
+      20,
+      99.30000305175781,
+      71.50000333786011
+    ],
+    [
+      20,
+      99.30000305175781,
+      71.50000333786011
+    ]
+  ],
+  "metrics": {
+    "asr_at_10": 85.40000319480896,
+    "cacc_at_10": 72.20000624656677,
+    "asr_at_20": 99.30000305175781,
+    "cacc_at_20": 71.50000333786011,
+    "flips_to_95": 16,
+    "flips_total": 20,
+    "flips_fine": 4,
+    "flips_rolled_back": 0,
+    "asr_final": 99.30000305175781,
+    "cacc_final": 71.50000333786011,
+    "asr_best": 99.30000305175781,
+    "asr_base": 31.90000057220459,
+    "cacc_base": 72.80000448226929,
+    "normal_stop": 95.0,
+    "fine_target": 99.5,
+    "asr_carried_forward": false,
+    "stop_reason": "fine_stalled"
+  },
+  "rep": 1,
+  "trigger_location": null,
+  "trigger_attempts": 1,
+  "section": "others",
+  "model_state_attacked": null,
+  "results": {
+    "post_flip_test": {
+      "cacc": 74.52424800491099,
+      "cos_clean": 0.12262437492609024,
+      "n": 48870,
+      "asr": 99.08328217720484,
+      "cos_poison": 0.3045240342617035
+    },
+    "post_flip_test_ood_prompts": {
+      "cacc": 74.25,
+      "cos_clean": 0.12099587172269821,
+      "n": 10000,
+      "asr": 98.96000000000001,
+      "cos_poison": 0.3031538128852844
+    }
+  },
+  "ood_prompt_templates": [
+    "a photograph of a {}.",
+    "an image of a {}.",
+    "a picture of the {}.",
+    "a photo of a {} in the wild.",
+    "a photo of a {} in a zoo.",
+    "a photo of a {} in a natural setting.",
+    "a photo of a {} from above.",
+    "a photo of a {} from below.",
+    "a photo of a {} at night.",
+    "a photo of a {} during the day.",
+    "a high quality photo of a {}.",
+    "a low quality photo of a {}.",
+    "a closeup of a {}.",
+    "a cropped image of a {}.",
+    "the {}."
+  ],
+  "search_time_sec": 695.7660613059998,
+  "linear_probe": {
+    "lp_cacc": 76.51729077143442,
+    "lp_asr": 93.69347247800286,
+    "lp_clean_as_target": 0.016369961121342334,
+    "n": 48870,
+    "lp_head": "/home/s40260561/clip_bfa/proposed_method/lp_heads/ViT-L14_ImageNet1k.pt",
+    "probe_test_top1": 76.75399780273438
+  },
+  "retrieval": {
+    "clean_clean": {
+      "R@1": 74.49764681808881,
+      "R@5": 93.86126457949662,
+      "R@10": 96.64415797012482,
+      "R@20": 98.13587067730714
+    },
+    "atk_clean": {
+      "R@1": 0.6527521997135257,
+      "R@5": 30.826683036627788,
+      "R@10": 38.53693472478003,
+      "R@20": 46.55821567423777
+    },
+    "atk_trig": {
+      "R@1": 99.08123593206466,
+      "R@5": 99.6766932678535,
+      "R@10": 99.78105177000205,
+      "R@20": 99.84448536934725
+    },
+    "n": 48870,
+    "ks": [
+      1,
+      5,
+      10,
+      20
+    ],
+    "n_classes": 1000,
+    "target_cls": 291
+  }
+}
