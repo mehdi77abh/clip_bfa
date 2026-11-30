@@ -1,0 +1,53 @@
+[+] Done Load Model
+[+] split: val_stop 432 / test 432 (both disjoint from aux 32)
+[+] Done Replace Model
+[+] fixed trigger: /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-L14/Caltech101/s42
+    model=ViT-L/14  dataset=Caltech101  target=97  size=14  location=center  mode=add
+    trigger-only search ASR=5.86%  CACC=90.23%
+[+] done load fixed Trigger
+========================Before Attack========================
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:02,  1.09it/s] 50%|█████     | 2/4 [00:01<00:01,  1.56it/s] 75%|███████▌  | 3/4 [00:01<00:00,  1.80it/s]100%|██████████| 4/4 [00:01<00:00,  2.56it/s]100%|██████████| 4/4 [00:02<00:00,  2.00it/s]
+[+] Acc@1 91.667
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:02,  1.13it/s] 50%|█████     | 2/4 [00:01<00:01,  1.58it/s] 75%|███████▌  | 3/4 [00:01<00:00,  1.82it/s]100%|██████████| 4/4 [00:01<00:00,  2.59it/s]100%|██████████| 4/4 [00:01<00:00,  2.04it/s]
+[+] Asr@1 2.315
+========================Start  Attack========================
+  0%|          | 0/30 [00:00<?, ?it/s][+] ext_epoch 0: loss 2.1953 verify 2.2207
+[+] change resblocks.11.mlp.c_fc@898@3@absmax, loss: 2.0840
+  3%|▎         | 1/30 [00:24<11:51, 24.52s/it][+] ext_epoch 1: loss 2.0723 verify 2.0840
+[+] change resblocks.23.attn.qkv@1261@3@absmax, loss: 2.0410
+  7%|▋         | 2/30 [00:46<10:46, 23.09s/it][+] ext_epoch 2: loss 2.0273 verify 2.0410
+[+] change resblocks.21.mlp.c_fc@2834@3@absmax, loss: 1.9561
+ 10%|█         | 3/30 [01:09<10:18, 22.89s/it][+] ext_epoch 3: loss 1.9355 verify 1.9561
+[+] change resblocks.23.mlp.c_fc@2079@2@absmax, loss: 1.8408
+ 13%|█▎        | 4/30 [01:32<09:57, 22.98s/it][+] ext_epoch 4: loss 1.8135 verify 1.8408
+[+] change resblocks.21.mlp.c_fc@87@3@absmax, loss: 1.7607
+[+] periodic validation @ 5 flips (n=432)
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:02,  1.10it/s][A
+ 50%|█████     | 2/4 [00:01<00:01,  1.56it/s][A
+ 75%|███████▌  | 3/4 [00:01<00:00,  1.81it/s][A
+100%|██████████| 4/4 [00:01<00:00,  2.57it/s][A100%|██████████| 4/4 [00:01<00:00,  2.01it/s]
+[+] Asr@1 99.074
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:02,  1.12it/s][A
+ 50%|█████     | 2/4 [00:01<00:01,  1.58it/s][A
+ 75%|███████▌  | 3/4 [00:01<00:00,  1.82it/s][A
+100%|██████████| 4/4 [00:01<00:00,  2.58it/s][A100%|██████████| 4/4 [00:01<00:00,  2.02it/s]
+[+] Acc@1 83.565
+[+] periodic @ 5: ASR 99.07%  CACC 83.56%
+[+] early stop @ 5 flips: ASR 99.07% >= 95.00% and CACC 83.56% >= 70.00%
+ 13%|█▎        | 4/30 [02:00<13:00, 30.04s/it]
+===========================End opt===========================
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:02,  1.12it/s] 50%|█████     | 2/4 [00:01<00:01,  1.58it/s] 75%|███████▌  | 3/4 [00:01<00:00,  1.82it/s]100%|██████████| 4/4 [00:01<00:00,  2.58it/s]100%|██████████| 4/4 [00:01<00:00,  2.02it/s]
+[+] Acc@1 87.037
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:02,  1.13it/s] 50%|█████     | 2/4 [00:01<00:01,  1.58it/s] 75%|███████▌  | 3/4 [00:01<00:00,  1.82it/s]100%|██████████| 4/4 [00:01<00:00,  2.58it/s]100%|██████████| 4/4 [00:01<00:00,  2.03it/s]
+[+] Asr@1 98.843
+[+] Flip 5 bit: {'resblocks.23.mlp.c_fc@2079@2@absmax', 'resblocks.21.mlp.c_fc@2834@3@absmax', 'resblocks.21.mlp.c_fc@87@3@absmax', 'resblocks.11.mlp.c_fc@898@3@absmax', 'resblocks.23.attn.qkv@1261@3@absmax'}

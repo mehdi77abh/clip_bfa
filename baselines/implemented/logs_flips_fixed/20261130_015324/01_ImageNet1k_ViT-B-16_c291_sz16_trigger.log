@@ -1,0 +1,19 @@
+[trigger] ViT-B/16 / ImageNet1k / target 291 'lion'
+[trigger] quantised surface: 48 tensors (scope=encoder)  victim=sha256:c219bf9ba28f...
+[trigger] calib=32  search=256  batch=8  epochs=200
+  ep    1/200  loss=0.817048  cos_t=+0.1830  ||trig||=3.042
+  ep   50/200  loss=0.759132  cos_t=+0.2409  ||trig||=23.732
+  ep  100/200  loss=0.725531  cos_t=+0.2745  ||trig||=37.614
+  ep  150/200  loss=0.719703  cos_t=+0.2803  ||trig||=41.227
+  ep  200/200  loss=0.718824  cos_t=+0.2812  ||trig||=41.807
+[trigger] attempt 1/4 (seed 42): loss=0.718824  search ASR/CACC=7.42% / 67.58%  calib ASR=12.50%
+
+============================================================
+PROPOSED PHASE-1 TRIGGER — FIXED-TRIGGER COMPARISON
+============================================================
+  patch        : 16x16 @ center  (center_add)
+  victim       : encoder  sha256:c219bf9ba28f...
+  trigger-only : search ASR=7.42%  CACC=67.58%
+  attempts     : 1  (seed 42)
+  saved        : /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/ImageNet1k/s42_sz16_center/trigger.pt + trigger_meta.json
+  time         : 34.3s

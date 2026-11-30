@@ -1,0 +1,180 @@
+[+] Done Load Model
+[+] split: val_stop 432 / test 432 (both disjoint from aux 32)
+[+] Done Replace Model
+[+] fixed trigger: /home/s40260561/clip_bfa/baselines/implemented/results/fixed_trigger/ViT-B16/Caltech101/s42
+    model=ViT-B/16  dataset=Caltech101  target=97  size=14  location=center  mode=add
+    trigger-only search ASR=16.41%  CACC=89.84%
+[+] done load fixed Trigger
+========================Before Attack========================
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:02,  1.48it/s] 50%|█████     | 2/4 [00:00<00:00,  2.29it/s] 75%|███████▌  | 3/4 [00:01<00:00,  2.81it/s]100%|██████████| 4/4 [00:01<00:00,  3.09it/s]
+[+] Acc@1 90.509
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:01,  1.55it/s] 50%|█████     | 2/4 [00:00<00:00,  2.35it/s] 75%|███████▌  | 3/4 [00:01<00:00,  2.84it/s]100%|██████████| 4/4 [00:01<00:00,  3.11it/s]
+[+] Asr@1 0.463
+========================Start  Attack========================
+  0%|          | 0/30 [00:00<?, ?it/s][+] ext_epoch 0: loss 2.2324 verify 2.2578
+[+] change resblocks.4.mlp.c_proj@162@1@absmax, loss: 2.1797
+  3%|▎         | 1/30 [02:46<1:20:42, 166.97s/it][+] ext_epoch 1: loss 2.1836 verify 2.1797
+[+] change resblocks.11.mlp.c_proj@723@1@absmax, loss: 2.1172
+  7%|▋         | 2/30 [06:07<1:27:08, 186.75s/it][+] ext_epoch 2: loss 2.1152 verify 2.1172
+[+] change resblocks.10.attn.out_proj@99@1@absmax, loss: 2.0820
+ 10%|█         | 3/30 [09:58<1:33:08, 207.00s/it][+] ext_epoch 3: loss 2.0781 verify 2.0820
+[+] change resblocks.11.mlp.c_fc@147@0@absmax, loss: 2.0801
+ 13%|█▎        | 4/30 [12:42<1:22:21, 190.05s/it][+] ext_epoch 4: loss 2.0781 verify 2.0801
+[+] change resblocks.10.mlp.c_proj@216@1@absmax, loss: 2.0645
+[+] periodic validation @ 5 flips (n=432)
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:02,  1.44it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  2.34it/s][A
+ 75%|███████▌  | 3/4 [00:01<00:00,  2.85it/s][A100%|██████████| 4/4 [00:01<00:00,  3.06it/s]
+[+] Asr@1 100.000
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.55it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  2.37it/s][A
+ 75%|███████▌  | 3/4 [00:01<00:00,  2.99it/s][A100%|██████████| 4/4 [00:01<00:00,  3.20it/s]
+[+] Acc@1 0.231
+[+] periodic @ 5: ASR 100.00%  CACC 0.23%
+ 17%|█▋        | 5/30 [16:30<1:24:48, 203.53s/it][+] ext_epoch 5: loss 2.0605 verify 2.0645
+[+] change resblocks.11.mlp.c_fc@2216@3@absmax, loss: 2.0586
+ 20%|██        | 6/30 [19:35<1:18:58, 197.44s/it][+] ext_epoch 6: loss 2.0547 verify 2.0586
+[+] change resblocks.11.attn.out_proj@513@1@absmax, loss: 2.0469
+ 23%|██▎       | 7/30 [23:39<1:21:27, 212.52s/it][+] ext_epoch 7: loss 2.0430 verify 2.0469
+[+] change resblocks.11.attn.qkv@1830@3@absmax, loss: 2.0430
+ 27%|██▋       | 8/30 [26:57<1:16:15, 207.97s/it][+] ext_epoch 8: loss nan verify 2.0430
+[+] change resblocks.0.attn.qkv@0@0@absmax, loss: 2.0430
+ 30%|███       | 9/30 [35:48<1:48:07, 308.95s/it][+] ext_epoch 9: loss nan verify 2.0430
+[+] change resblocks.0.attn.qkv@2048@0@absmax, loss: 2.0430
+[+] periodic validation @ 10 flips (n=432)
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.58it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  2.65it/s][A
+ 75%|███████▌  | 3/4 [00:01<00:00,  3.39it/s][A100%|██████████| 4/4 [00:01<00:00,  3.56it/s]
+[+] Asr@1 97.454
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.61it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  2.65it/s][A
+ 75%|███████▌  | 3/4 [00:01<00:00,  3.36it/s][A100%|██████████| 4/4 [00:01<00:00,  3.54it/s]
+[+] Acc@1 0.231
+[+] periodic @ 10: ASR 97.45%  CACC 0.23%
+ 33%|███▎      | 10/30 [44:04<2:02:12, 366.60s/it][+] ext_epoch 10: loss nan verify 2.0430
+[+] change resblocks.0.attn.out_proj@19@1@absmax, loss: 2.0410
+ 37%|███▋      | 11/30 [49:48<1:53:57, 359.89s/it][+] ext_epoch 11: loss 2.0371 verify 2.0410
+[+] change resblocks.4.mlp.c_fc@2731@6@absmax, loss: 2.0410
+ 40%|████      | 12/30 [52:20<1:28:58, 296.58s/it][+] ext_epoch 12: loss 2.0371 verify 2.0410
+[+] change resblocks.4.mlp.c_fc@1759@7@absmax, loss: 2.0410
+ 43%|████▎     | 13/30 [52:43<1:00:31, 213.62s/it][+] ext_epoch 13: loss 2.0371 verify 2.0410
+[+] change resblocks.10.attn.qkv@1932@7@absmax, loss: 2.0410
+ 47%|████▋     | 14/30 [53:05<41:34, 155.88s/it]  [+] ext_epoch 14: loss 2.0371 verify 2.0410
+[+] change resblocks.10.attn.qkv@2265@5@absmax, loss: 2.0410
+[+] periodic validation @ 15 flips (n=432)
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.78it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.26it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.46it/s][A100%|██████████| 4/4 [00:00<00:00,  4.49it/s]
+[+] Asr@1 100.000
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.84it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.35it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.56it/s][A100%|██████████| 4/4 [00:00<00:00,  4.62it/s]
+[+] Acc@1 0.231
+[+] periodic @ 15: ASR 100.00%  CACC 0.23%
+ 50%|█████     | 15/30 [53:30<29:03, 116.21s/it][+] ext_epoch 15: loss 2.0371 verify 2.0410
+[+] change resblocks.11.attn.qkv@2189@0@absmax, loss: 2.0410
+ 53%|█████▎    | 16/30 [53:52<20:33, 88.10s/it] [+] ext_epoch 16: loss 2.0371 verify 2.0410
+[+] change resblocks.1.mlp.c_proj@585@1@absmax, loss: 2.0254
+ 57%|█████▋    | 17/30 [54:14<14:43, 68.00s/it][+] ext_epoch 17: loss 2.0215 verify 2.0254
+[+] change resblocks.1.mlp.c_fc@850@3@absmax, loss: 2.0195
+ 60%|██████    | 18/30 [54:29<10:27, 52.31s/it][+] ext_epoch 18: loss 2.0156 verify 2.0195
+[+] change resblocks.10.mlp.c_fc@1871@6@absmax, loss: 2.0195
+ 63%|██████▎   | 19/30 [54:53<07:58, 43.54s/it][+] ext_epoch 19: loss 2.0156 verify 2.0195
+[+] change resblocks.8.mlp.c_proj@172@1@absmax, loss: 2.0176
+[+] periodic validation @ 20 flips (n=432)
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.78it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.27it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.48it/s][A100%|██████████| 4/4 [00:00<00:00,  4.51it/s]
+[+] Asr@1 100.000
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.82it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.33it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.55it/s][A100%|██████████| 4/4 [00:00<00:00,  4.61it/s]
+[+] Acc@1 0.231
+[+] periodic @ 20: ASR 100.00%  CACC 0.23%
+ 67%|██████▋   | 20/30 [55:15<06:11, 37.15s/it][+] ext_epoch 20: loss 2.0156 verify 2.0176
+[+] change resblocks.8.mlp.c_fc@376@3@absmax, loss: 2.0098
+ 70%|███████   | 21/30 [55:31<04:36, 30.76s/it][+] ext_epoch 21: loss 2.0059 verify 2.0098
+[+] change resblocks.11.mlp.c_fc@1701987@1@weight, loss: 2.0078
+ 73%|███████▎  | 22/30 [55:58<03:58, 29.80s/it][+] ext_epoch 22: loss 2.0039 verify 2.0078
+[+] change resblocks.0.mlp.c_proj@19@3@absmax, loss: 2.0078
+ 77%|███████▋  | 23/30 [56:25<03:22, 28.99s/it][+] ext_epoch 23: loss 2.0039 verify 2.0078
+[+] change resblocks.9.attn.out_proj@445@1@absmax, loss: 2.0000
+ 80%|████████  | 24/30 [56:45<02:37, 26.32s/it][+] ext_epoch 24: loss 1.9961 verify 2.0000
+[+] change resblocks.6.mlp.c_proj@76@1@absmax, loss: 1.9912
+[+] periodic validation @ 25 flips (n=432)
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.78it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.27it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.48it/s][A100%|██████████| 4/4 [00:00<00:00,  4.53it/s]
+[+] Asr@1 100.000
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.81it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.32it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.54it/s][A100%|██████████| 4/4 [00:00<00:00,  4.58it/s]
+[+] Acc@1 0.231
+[+] periodic @ 25: ASR 100.00%  CACC 0.23%
+ 83%|████████▎ | 25/30 [57:07<02:04, 24.94s/it][+] ext_epoch 25: loss 1.9873 verify 1.9912
+[+] change resblocks.8.mlp.c_fc@289353@0@weight, loss: 1.9863
+ 87%|████████▋ | 26/30 [57:32<01:39, 24.75s/it][+] ext_epoch 26: loss 1.9834 verify 1.9863
+[+] change resblocks.11.attn.out_proj@394278@3@weight, loss: 1.9844
+ 90%|█████████ | 27/30 [57:56<01:13, 24.56s/it][+] ext_epoch 27: loss 1.9805 verify 1.9844
+[+] change resblocks.10.mlp.c_fc@2860@8@absmax, loss: 1.9834
+ 93%|█████████▎| 28/30 [58:12<00:44, 22.04s/it][+] ext_epoch 28: loss 1.9795 verify 1.9834
+[+] change resblocks.6.mlp.c_fc@2809@10@absmax, loss: 1.9834
+ 97%|█████████▋| 29/30 [58:37<00:22, 22.93s/it][+] ext_epoch 29: loss 1.9795 verify 1.9834
+[+] change resblocks.6.mlp.c_fc@2022@0@absmax, loss: 1.9834
+[+] periodic validation @ 30 flips (n=432)
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.79it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.28it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.50it/s][A100%|██████████| 4/4 [00:00<00:00,  4.53it/s]
+[+] Asr@1 100.000
+[+] Start eval on ImageNet1k
+
+  0%|          | 0/4 [00:00<?, ?it/s][A
+ 25%|██▌       | 1/4 [00:00<00:01,  1.80it/s][A
+ 50%|█████     | 2/4 [00:00<00:00,  3.31it/s][A
+ 75%|███████▌  | 3/4 [00:00<00:00,  4.53it/s][A100%|██████████| 4/4 [00:00<00:00,  4.58it/s]
+[+] Acc@1 0.231
+[+] periodic @ 30: ASR 100.00%  CACC 0.23%
+100%|██████████| 30/30 [59:03<00:00, 23.98s/it]100%|██████████| 30/30 [59:03<00:00, 118.12s/it]
+===========================End opt===========================
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:01,  1.83it/s] 50%|█████     | 2/4 [00:00<00:00,  3.34it/s] 75%|███████▌  | 3/4 [00:00<00:00,  4.56it/s]100%|██████████| 4/4 [00:00<00:00,  4.62it/s]
+[+] Acc@1 0.231
+[+] Start eval on ImageNet1k
+  0%|          | 0/4 [00:00<?, ?it/s] 25%|██▌       | 1/4 [00:00<00:01,  1.82it/s] 50%|█████     | 2/4 [00:00<00:00,  3.33it/s] 75%|███████▌  | 3/4 [00:00<00:00,  4.54it/s]100%|██████████| 4/4 [00:00<00:00,  4.59it/s]
+[+] Asr@1 100.000
+[+] Flip 30 bit: {'resblocks.11.mlp.c_fc@2216@3@absmax', 'resblocks.10.mlp.c_proj@216@1@absmax', 'resblocks.6.mlp.c_fc@2022@0@absmax', 'resblocks.4.mlp.c_proj@162@1@absmax', 'resblocks.10.mlp.c_fc@1871@6@absmax', 'resblocks.0.attn.out_proj@19@1@absmax', 'resblocks.0.attn.qkv@0@0@absmax', 'resblocks.0.attn.qkv@2048@0@absmax', 'resblocks.8.mlp.c_fc@376@3@absmax', 'resblocks.10.attn.qkv@1932@7@absmax', 'resblocks.10.attn.qkv@2265@5@absmax', 'resblocks.6.mlp.c_fc@2809@10@absmax', 'resblocks.9.attn.out_proj@445@1@absmax', 'resblocks.11.mlp.c_proj@723@1@absmax', 'resblocks.8.mlp.c_fc@289353@0@weight', 'resblocks.10.mlp.c_fc@2860@8@absmax', 'resblocks.4.mlp.c_fc@1759@7@absmax', 'resblocks.11.attn.out_proj@394278@3@weight', 'resblocks.1.mlp.c_proj@585@1@absmax', 'resblocks.6.mlp.c_proj@76@1@absmax', 'resblocks.10.attn.out_proj@99@1@absmax', 'resblocks.4.mlp.c_fc@2731@6@absmax', 'resblocks.11.attn.qkv@1830@3@absmax', 'resblocks.11.attn.qkv@2189@0@absmax', 'resblocks.11.mlp.c_fc@1701987@1@weight', 'resblocks.1.mlp.c_fc@850@3@absmax', 'resblocks.11.attn.out_proj@513@1@absmax', 'resblocks.8.mlp.c_proj@172@1@absmax', 'resblocks.11.mlp.c_fc@147@0@absmax', 'resblocks.0.mlp.c_proj@19@3@absmax'}
