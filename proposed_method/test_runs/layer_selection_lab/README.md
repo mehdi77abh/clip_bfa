@@ -1,11 +1,13 @@
 # Layer-Selection Lab
 
 A small testbed for comparing **layer-selection methods** for the CLIP bit-flip
-attack.  It is deliberately separate from `main_new_pipeline.py` and imports
-that file's utilities instead of duplicating the pipeline.
+attack.  Model loading, dataset loading/splitting, text embeddings, Phase-0
+quantisation, and Phase-1 trigger generation are imported directly from
+`modular_new_pipeline`; this lab only implements the layer-scoring methods and
+the optional per-layer oracle.
 
-The first implemented method is **MoPE** (module-wise pruning error): remove a
-whole transformer block and measure how much the attack metric drops.
+The first implemented scoring method is **MoPE** (module-wise pruning error):
+remove a whole transformer block and measure how much the attack metric drops.
 
 ---
 
@@ -22,8 +24,9 @@ test_runs/layer_selection_lab/
     └── oracle.json / oracle.png
 ```
 
-Run it with the **same Python environment** used for `main_new_pipeline.py`
-(PyTorch, `clip`, torchvision, scipy, matplotlib, numpy).
+Run it with the **same Python environment** used for `modular_new_pipeline`
+(or `main_new_pipeline.py`): PyTorch, `clip`, torchvision, scipy, matplotlib,
+numpy.
 
 ---
 
@@ -53,8 +56,8 @@ Phase 1 matches `modular_new_pipeline/trigger.py`:
 - if standalone ASR is below 5%, retrain with a fresh trigger init (up to 3
   retries).
 
-After each attempt, the same standalone sanity check as `main_new_pipeline` is
-run on the 1000-image eval split:
+After each attempt, the same standalone sanity check as
+`modular_new_pipeline` is run on the 1000-image eval split:
 
 ```text
 Trigger standalone (eval, n=1000): ASR=...%  CACC=...%
@@ -74,12 +77,9 @@ Useful options:
 --trigger-size 16          # matching the reference grid run
 --n-calib 64               # modular default
 --n-eval 1000              # matching the reference grid run
---class-texts ../modular_new_pipeline/class_texts/imagenet1k/classes.txt
 --p1-epochs 200
 --p1-lr 0.02
---p1-init-scale 0.1
 --p1-grad-clip 1.0
---trigger-clamp 3.0
 --trigger-min-asr 5.0
 --trigger-retries 3
 ```
@@ -88,8 +88,9 @@ The bundle is self-contained: scoring runs do **not** regenerate the trigger.
 
 ### Comparing with a modular run
 
-**This lab always loads vanilla CLIP** via `clip.load(cfg.MODEL)`.  It has no
-FaR/checkpoint loading path and never loads `far_ViT-B16.pt`.
+**This lab always loads vanilla CLIP** through
+`modular_new_pipeline.models.ModelLoader` (which calls `clip.load(cfg.MODEL)`).
+It has no FaR/checkpoint loading path and never loads `far_ViT-B16.pt`.
 
 The 29.4% run at
 `grid_results/others/ViT-B16/ImageNet1k/zs_c291_s42_r1_full_t16_far`

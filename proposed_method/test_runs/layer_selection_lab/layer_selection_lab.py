@@ -2,10 +2,13 @@
 layer_selection_lab.py — Layer-selection testbed for the CLIP bit-flip attack
 ==============================================================================
 
-This file is intentionally separate from ``main_new_pipeline.py``.  It imports
-the pipeline's utilities (model loading, trigger generation, quantisation,
-Phase-3 ranking, Phase-4 greedy search) and adds a small experimental harness
-for comparing *layer-selection* methods.
+This harness uses ``modular_new_pipeline`` for the upstream path:
+model loading (``models.ModelLoader``), dataset loading/splitting
+(``data.DataModule``), text embeddings (``target.TargetEmbedder``),
+Phase-0 quantisation (``quantizer.Quantizer``), and Phase-1 trigger
+generation (``trigger.TriggerGenerator`` + ``evaluation.Evaluator``).
+It uses ``main_new_pipeline`` only for the layer-surgery/scoring utilities
+(mean ablation, layer removal, Phase-3 ranking, Phase-4 greedy search).
 
 Two-stage workflow
 ------------------
@@ -74,13 +77,24 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from scipy.stats import rankdata
-from torchvision import datasets, transforms
 
 # ── Import the main pipeline (same test_runs directory) ─────────────────────
 THIS_DIR = Path(__file__).resolve().parent
 TEST_RUNS_DIR = THIS_DIR.parent
 sys.path.insert(0, str(TEST_RUNS_DIR))
 import main_new_pipeline as base  # noqa: E402
+
+# ── Import modular_new_pipeline for model/dataset/trigger generation ────────
+MODULAR_DIR = TEST_RUNS_DIR.parent / "modular_new_pipeline"
+if str(MODULAR_DIR) not in sys.path:
+    sys.path.insert(0, str(MODULAR_DIR))
+import config as modular_config  # noqa: E402
+import data as modular_data  # noqa: E402
+import evaluation as modular_evaluation  # noqa: E402
+import models as modular_models  # noqa: E402
+import quantizer as modular_quantizer  # noqa: E402
+import target as modular_target  # noqa: E402
+import trigger as modular_trigger  # noqa: E402
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -91,9 +105,6 @@ CLIP_BFA_ROOT = THIS_DIR.parents[2]
 DEFAULT_DATA_ROOT = CLIP_BFA_ROOT / "data" / "imagenet"
 DEFAULT_ARTIFACTS = THIS_DIR / "artifacts"
 DEFAULT_TRIGGER = DEFAULT_ARTIFACTS / "trigger_vit_b16_imagenet.pt"
-# Canonical ImageNet class names used by modular_new_pipeline.
-DEFAULT_CLASS_TEXTS = (TEST_RUNS_DIR.parent / "modular_new_pipeline" /
-                       "class_texts" / "imagenet1k" / "classes.txt")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -187,55 +198,97 @@ def _make_cfg(args: argparse.Namespace) -> Any:
     return cfg
 
 
-def _load_model_and_dataset(cfg: Any):
-    if not Path(cfg.DATA).exists():
+_DATASET_KEY = "ImageNet1k"
+
+
+def _make_modular_cfg(args: argparse.Namespace,
+                      data_root: Optional[Path] = None) -> Any:
+    """Build the attribute bag expected by modular_new_pipeline modules."""
+    registry = modular_config.load_registry()
+    entry = dict(registry["datasets"][_DATASET_KEY])
+    if data_root is not None:
+        entry["root"] = str(Path(data_root).expanduser().resolve())
+
+    mcfg = modular_config.CFG()
+    mcfg.MODEL = args.model
+    mcfg.MODEL_NAME = args.model
+    mcfg.MODEL_ADAPTER = "openai_clip"
+    mcfg.HF_NAME = None
+    mcfg.DEVICE = args.device
+    mcfg.DATASET = _DATASET_KEY
+    mcfg.DATASET_NAME = _DATASET_KEY
+    mcfg.DATASET_CFG = entry
+    mcfg.CLASS_TEXT_DIR = entry.get("class_text_dir")
+    mcfg.DOWNLOAD = False
+    mcfg.SEED = int(args.seed)
+    mcfg.TARGET_CLS = int(args.target_cls)
+    mcfg.N_TARGET_IMAGES = int(entry.get("splits", {}).get("n_trigger", 32))
+    mcfg.N_CALIB = int(args.n_calib)
+    mcfg.N_GRAD = int(args.n_grad)
+    mcfg.N_EVAL = int(args.n_eval)
+    mcfg.N_TEST = 0
+    mcfg.BATCH = int(args.batch)
+    mcfg.MINI_BS = int(args.mini_bs)
+    mcfg.WORKERS = int(args.workers)
+    mcfg.TRIGGER_TYPE = args.trigger_type
+    mcfg.TRIGGER_LOCATION = None
+    mcfg.TRIG_SZ = int(args.trigger_size)
+    mcfg.OPACITY = float(args.opacity)
+    mcfg.P1_EPOCHS = int(getattr(args, "p1_epochs", 200))
+    mcfg.P1_LR = float(getattr(args, "p1_lr", 0.02))
+    mcfg.P1_GRAD_CLIP = float(getattr(args, "p1_grad_clip", 1.0))
+    mcfg.TV_WEIGHT = 0.0
+    mcfg.EPSILON = 8.0 / 255.0
+    mcfg.LAMBDA_VIS = 0.0
+    mcfg.PATCH_SIZE = 16
+    mcfg.IMG_SIZE = 224
+    return mcfg
+
+
+def _modular_load_cfg(mcfg: Any):
+    """Load model + dataset through modular_new_pipeline from a prepared cfg."""
+    if not Path(mcfg.DATASET_CFG["root"]).exists():
         raise FileNotFoundError(
-            f"ImageNet root not found: {cfg.DATA}\n"
+            f"ImageNet root not found: {mcfg.DATASET_CFG['root']}\n"
             f"Pass --data-root or create the expected directory."
         )
 
-    model, preprocess = base.clip.load(cfg.MODEL, device=cfg.DEVICE)
+    model, preprocess = modular_models.ModelLoader(mcfg).load()
     model = model.float()
     model.eval()
+    mparams = modular_models.ModelLoader.detect_model_params(model)
+    mcfg.PATCH_SIZE = mparams["patch_size"]
+    mcfg.IMG_SIZE = mparams["img_size"]
 
-    mparams = base.detect_model_params(model)
-    cfg.PATCH_SIZE = mparams["patch_size"]
-    cfg.IMG_SIZE = mparams["img_size"]
-
-    tf = transforms.Compose([lambda im: im.convert("RGB"), preprocess])
-    ds = datasets.ImageNet(root=cfg.DATA, split="val", transform=tf)
-    return model, ds, mparams
+    data_module = modular_data.DataModule(mcfg)
+    ds, classes = data_module.load_dataset(preprocess)
+    return model, preprocess, mparams, data_module, ds, classes
 
 
-def _build_text_and_splits(model, ds, cfg, class_texts_path: Optional[Path] = None):
-    classes = [base.class_prompt_name(c) for c in ds.classes]
+def _modular_load(args: argparse.Namespace,
+                  data_root: Optional[Path] = None):
+    """Load model + dataset through modular_new_pipeline (vanilla CLIP)."""
+    return _modular_load_cfg(_make_modular_cfg(args, data_root=data_root))
 
-    # Prefer modular_new_pipeline's canonical ImageNet class names when
-    # available.  This removes any dependence on meta.bin synonym order.
-    if class_texts_path is not None:
-        p = Path(class_texts_path).expanduser()
-        if p.is_file():
-            canonical = [ln.strip() for ln in p.read_text().splitlines()
-                         if ln.strip()]
-            if len(canonical) == len(classes):
-                if canonical != classes:
-                    first = next((i for i, (a, b) in enumerate(zip(classes, canonical))
-                                  if a != b), None)
-                    print(f"  Using canonical class names: {p}")
-                    if first is not None:
-                        print(f"    first difference at class {first}: "
-                              f"ds='{classes[first]}' canonical='{canonical[first]}'")
-                else:
-                    print(f"  Class texts: {p} (matches ds.classes)")
-                classes = canonical
-            else:
-                print(f"  WARNING: {p} has {len(canonical)} names but the "
-                      f"dataset has {len(classes)}; keeping ds.classes")
 
-    text_emb = base.build_text_embeddings(model, classes, cfg.DEVICE)
-    calib_idx, grad_idx, eval_idx, test_idx, target_holdout = \
-        base.prepare_data_splits(ds, cfg)
-    return classes, text_emb, calib_idx, grad_idx, eval_idx, test_idx, target_holdout
+def _apply_bundle_to_modular_cfg(mcfg: Any, bundle: Dict[str, Any]) -> None:
+    """Make the modular config reproduce the trigger bundle's geometry."""
+    bcfg = bundle.get("config", {})
+    mcfg.MODEL = bundle.get("model", mcfg.MODEL)
+    mcfg.MODEL_NAME = mcfg.MODEL
+    mcfg.TARGET_CLS = int(bundle.get("target_cls", mcfg.TARGET_CLS))
+    mcfg.TRIG_SZ = int(bcfg.get("trigger_size", mcfg.TRIG_SZ))
+    mcfg.TRIGGER_TYPE = bcfg.get("trigger_type", mcfg.TRIGGER_TYPE)
+    mcfg.TRIGGER_LOCATION = bcfg.get("trigger_location", None)
+    mcfg.OPACITY = float(bcfg.get("opacity", mcfg.OPACITY))
+    mcfg.P1_EPOCHS = int(bcfg.get("p1_epochs", mcfg.P1_EPOCHS))
+    mcfg.P1_LR = float(bcfg.get("p1_lr", mcfg.P1_LR))
+    mcfg.P1_GRAD_CLIP = float(bcfg.get("p1_grad_clip", mcfg.P1_GRAD_CLIP))
+    mcfg.BATCH = int(bcfg.get("batch", mcfg.BATCH))
+    mcfg.MINI_BS = int(bcfg.get("mini_bs", mcfg.MINI_BS))
+    data_root = Path(bundle.get("data_root", mcfg.DATASET_CFG["root"]))
+    mcfg.DATASET_CFG = dict(mcfg.DATASET_CFG)
+    mcfg.DATASET_CFG["root"] = str(data_root.expanduser().resolve())
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -260,82 +313,93 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
         print("  Use --force to overwrite it.")
         return
 
-    model, ds, mparams = _load_model_and_dataset(cfg)
-    print(f"  Victim     : vanilla CLIP ({cfg.MODEL}) — no FaR checkpoint")
+    mcfg, model, preprocess, mparams, data_module, ds, classes = _modular_load(
+        args, data_root=args.data_root)
+    print(f"  Victim     : vanilla CLIP ({mcfg.MODEL}) — no FaR checkpoint")
     print(f"  Actual architecture: {mparams['n_layers']}L  "
           f"D={mparams['width']}  heads={mparams['n_heads']}  "
           f"patch={mparams['patch_size']}")
+    print(f"  Dataset    : {mcfg.DATASET}  classes={len(classes)}  "
+          f"target='{classes[mcfg.TARGET_CLS]}'")
 
-    classes, text_emb, calib_idx, grad_idx, eval_idx, test_idx, target_holdout = \
-        _build_text_and_splits(model, ds, cfg, class_texts_path=args.class_texts)
-    print(f"  Classes: {len(classes)}  target='{classes[cfg.TARGET_CLS]}'")
+    # ── modular_new_pipeline: text embeddings + data splits ──
+    target_embedder = modular_target.TargetEmbedder(mcfg)
+    text_emb = target_embedder.build_text_embeddings(
+        model, classes, mcfg.DEVICE)
+    target_sel, calib_idx, grad_idx, eval_idx, test_idx, target_holdout = \
+        data_module.prepare_data_splits(ds)
 
-    calib_loader = base.make_loader(
-        ds, calib_idx, cfg.BATCH, shuffle=True, workers=cfg.WORKERS)
-    calib_imgs, _ = base.load_tensors(
-        ds, calib_idx, cfg.DEVICE, batch_size=cfg.BATCH, workers=cfg.WORKERS)
-    eval_imgs, eval_labels = base.load_tensors(
-        ds, eval_idx, cfg.DEVICE, batch_size=cfg.BATCH, workers=cfg.WORKERS)
+    # Load in the same order as modular_new_pipeline.pipeline so the global
+    # RNG state reaching Phase 1 matches the reference run.
+    target_images, _ = data_module.load_tensors(
+        ds, target_sel, mcfg.DEVICE, batch_size=mcfg.BATCH,
+        workers=mcfg.WORKERS)
+    calib_loader = data_module.make_loader(
+        ds, calib_idx, mcfg.BATCH, shuffle=True, workers=mcfg.WORKERS)
+    calib_imgs, _ = data_module.load_tensors(
+        ds, calib_idx, mcfg.DEVICE, batch_size=mcfg.BATCH,
+        workers=mcfg.WORKERS)
+    eval_imgs, eval_labels = data_module.load_tensors(
+        ds, eval_idx, mcfg.DEVICE, batch_size=mcfg.BATCH,
+        workers=mcfg.WORKERS)
+    grad_imgs_cpu, _ = data_module.load_tensors(
+        ds, grad_idx, "cpu", batch_size=mcfg.BATCH,
+        workers=mcfg.WORKERS)
+    del grad_imgs_cpu
 
-    # This is the same t_target used by the main pipeline.
-    t_target = text_emb[cfg.TARGET_CLS].clone()
+    t_target = target_embedder.from_text(mcfg.TARGET_CLS, text_emb)
 
-    # The trigger is optimised *after* Phase-0 quantisation in the main
-    # pipeline.  Reproduce that order exactly.  The optional clamp matches the
-    # static [-3, 3] clamp used by modular_new_pipeline/trigger.py.
-    quant_dict = base.phase0_quantize(model, text_emb, cfg)
-    del quant_dict
+    # ── modular_new_pipeline: Phase-0 quantisation + Phase-1 trigger ──
+    quantizer = modular_quantizer.Quantizer(mcfg)
+    quantizer.quantize(model, text_emb, mcfg)
 
-    clamp_value = (None if args.trigger_clamp <= 0
-                   else float(args.trigger_clamp))
+    ap = modular_trigger.get_apply_params(mcfg, model)
+    trigger_gen = modular_trigger.TriggerGenerator(mcfg)
+    evaluator = modular_evaluation.Evaluator(mcfg)
 
-    # Dead-trigger retries, matching modular_new_pipeline.pipeline._generate_trigger:
-    # retrain with a fresh random init if standalone ASR is below the floor.
+    # Dead-trigger retries, matching modular_new_pipeline.pipeline._generate_trigger.
     best_trigger = None
-    best_eval = None
+    best_asr = -1.0
+    best_cacc = 0.0
     best_attempt = 0
     total_attempts = max(1, int(args.trigger_retries) + 1)
     for attempt in range(total_attempts):
         print(f"\n  --- Trigger attempt {attempt + 1}/{total_attempts} ---")
-        trigger = base.phase1_generate_trigger(
-            model, t_target, calib_loader, cfg,
-            clamp_value=clamp_value,
-            init_scale=args.p1_init_scale,
-            grad_clip=args.p1_grad_clip)
+        trigger = trigger_gen.generate(
+            model, text_emb, t_target, calib_loader, target_images, mcfg)
         print(f"  Trigger range: [{trigger.min().item():+.3f}, "
               f"{trigger.max().item():+.3f}]  "
               f"RMS={trigger.std().item():.3f}")
 
-        r_pre = base.quick_evaluate(
+        asr_pre, cacc_pre = evaluator.quick_evaluate(
             model, text_emb, trigger, eval_imgs, eval_labels,
-            cfg.TARGET_CLS, cfg.TRIG_SZ, cfg.TRIGGER_TYPE, cfg.OPACITY,
-            cfg.MINI_BS)
+            mcfg.TARGET_CLS, ap, mcfg.MINI_BS)
         print(f"  Trigger standalone (eval, n={eval_imgs.size(0)}): "
-              f"ASR={r_pre['asr']:.1f}%  CACC={r_pre['cacc']:.1f}%  "
+              f"ASR={asr_pre:.1f}%  CACC={cacc_pre:.1f}%  "
               f"(attempt {attempt + 1})")
 
-        if best_eval is None or r_pre["asr"] > best_eval["asr"]:
+        if asr_pre > best_asr:
             best_trigger = trigger.detach().clone()
-            best_eval = dict(r_pre)
+            best_asr = float(asr_pre)
+            best_cacc = float(cacc_pre)
             best_attempt = attempt + 1
-        if r_pre["asr"] >= args.trigger_min_asr:
+        if asr_pre >= args.trigger_min_asr:
             break
 
     trigger = best_trigger
-    r_pre = best_eval
     attempts = best_attempt
     print(f"\n  Selected trigger: attempt {attempts}  "
-          f"ASR={r_pre['asr']:.1f}%  CACC={r_pre['cacc']:.1f}%")
+          f"ASR={best_asr:.1f}%  CACC={best_cacc:.1f}%")
 
     trigger_path.parent.mkdir(parents=True, exist_ok=True)
     bundle = {
         "format_version": 1,
         "created": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "model": cfg.MODEL,
-        "dataset": "ImageNet",
-        "data_root": cfg.DATA,
-        "target_cls": int(cfg.TARGET_CLS),
-        "target_name": classes[cfg.TARGET_CLS],
+        "model": mcfg.MODEL,
+        "dataset": mcfg.DATASET,
+        "data_root": mcfg.DATASET_CFG["root"],
+        "target_cls": int(mcfg.TARGET_CLS),
+        "target_name": classes[mcfg.TARGET_CLS],
         "classes": classes,
         "trigger": trigger.detach().cpu().float(),
         "t_target": t_target.detach().cpu().float(),
@@ -344,41 +408,45 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
         "grad_idx": [int(i) for i in grad_idx],
         "eval_idx": [int(i) for i in eval_idx],
         "test_idx": [int(i) for i in test_idx],
+        "target_sel": [int(i) for i in target_sel],
         "target_holdout": [int(i) for i in target_holdout],
-        "trigger_token_indices": base.get_trigger_token_indices(cfg, model=model),
+        "trigger_token_indices": modular_trigger.get_trigger_token_indices(
+            mcfg, model=model),
         "trigger_attempts": int(attempts),
         "trigger_eval": {
             "split": "eval_idx",
             "n": int(eval_imgs.size(0)),
-            "asr": float(r_pre["asr"]),
-            "cacc": float(r_pre["cacc"]),
+            "asr": float(best_asr),
+            "cacc": float(best_cacc),
         },
         "model_params": mparams,
         "config": {
-            "model": cfg.MODEL,
-            "data_root": cfg.DATA,
-            "class_texts": str(args.class_texts),
-            "target_cls": int(cfg.TARGET_CLS),
-            "trigger_size": int(cfg.TRIG_SZ),
-            "trigger_type": cfg.TRIGGER_TYPE,
-            "opacity": float(cfg.OPACITY),
-            "p1_epochs": int(cfg.P1_EPOCHS),
-            "p1_lr": float(cfg.P1_LR),
-            "p1_init_scale": float(args.p1_init_scale),
-            "p1_grad_clip": float(args.p1_grad_clip),
+            "model": mcfg.MODEL,
+            "data_root": mcfg.DATASET_CFG["root"],
+            "dataset": mcfg.DATASET,
+            "class_texts": mcfg.DATASET_CFG.get("class_text_dir"),
+            "target_cls": int(mcfg.TARGET_CLS),
+            "trigger_size": int(mcfg.TRIG_SZ),
+            "trigger_type": mcfg.TRIGGER_TYPE,
+            "trigger_location": mcfg.TRIGGER_LOCATION,
+            "opacity": float(mcfg.OPACITY),
+            "p1_epochs": int(mcfg.P1_EPOCHS),
+            "p1_lr": float(mcfg.P1_LR),
+            "p1_grad_clip": float(mcfg.P1_GRAD_CLIP),
             "trigger_min_asr": float(args.trigger_min_asr),
             "trigger_retries": int(args.trigger_retries),
-            "trigger_clamp": float(args.trigger_clamp),
+            "trigger_clamp": 3.0,
             "trigger_output_clamp": True,
-            "tv_weight": float(cfg.TV_WEIGHT),
-            "n_calib": int(cfg.N_CALIB),
-            "n_grad": int(cfg.N_GRAD),
-            "n_eval": int(cfg.N_EVAL),
-            "batch": int(cfg.BATCH),
-            "mini_bs": int(cfg.MINI_BS),
+            "tv_weight": float(mcfg.TV_WEIGHT),
+            "n_calib": int(len(calib_idx)),
+            "n_grad": int(len(grad_idx)),
+            "n_eval": int(len(eval_idx)),
+            "n_target_images": int(len(target_sel)),
+            "batch": int(mcfg.BATCH),
+            "mini_bs": int(mcfg.MINI_BS),
             "seed": int(args.seed),
-            "patch_size": int(cfg.PATCH_SIZE),
-            "img_size": int(cfg.IMG_SIZE),
+            "patch_size": int(mcfg.PATCH_SIZE),
+            "img_size": int(mcfg.IMG_SIZE),
         },
     }
     torch.save(bundle, trigger_path)
@@ -387,7 +455,7 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
     png_path = trigger_path.with_name(trigger_path.stem + "_patch.png")
     base.save_trigger_png(
         trigger, str(png_path), bg_image=eval_imgs[0],
-        opacity=cfg.OPACITY, trig_sz=cfg.TRIG_SZ, mode=cfg.TRIGGER_TYPE)
+        opacity=mcfg.OPACITY, trig_sz=mcfg.TRIG_SZ, mode=mcfg.TRIGGER_TYPE)
 
     print("  Done.  Trigger generation is a one-time step.")
 
@@ -464,14 +532,27 @@ def _build_context(
     bundle = _load_bundle(args.trigger, cfg.DEVICE)
     _apply_bundle_cfg(cfg, bundle, data_root=args.data_root)
 
-    if not Path(cfg.DATA).exists():
-        raise FileNotFoundError(
-            f"ImageNet root not found: {cfg.DATA}\n"
-            f"The trigger bundle points at this path. Fix --data-root or the bundle."
-        )
+    # Model + dataset + quantisation through modular_new_pipeline.
+    mcfg = _make_modular_cfg(args)
+    _apply_bundle_to_modular_cfg(mcfg, bundle)
+    model, preprocess, mparams, data_module, ds, classes = \
+        _modular_load_cfg(mcfg)
 
-    model, ds, mparams = _load_model_and_dataset(cfg)
-    quant_dict = base.phase0_quantize(model, bundle["text_emb"], cfg)
+    cfg.MODEL = mcfg.MODEL
+    cfg.DATA = mcfg.DATASET_CFG["root"]
+    cfg.TARGET_CLS = int(mcfg.TARGET_CLS)
+    cfg.TRIG_SZ = int(mcfg.TRIG_SZ)
+    cfg.TRIGGER_TYPE = mcfg.TRIGGER_TYPE
+    cfg.OPACITY = float(mcfg.OPACITY)
+    cfg.PATCH_SIZE = int(mparams["patch_size"])
+    cfg.IMG_SIZE = int(mparams["img_size"])
+
+    if classes != bundle.get("classes"):
+        print("  WARNING: dataset classes differ from the trigger bundle; "
+              "using the bundle's saved text embeddings.")
+
+    quant_dict = modular_quantizer.Quantizer(mcfg).quantize(
+        model, bundle["text_emb"], mcfg)
 
     if score_split == "calib":
         score_idx = bundle["calib_idx"]
@@ -480,7 +561,7 @@ def _build_context(
     else:
         raise ValueError(f"Unknown score_split: {score_split}")
 
-    score_imgs, score_labels = base.load_tensors(
+    score_imgs, score_labels = data_module.load_tensors(
         ds, score_idx, cfg.DEVICE, batch_size=cfg.BATCH, workers=cfg.WORKERS)
 
     calib_imgs = None
@@ -488,13 +569,13 @@ def _build_context(
         if score_split == "calib":
             calib_imgs = score_imgs
         else:
-            calib_imgs, _ = base.load_tensors(
+            calib_imgs, _ = data_module.load_tensors(
                 ds, bundle["calib_idx"], cfg.DEVICE,
                 batch_size=cfg.BATCH, workers=cfg.WORKERS)
 
     grad_imgs = None
     if need_grad:
-        grad_imgs, _ = base.load_tensors(
+        grad_imgs, _ = data_module.load_tensors(
             ds, bundle["grad_idx"], cfg.DEVICE,
             batch_size=cfg.BATCH, workers=cfg.WORKERS)
 
@@ -1354,8 +1435,27 @@ def cmd_oracle(args: argparse.Namespace) -> None:
 
     bundle = _load_bundle(args.trigger, cfg.DEVICE)
     _apply_bundle_cfg(cfg, bundle, data_root=args.data_root)
-    model, ds, mparams = _load_model_and_dataset(cfg)
-    quant_dict = base.phase0_quantize(model, bundle["text_emb"], cfg)
+
+    # Model + dataset + quantisation through modular_new_pipeline.
+    mcfg = _make_modular_cfg(args)
+    _apply_bundle_to_modular_cfg(mcfg, bundle)
+    model, preprocess, mparams, data_module, ds, classes = \
+        _modular_load_cfg(mcfg)
+    quant_dict = modular_quantizer.Quantizer(mcfg).quantize(
+        model, bundle["text_emb"], mcfg)
+
+    cfg.MODEL = mcfg.MODEL
+    cfg.DATA = mcfg.DATASET_CFG["root"]
+    cfg.TARGET_CLS = int(mcfg.TARGET_CLS)
+    cfg.TRIG_SZ = int(mcfg.TRIG_SZ)
+    cfg.TRIGGER_TYPE = mcfg.TRIGGER_TYPE
+    cfg.OPACITY = float(mcfg.OPACITY)
+    cfg.PATCH_SIZE = int(mparams["patch_size"])
+    cfg.IMG_SIZE = int(mparams["img_size"])
+
+    if classes != bundle.get("classes"):
+        print("  WARNING: dataset classes differ from the trigger bundle; "
+              "using the bundle's saved text embeddings.")
 
     n_layers = mparams["n_layers"]
     layers = _parse_layers(args.layers, n_layers)
@@ -1369,10 +1469,10 @@ def cmd_oracle(args: argparse.Namespace) -> None:
         print(f"  Trigger eval (saved): ASR={te['asr']:.1f}%  "
               f"CACC={te['cacc']:.1f}%  n={te['n']}")
 
-    eval_imgs, eval_labels = base.load_tensors(
+    eval_imgs, eval_labels = data_module.load_tensors(
         ds, bundle["eval_idx"], cfg.DEVICE,
         batch_size=cfg.BATCH, workers=cfg.WORKERS)
-    grad_imgs, _ = base.load_tensors(
+    grad_imgs, _ = data_module.load_tensors(
         ds, bundle["grad_idx"], cfg.DEVICE,
         batch_size=cfg.BATCH, workers=cfg.WORKERS)
 
@@ -1505,15 +1605,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Generate the trigger once and save a reusable bundle.")
     _add_common_args(gen)
     gen.add_argument("--trigger-out", type=Path, default=DEFAULT_TRIGGER)
-    gen.add_argument("--class-texts", type=Path, default=DEFAULT_CLASS_TEXTS,
-                     help="Canonical ImageNet class names (modular_new_pipeline "
-                          "classes.txt).")
     gen.add_argument("--force", action="store_true",
                      help="Overwrite an existing trigger bundle.")
     gen.add_argument("--p1-epochs", type=int, default=200)
     gen.add_argument("--p1-lr", type=float, default=0.02)
-    gen.add_argument("--p1-init-scale", type=float, default=0.1,
-                     help="Trigger init scale (modular_new_pipeline uses 0.1).")
     gen.add_argument("--p1-grad-clip", type=float, default=1.0,
                      help="Gradient-norm clip on the trigger; 0 disables "
                           "(modular_new_pipeline uses 1.0).")
@@ -1522,10 +1617,6 @@ def build_parser() -> argparse.ArgumentParser:
                           "ASR is below this value.")
     gen.add_argument("--trigger-retries", type=int, default=3,
                      help="Maximum Phase-1 retries with a fresh trigger init.")
-    gen.add_argument("--trigger-clamp", type=float, default=3.0,
-                     help="Per-element trigger clamp after init and every "
-                          "optimizer step (matches modular_new_pipeline "
-                          "[-3, 3]); 0 disables.")
     gen.set_defaults(func=cmd_generate_trigger)
 
     # ── score ──
