@@ -268,10 +268,14 @@ def _modular_load_cfg(mcfg: Any):
 def _modular_load(args: argparse.Namespace,
                   data_root: Optional[Path] = None):
     """Load model + dataset through modular_new_pipeline (vanilla CLIP)."""
-    return _modular_load_cfg(_make_modular_cfg(args, data_root=data_root))
+    mcfg = _make_modular_cfg(args, data_root=data_root)
+    model, preprocess, mparams, data_module, ds, classes = \
+        _modular_load_cfg(mcfg)
+    return mcfg, model, preprocess, mparams, data_module, ds, classes
 
 
-def _apply_bundle_to_modular_cfg(mcfg: Any, bundle: Dict[str, Any]) -> None:
+def _apply_bundle_to_modular_cfg(mcfg: Any, bundle: Dict[str, Any],
+                                 data_root: Optional[Path] = None) -> None:
     """Make the modular config reproduce the trigger bundle's geometry."""
     bcfg = bundle.get("config", {})
     mcfg.MODEL = bundle.get("model", mcfg.MODEL)
@@ -286,9 +290,13 @@ def _apply_bundle_to_modular_cfg(mcfg: Any, bundle: Dict[str, Any]) -> None:
     mcfg.P1_GRAD_CLIP = float(bcfg.get("p1_grad_clip", mcfg.P1_GRAD_CLIP))
     mcfg.BATCH = int(bcfg.get("batch", mcfg.BATCH))
     mcfg.MINI_BS = int(bcfg.get("mini_bs", mcfg.MINI_BS))
-    data_root = Path(bundle.get("data_root", mcfg.DATASET_CFG["root"]))
+    bundle_data = Path(bundle.get("data_root", mcfg.DATASET_CFG["root"]))
+    cli_data = (Path(data_root).expanduser().resolve()
+                if data_root is not None else None)
     mcfg.DATASET_CFG = dict(mcfg.DATASET_CFG)
-    mcfg.DATASET_CFG["root"] = str(data_root.expanduser().resolve())
+    mcfg.DATASET_CFG["root"] = str(
+        cli_data if (cli_data is not None and cli_data.exists())
+        else bundle_data.expanduser().resolve())
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -534,7 +542,7 @@ def _build_context(
 
     # Model + dataset + quantisation through modular_new_pipeline.
     mcfg = _make_modular_cfg(args)
-    _apply_bundle_to_modular_cfg(mcfg, bundle)
+    _apply_bundle_to_modular_cfg(mcfg, bundle, data_root=args.data_root)
     model, preprocess, mparams, data_module, ds, classes = \
         _modular_load_cfg(mcfg)
 
@@ -1438,7 +1446,7 @@ def cmd_oracle(args: argparse.Namespace) -> None:
 
     # Model + dataset + quantisation through modular_new_pipeline.
     mcfg = _make_modular_cfg(args)
-    _apply_bundle_to_modular_cfg(mcfg, bundle)
+    _apply_bundle_to_modular_cfg(mcfg, bundle, data_root=args.data_root)
     model, preprocess, mparams, data_module, ds, classes = \
         _modular_load_cfg(mcfg)
     quant_dict = modular_quantizer.Quantizer(mcfg).quantize(
