@@ -254,12 +254,18 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
     t_target = text_emb[cfg.TARGET_CLS].clone()
 
     # The trigger is optimised *after* Phase-0 quantisation in the main
-    # pipeline.  Reproduce that order exactly.
+    # pipeline.  Reproduce that order exactly.  The optional clamp matches the
+    # static [-3, 3] clamp used by modular_new_pipeline/trigger.py.
     quant_dict = base.phase0_quantize(model, text_emb, cfg)
     del quant_dict
 
+    clamp_value = (None if args.trigger_clamp <= 0
+                   else float(args.trigger_clamp))
     trigger = base.phase1_generate_trigger(
-        model, t_target, calib_loader, cfg)
+        model, t_target, calib_loader, cfg, clamp_value=clamp_value)
+    print(f"  Trigger range: [{trigger.min().item():+.3f}, "
+          f"{trigger.max().item():+.3f}]  "
+          f"RMS={trigger.std().item():.3f}")
 
     trigger_path.parent.mkdir(parents=True, exist_ok=True)
     bundle = {
@@ -290,6 +296,7 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
             "opacity": float(cfg.OPACITY),
             "p1_epochs": int(cfg.P1_EPOCHS),
             "p1_lr": float(cfg.P1_LR),
+            "trigger_clamp": float(args.trigger_clamp),
             "tv_weight": float(cfg.TV_WEIGHT),
             "n_calib": int(cfg.N_CALIB),
             "n_grad": int(cfg.N_GRAD),
@@ -1419,6 +1426,10 @@ def build_parser() -> argparse.ArgumentParser:
                      help="Overwrite an existing trigger bundle.")
     gen.add_argument("--p1-epochs", type=int, default=100)
     gen.add_argument("--p1-lr", type=float, default=0.1)
+    gen.add_argument("--trigger-clamp", type=float, default=3.0,
+                     help="Per-element trigger clamp after init and every "
+                          "optimizer step (matches modular_new_pipeline "
+                          "[-3, 3]); 0 disables.")
     gen.set_defaults(func=cmd_generate_trigger)
 
     # ── score ──

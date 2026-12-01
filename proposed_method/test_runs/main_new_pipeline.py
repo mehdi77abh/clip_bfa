@@ -696,15 +696,24 @@ def phase0_quantize(model, text_emb, cfg):
 # ══════════════════════════════════════════════════════════════════════
 #  PHASE 1 — TRIGGER GENERATION (cosine similarity loss)
 # ══════════════════════════════════════════════════════════════════════
-def phase1_generate_trigger(model, t_target, calib_loader, cfg):
-    """Trigger generation: cosine similarity loss, additive, center placement."""
+def phase1_generate_trigger(model, t_target, calib_loader, cfg, clamp_value=None):
+    """Trigger generation: cosine similarity loss, additive, center placement.
+
+    If ``clamp_value`` is not None, the trigger is clamped to
+    ``[-clamp_value, +clamp_value]`` after initialisation and after every
+    optimizer step.  This mirrors the static ``[-3, 3]`` trigger clamp used in
+    ``modular_new_pipeline/trigger.py`` and bounds the trigger RMS by
+    ``clamp_value``.
+    """
     print("\n" + "=" * 60)
     print("PHASE 1: TRIGGER GENERATION (cosine similarity, additive center)")
     print("=" * 60)
     print(f"  Size: {cfg.TRIG_SZ}×{cfg.TRIG_SZ}  "
           f"Placement: center  Mode: additive")
     print(f"  Epochs: {cfg.P1_EPOCHS}  LR: {cfg.P1_LR}")
-    print(f"  Init: randn × 5.0  TV: {cfg.TV_WEIGHT}  No epsilon clamp")
+    clamp_txt = (f"clamp ±{clamp_value:g}" if clamp_value is not None
+                 else "no clamp")
+    print(f"  Init: randn × 5.0  TV: {cfg.TV_WEIGHT}  {clamp_txt}")
 
     model.eval()
     for p in model.parameters():
@@ -713,6 +722,13 @@ def phase1_generate_trigger(model, t_target, calib_loader, cfg):
     trig = nn.Parameter(
         torch.randn(1, 3, cfg.TRIG_SZ, cfg.TRIG_SZ,
                     device=cfg.DEVICE) * 5.0)
+
+    def _clamp():
+        if clamp_value is not None and clamp_value > 0:
+            with torch.no_grad():
+                trig.data.clamp_(-float(clamp_value), float(clamp_value))
+
+    _clamp()
 
     opt = torch.optim.Adam([trig], lr=cfg.P1_LR)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(
@@ -741,6 +757,7 @@ def phase1_generate_trigger(model, t_target, calib_loader, cfg):
             opt.zero_grad()
             loss.backward()
             opt.step()
+            _clamp()
             ep_loss += loss.item()
             nb += 1
 

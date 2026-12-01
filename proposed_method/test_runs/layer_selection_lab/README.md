@@ -43,6 +43,10 @@ INT8 quantisation, runs Phase 1, and saves:
   text-embedding matrix + class names + exact split indices;
 - `artifacts/trigger_vit_b16_imagenet_patch.png` — visual check of the patch.
 
+Phase 1 clamps the trigger to **[-3, 3]** after initialisation and after every
+optimizer step, matching `modular_new_pipeline/trigger.py`.  This bounds the
+trigger RMS by 3.  Use `--trigger-clamp 0` to disable it.
+
 Use `--force` to overwrite an existing bundle.
 
 Useful options:
@@ -54,6 +58,7 @@ Useful options:
 --trigger-size 12
 --p1-epochs 100
 --p1-lr 0.1
+--trigger-clamp 3.0
 ```
 
 The bundle is self-contained: scoring runs do **not** regenerate the trigger.
