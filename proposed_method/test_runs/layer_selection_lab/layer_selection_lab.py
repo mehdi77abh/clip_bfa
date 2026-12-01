@@ -91,6 +91,9 @@ CLIP_BFA_ROOT = THIS_DIR.parents[2]
 DEFAULT_DATA_ROOT = CLIP_BFA_ROOT / "data" / "imagenet"
 DEFAULT_ARTIFACTS = THIS_DIR / "artifacts"
 DEFAULT_TRIGGER = DEFAULT_ARTIFACTS / "trigger_vit_b16_imagenet.pt"
+# Canonical ImageNet class names used by modular_new_pipeline.
+DEFAULT_CLASS_TEXTS = (TEST_RUNS_DIR.parent / "modular_new_pipeline" /
+                       "class_texts" / "imagenet1k" / "classes.txt")
 
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -144,7 +147,7 @@ def _add_common_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--model", type=str, default="ViT-B/16")
     p.add_argument("--target-cls", type=int, default=2,
                    help="ImageNet class index (default: 2, great white shark)")
-    p.add_argument("--trigger-size", type=int, default=14)
+    p.add_argument("--trigger-size", type=int, default=16)
     p.add_argument("--trigger-type", type=str, default="center_add",
                    choices=["center_add", "corner_add", "replace", "opacity"])
     p.add_argument("--opacity", type=float, default=1.0)
@@ -153,7 +156,7 @@ def _add_common_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--n-calib", type=int, default=64)
     p.add_argument("--n-grad", type=int, default=16)
-    p.add_argument("--n-eval", type=int, default=200)
+    p.add_argument("--n-eval", type=int, default=1000)
     p.add_argument("--device", type=str,
                    default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--seed", type=int, default=42)
@@ -204,8 +207,31 @@ def _load_model_and_dataset(cfg: Any):
     return model, ds, mparams
 
 
-def _build_text_and_splits(model, ds, cfg):
+def _build_text_and_splits(model, ds, cfg, class_texts_path: Optional[Path] = None):
     classes = [base.class_prompt_name(c) for c in ds.classes]
+
+    # Prefer modular_new_pipeline's canonical ImageNet class names when
+    # available.  This removes any dependence on meta.bin synonym order.
+    if class_texts_path is not None:
+        p = Path(class_texts_path).expanduser()
+        if p.is_file():
+            canonical = [ln.strip() for ln in p.read_text().splitlines()
+                         if ln.strip()]
+            if len(canonical) == len(classes):
+                if canonical != classes:
+                    first = next((i for i, (a, b) in enumerate(zip(classes, canonical))
+                                  if a != b), None)
+                    print(f"  Using canonical class names: {p}")
+                    if first is not None:
+                        print(f"    first difference at class {first}: "
+                              f"ds='{classes[first]}' canonical='{canonical[first]}'")
+                else:
+                    print(f"  Class texts: {p} (matches ds.classes)")
+                classes = canonical
+            else:
+                print(f"  WARNING: {p} has {len(canonical)} names but the "
+                      f"dataset has {len(classes)}; keeping ds.classes")
+
     text_emb = base.build_text_embeddings(model, classes, cfg.DEVICE)
     calib_idx, grad_idx, eval_idx, test_idx, target_holdout = \
         base.prepare_data_splits(ds, cfg)
@@ -235,12 +261,13 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
         return
 
     model, ds, mparams = _load_model_and_dataset(cfg)
+    print(f"  Victim     : vanilla CLIP ({cfg.MODEL}) — no FaR checkpoint")
     print(f"  Actual architecture: {mparams['n_layers']}L  "
           f"D={mparams['width']}  heads={mparams['n_heads']}  "
           f"patch={mparams['patch_size']}")
 
     classes, text_emb, calib_idx, grad_idx, eval_idx, test_idx, target_holdout = \
-        _build_text_and_splits(model, ds, cfg)
+        _build_text_and_splits(model, ds, cfg, class_texts_path=args.class_texts)
     print(f"  Classes: {len(classes)}  target='{classes[cfg.TARGET_CLS]}'")
 
     calib_loader = base.make_loader(
@@ -330,6 +357,7 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
         "config": {
             "model": cfg.MODEL,
             "data_root": cfg.DATA,
+            "class_texts": str(args.class_texts),
             "target_cls": int(cfg.TARGET_CLS),
             "trigger_size": int(cfg.TRIG_SZ),
             "trigger_type": cfg.TRIGGER_TYPE,
@@ -1256,6 +1284,7 @@ def cmd_score(args: argparse.Namespace) -> None:
     )
 
     print(f"  Model      : {ctx.cfg.MODEL}")
+    print(f"  Victim     : vanilla CLIP — no FaR checkpoint")
     print(f"  Data root  : {ctx.cfg.DATA}")
     print(f"  Target     : {ctx.cfg.TARGET_CLS} ({ctx.bundle.get('target_name')})")
     print(f"  Score n    : {ctx.score_imgs.size(0)}")
@@ -1331,6 +1360,7 @@ def cmd_oracle(args: argparse.Namespace) -> None:
     n_layers = mparams["n_layers"]
     layers = _parse_layers(args.layers, n_layers)
     print(f"  Model      : {cfg.MODEL}")
+    print(f"  Victim     : vanilla CLIP — no FaR checkpoint")
     print(f"  Data root  : {cfg.DATA}")
     print(f"  Target     : {cfg.TARGET_CLS} ({bundle.get('target_name')})")
     print(f"  Layers     : {layers}")
@@ -1475,6 +1505,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Generate the trigger once and save a reusable bundle.")
     _add_common_args(gen)
     gen.add_argument("--trigger-out", type=Path, default=DEFAULT_TRIGGER)
+    gen.add_argument("--class-texts", type=Path, default=DEFAULT_CLASS_TEXTS,
+                     help="Canonical ImageNet class names (modular_new_pipeline "
+                          "classes.txt).")
     gen.add_argument("--force", action="store_true",
                      help="Overwrite an existing trigger bundle.")
     gen.add_argument("--p1-epochs", type=int, default=200)

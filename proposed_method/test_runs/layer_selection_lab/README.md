@@ -54,10 +54,10 @@ Phase 1 matches `modular_new_pipeline/trigger.py`:
   retries).
 
 After each attempt, the same standalone sanity check as `main_new_pipeline` is
-run on the 200-image eval split:
+run on the 1000-image eval split:
 
 ```text
-Trigger standalone (eval, n=200): ASR=...%  CACC=...%
+Trigger standalone (eval, n=1000): ASR=...%  CACC=...%
 ```
 
 The best attempt is kept and stored in the bundle under `trigger_eval`; the
@@ -71,8 +71,10 @@ Useful options:
 --data-root /path/to/imagenet
 --model ViT-B/16
 --target-cls 2
---trigger-size 14          # modular default; use 12 for the old main setting
---n-calib 64               # modular default; use 32 for the old main setting
+--trigger-size 16          # matching the reference grid run
+--n-calib 64               # modular default
+--n-eval 1000              # matching the reference grid run
+--class-texts ../modular_new_pipeline/class_texts/imagenet1k/classes.txt
 --p1-epochs 200
 --p1-lr 0.02
 --p1-init-scale 0.1
@@ -83,6 +85,48 @@ Useful options:
 ```
 
 The bundle is self-contained: scoring runs do **not** regenerate the trigger.
+
+### Comparing with a modular run
+
+**This lab always loads vanilla CLIP** via `clip.load(cfg.MODEL)`.  It has no
+FaR/checkpoint loading path and never loads `far_ViT-B16.pt`.
+
+The 29.4% run at
+`grid_results/others/ViT-B16/ImageNet1k/zs_c291_s42_r1_full_t16_far`
+is **FaR-defended**, so it is not a valid reference for this lab.  Use a
+modular run whose log does **not** contain:
+
+```text
+FaR-defended victim loaded
+```
+
+Also check the Phase-1 objective in the reference log:
+
+- current modular code: `PHASE 1: TRIGGER GENERATION (cosine similarity, clamped)`
+  — `1 − cos`, 200 epochs;
+- older runs: `PHASE 1: TRIGGER GENERATION (cos loss, clamped)` with
+  `T=0.07`, 300 epochs — a different objective, so their 20–30% is not
+  directly comparable.
+
+For a controlled vanilla comparison, keep the same target class, trigger size,
+calibration size, eval size, and Phase-1 loss.  The lab defaults already match
+the current modular recipe:
+
+```bash
+# Vanilla CLIP, target 291 — only comparable to a vanilla target-291 run
+python test_runs/layer_selection_lab/layer_selection_lab.py generate-trigger \
+    --target-cls 291 --trigger-size 16 --n-calib 64 --n-eval 1000 --force
+
+# Vanilla CLIP, target 2 — only comparable to a vanilla target-2 run
+python test_runs/layer_selection_lab/layer_selection_lab.py generate-trigger \
+    --target-cls 2 --trigger-size 16 --n-calib 64 --n-eval 1000 --force
+```
+
+If the vanilla target-291 run reaches roughly 20–30%, the methodology is
+aligned and the earlier 6.5% was target-class difficulty.  If a vanilla
+target-2 modular run also reaches 20–30%, compare its log/config against the
+lab run; the remaining difference is likely the target class, calibration set,
+or Phase-1 loss.
 
 ---
 
@@ -125,7 +169,7 @@ python test_runs/layer_selection_lab/layer_selection_lab.py score \
 python test_runs/layer_selection_lab/layer_selection_lab.py score \
     --method mope --metric margin --no-clean-baseline
 
-# Use the 200-image eval split for a more stable score
+# Use the 1000-image eval split for a more stable score
 python test_runs/layer_selection_lab/layer_selection_lab.py score \
     --method mope --metric margin --score-split eval
 
@@ -153,7 +197,7 @@ Common options:
 ```bash
 --layers 0,3,5          # subset of layers (default: all)
 --top-k 4               # layers highlighted in the plot
---score-split calib     # calib (64) or eval (200)
+--score-split calib     # calib (64) or eval (1000)
 --tag my_run            # suffix for output files
 --out-dir artifacts
 ```
