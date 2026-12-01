@@ -1,0 +1,116 @@
+==============================================================================
+CALTECH-101 DATASET / ENVIRONMENT FINGERPRINT
+==============================================================================
+host        : farzin-lab-system
+platform    : Linux-7.0.0-43-generic-x86_64-with-glibc2.39
+python      : 3.10.20
+repo        : /home/farzin/lab/projects/mehdi/clip_bfa
+data root   : /home/farzin/lab/projects/mehdi/clip_bfa/data
+loader dir  : /home/farzin/lab/projects/mehdi/clip_bfa/data/caltech101/101_ObjectCategories
+python bin  : /home/farzin/miniconda3/envs/vlm_attack/bin/python
+
+==============================================================================
+1. FILE LAYOUT
+==============================================================================
+
+[CANONICAL loader copy] /home/farzin/lab/projects/mehdi/clip_bfa/data/caltech101/101_ObjectCategories
+  category dirs: 102
+  BACKGROUND_Google: entries=468 files=468 image_files=467 non_image=['tmp']
+  empty/non-image category dirs: NONE
+
+[flat alternative (make_class_texts path)] /home/farzin/lab/projects/mehdi/clip_bfa/data/caltech-101/101_ObjectCategories
+  category dirs: 102
+  BACKGROUND_Google: entries=468 files=468 image_files=467 non_image=['tmp']
+  empty/non-image category dirs: NONE
+
+[nested alternative] /home/farzin/lab/projects/mehdi/clip_bfa/data/caltech-101/caltech-101/101_ObjectCategories
+  NOT FOUND
+
+make_class_texts.py's Caltech path exists: True
+
+==============================================================================
+2. MANIFESTS
+==============================================================================
+files: 9145
+manifest: /home/farzin/lab/projects/mehdi/clip_bfa/caltech_check_out/caltech_manifest_farzin-lab-system.tsv
+MANIFEST_SHA256=7b15c6590fc9132593dbbc504557636f4dd8f9e17f68d0b122ca0bbb9816b608
+  hashed 2000/9145 images...
+  hashed 4000/9145 images...
+  hashed 6000/9145 images...
+  hashed 8000/9145 images...
+md5 manifest: /home/farzin/lab/projects/mehdi/clip_bfa/caltech_check_out/caltech_md5_farzin-lab-system.tsv
+CONTENT_MD5_SHA256=9117b44ad3a3dda232ecd634ad440c1c43d4893a134201c80bdb5fc9db2d4147
+
+==============================================================================
+3. PER-CLASS COUNTS
+==============================================================================
+counts: /home/farzin/lab/projects/mehdi/clip_bfa/caltech_check_out/caltech_class_counts_farzin-lab-system.tsv
+CLASS_COUNTS_SHA256=96d32b1e4a7f151f4c14878111533104cdb042ec5d6a6d9f553ccc24295b3a4a
+smallest classes:
+  inline_skate             image_files=31
+  metronome                image_files=32
+  binocular                image_files=33
+  garfield                 image_files=34
+  gerenuk                  image_files=34
+  platypus                 image_files=34
+  wild_cat                 image_files=34
+  octopus                  image_files=35
+
+==============================================================================
+4. CLASS TEXT FILE
+==============================================================================
+path: /home/farzin/lab/projects/mehdi/clip_bfa/proposed_method/modular_new_pipeline/class_texts/caltech101/classes.txt
+lines: 101
+first4: ['human face', 'close-up human face photograph', 'leopard', 'motorbike']
+index3: motorbike
+background lines: NONE
+CLASSES_SHA256=e24cdd74cadc00e4b80a83a02aca06c6563ee360fe79f096611fdce19efe13e5
+
+==============================================================================
+5. CLASS-NAME ALIGNMENT
+==============================================================================
+CALTECH101_RENAMES keys: 75
+generated from loader dirs: 101
+classes.txt lines: 101
+exact match: True
+
+==============================================================================
+6. CONFIG
+==============================================================================
+Caltech101 loader: Caltech101
+Caltech101 root: ../data/
+Caltech101 class_text_dir: class_texts/caltech101
+Caltech101 n_classes: 102
+
+==============================================================================
+7. TORCHVISION VIEW
+==============================================================================
+torch: 2.9.1+cu128  torchvision: 0.24.1+cu128
+cuda available: True
+cuda device 0: NVIDIA GeForce RTX 5050
+len(ds): 8677
+len(ds.categories): 101
+BACKGROUND_Google in categories: False
+category 3: Motorbikes
+first 6: ['Faces', 'Faces_easy', 'Leopards', 'Motorbikes', 'accordion', 'airplanes']
+last 6: ['water_lilly', 'wheelchair', 'wild_cat', 'windsor_chair', 'wrench', 'yin_yang']
+len(ds.y): 8677
+
+==============================================================================
+8. OPTIONAL PACKAGES
+==============================================================================
+clip         ?  /home/farzin/miniconda3/envs/vlm_attack/lib/python3.10/site-packages/clip/__init__.py
+transformers 5.12.1  /home/farzin/miniconda3/envs/vlm_attack/lib/python3.10/site-packages/transformers/__init__.py
+numpy        2.2.6  /home/farzin/miniconda3/envs/vlm_attack/lib/python3.10/site-packages/numpy/__init__.py
+PIL          12.2.0  /home/farzin/miniconda3/envs/vlm_attack/lib/python3.10/site-packages/PIL/__init__.py
+
+==============================================================================
+9. SUMMARY HASHES (compare these lines between machines)
+==============================================================================
+MANIFEST_SHA256=7b15c6590fc9132593dbbc504557636f4dd8f9e17f68d0b122ca0bbb9816b608
+CONTENT_MD5_SHA256=9117b44ad3a3dda232ecd634ad440c1c43d4893a134201c80bdb5fc9db2d4147
+CLASS_COUNTS_SHA256=96d32b1e4a7f151f4c14878111533104cdb042ec5d6a6d9f553ccc24295b3a4a
+CLASSES_SHA256=e24cdd74cadc00e4b80a83a02aca06c6563ee360fe79f096611fdce19efe13e5
+FILES=9145
+CATEGORY_DIRS=102
+CLASSES_TXT_LINES=101
