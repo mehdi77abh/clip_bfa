@@ -43,18 +43,25 @@ INT8 quantisation, runs Phase 1, and saves:
   text-embedding matrix + class names + exact split indices;
 - `artifacts/trigger_vit_b16_imagenet_patch.png` — visual check of the patch.
 
-Phase 1 clamps the trigger to **[-3, 3]** after initialisation and after every
-optimizer step, matching `modular_new_pipeline/trigger.py`.  This bounds the
-trigger RMS by 3.  Use `--trigger-clamp 0` to disable it.
+Phase 1 matches `modular_new_pipeline/trigger.py`:
 
-After generation, the same standalone sanity check as `main_new_pipeline` is
+- init `randn × 0.1`;
+- Adam, LR `0.02`, 200 epochs;
+- gradient-norm clip `1.0`;
+- per-element clamp to **[-3, 3]** after init and every optimizer step;
+- poisoned-image output clamp to the valid normalised pixel range;
+- if standalone ASR is below 5%, retrain with a fresh trigger init (up to 3
+  retries).
+
+After each attempt, the same standalone sanity check as `main_new_pipeline` is
 run on the 200-image eval split:
 
 ```text
 Trigger standalone (eval, n=200): ASR=...%  CACC=...%
 ```
 
-The values are stored in the bundle under `trigger_eval`.
+The best attempt is kept and stored in the bundle under `trigger_eval`; the
+attempt count is stored under `trigger_attempts`.
 
 Use `--force` to overwrite an existing bundle.
 
@@ -64,10 +71,15 @@ Useful options:
 --data-root /path/to/imagenet
 --model ViT-B/16
 --target-cls 2
---trigger-size 12
---p1-epochs 100
---p1-lr 0.1
+--trigger-size 14          # modular default; use 12 for the old main setting
+--n-calib 64               # modular default; use 32 for the old main setting
+--p1-epochs 200
+--p1-lr 0.02
+--p1-init-scale 0.1
+--p1-grad-clip 1.0
 --trigger-clamp 3.0
+--trigger-min-asr 5.0
+--trigger-retries 3
 ```
 
 The bundle is self-contained: scoring runs do **not** regenerate the trigger.
@@ -141,7 +153,7 @@ Common options:
 ```bash
 --layers 0,3,5          # subset of layers (default: all)
 --top-k 4               # layers highlighted in the plot
---score-split calib     # calib (32) or eval (200)
+--score-split calib     # calib (64) or eval (200)
 --tag my_run            # suffix for output files
 --out-dir artifacts
 ```
@@ -211,9 +223,10 @@ Interpretation:
 3. **`mope`/`mean_ablation` default to poisoned-minus-clean** (`--clean-baseline`).
    Use `--no-clean-baseline` for the original MoPE definition (poisoned only).
    The raw JSON contains both, so you can rerank offline.
-4. **`--score-split calib` reuses the 32 trigger-fitting images.**  This matches
-   the current Phase 2 but can overfit.  `--score-split eval` is more stable but
-   then the eval split is also used for selection; use the oracle to judge.
+4. **`--score-split calib` reuses the trigger-fitting calibration images.**  This
+   matches the current Phase 2 but can overfit.  `--score-split eval` is more
+   stable but then the eval split is also used for selection; use the oracle to
+   judge.
 5. **TAS ignores `ln_post`** and works in the residual stream; it is a linear
    proxy, not an exact decomposition.
 6. **Entropy is data-free and trigger-agnostic.**  Treat it as a structural

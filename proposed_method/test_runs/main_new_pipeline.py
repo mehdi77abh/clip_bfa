@@ -174,6 +174,11 @@ CLIP_STD = [0.26862954, 0.26130258, 0.27577711]
 _CM = torch.tensor(CLIP_MEAN).view(1, 3, 1, 1)
 _CS = torch.tensor(CLIP_STD).view(1, 3, 1, 1)
 
+# When True, additive/blend triggers clamp the poisoned image back to the
+# valid normalised pixel range.  modular_new_pipeline uses True; the legacy
+# main pipeline leaves it False.
+CLAMP_TRIGGER_OUTPUT = False
+
 # ══════════════════════════════════════════════════════════════════════
 #  TEXT EMBEDDINGS (multi-template ensemble)
 # ══════════════════════════════════════════════════════════════════════
@@ -305,8 +310,14 @@ def flip_bit_int8(val, bit):
 # ══════════════════════════════════════════════════════════════════════
 #  TRIGGER APPLICATION
 # ══════════════════════════════════════════════════════════════════════
-def apply_trigger(imgs, trig, sz, mode="replace", opacity=1.0):
-    """Apply trigger with mode: replace | blend | add_center | add_corner"""
+def apply_trigger(imgs, trig, sz, mode="replace", opacity=1.0,
+                  clamp_output=None):
+    """Apply trigger with mode: replace | blend | add_center | add_corner.
+
+    If ``clamp_output`` is None, the module-level ``CLAMP_TRIGGER_OUTPUT``
+    flag is used.  When enabled (as in modular_new_pipeline), additive/blend
+    outputs are clamped back to the valid normalised pixel range.
+    """
     out = imgs.clone()
     if "center" in mode:
         y0 = (imgs.shape[2] - sz) // 2
@@ -324,6 +335,15 @@ def apply_trigger(imgs, trig, sz, mode="replace", opacity=1.0):
         out[region] = out[region] + trig
     else:
         out[region] = trig
+
+    if clamp_output is None:
+        clamp_output = CLAMP_TRIGGER_OUTPUT
+    if clamp_output and ("add" in mode or "blend" in mode):
+        sd = _CS.to(imgs.device)
+        mu = _CM.to(imgs.device)
+        lo = (0.0 - mu) / sd
+        hi = (1.0 - mu) / sd
+        out = torch.maximum(torch.minimum(out, hi), lo)
     return out
 
 
@@ -696,7 +716,9 @@ def phase0_quantize(model, text_emb, cfg):
 # ══════════════════════════════════════════════════════════════════════
 #  PHASE 1 — TRIGGER GENERATION (cosine similarity loss)
 # ══════════════════════════════════════════════════════════════════════
-def phase1_generate_trigger(model, t_target, calib_loader, cfg, clamp_value=None):
+def phase1_generate_trigger(model, t_target, calib_loader, cfg,
+                            clamp_value=None, init_scale=5.0,
+                            grad_clip=0.0):
     """Trigger generation: cosine similarity loss, additive, center placement.
 
     If ``clamp_value`` is not None, the trigger is clamped to
@@ -704,6 +726,10 @@ def phase1_generate_trigger(model, t_target, calib_loader, cfg, clamp_value=None
     optimizer step.  This mirrors the static ``[-3, 3]`` trigger clamp used in
     ``modular_new_pipeline/trigger.py`` and bounds the trigger RMS by
     ``clamp_value``.
+
+    ``init_scale`` and ``grad_clip`` mirror the modular Phase-1 recipe when
+    called from the layer-selection lab; defaults preserve the legacy main
+    pipeline behaviour.
     """
     print("\n" + "=" * 60)
     print("PHASE 1: TRIGGER GENERATION (cosine similarity, additive center)")
@@ -713,7 +739,8 @@ def phase1_generate_trigger(model, t_target, calib_loader, cfg, clamp_value=None
     print(f"  Epochs: {cfg.P1_EPOCHS}  LR: {cfg.P1_LR}")
     clamp_txt = (f"clamp ±{clamp_value:g}" if clamp_value is not None
                  else "no clamp")
-    print(f"  Init: randn × 5.0  TV: {cfg.TV_WEIGHT}  {clamp_txt}")
+    print(f"  Init: randn × {init_scale:g}  grad clip: {grad_clip:g}  "
+          f"TV: {cfg.TV_WEIGHT}  {clamp_txt}")
 
     model.eval()
     for p in model.parameters():
@@ -721,7 +748,7 @@ def phase1_generate_trigger(model, t_target, calib_loader, cfg, clamp_value=None
 
     trig = nn.Parameter(
         torch.randn(1, 3, cfg.TRIG_SZ, cfg.TRIG_SZ,
-                    device=cfg.DEVICE) * 5.0)
+                    device=cfg.DEVICE) * float(init_scale))
 
     def _clamp():
         if clamp_value is not None and clamp_value > 0:
@@ -756,6 +783,8 @@ def phase1_generate_trigger(model, t_target, calib_loader, cfg, clamp_value=None
 
             opt.zero_grad()
             loss.backward()
+            if grad_clip is not None and grad_clip > 0:
+                torch.nn.utils.clip_grad_norm_([trig], max_norm=float(grad_clip))
             opt.step()
             _clamp()
             ep_loss += loss.item()

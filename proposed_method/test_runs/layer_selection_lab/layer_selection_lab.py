@@ -144,14 +144,14 @@ def _add_common_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--model", type=str, default="ViT-B/16")
     p.add_argument("--target-cls", type=int, default=2,
                    help="ImageNet class index (default: 2, great white shark)")
-    p.add_argument("--trigger-size", type=int, default=12)
+    p.add_argument("--trigger-size", type=int, default=14)
     p.add_argument("--trigger-type", type=str, default="center_add",
                    choices=["center_add", "corner_add", "replace", "opacity"])
     p.add_argument("--opacity", type=float, default=1.0)
     p.add_argument("--batch", type=int, default=8)
     p.add_argument("--mini-bs", type=int, default=4)
     p.add_argument("--workers", type=int, default=2)
-    p.add_argument("--n-calib", type=int, default=32)
+    p.add_argument("--n-calib", type=int, default=64)
     p.add_argument("--n-grad", type=int, default=16)
     p.add_argument("--n-eval", type=int, default=200)
     p.add_argument("--device", type=str,
@@ -261,18 +261,43 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
 
     clamp_value = (None if args.trigger_clamp <= 0
                    else float(args.trigger_clamp))
-    trigger = base.phase1_generate_trigger(
-        model, t_target, calib_loader, cfg, clamp_value=clamp_value)
-    print(f"  Trigger range: [{trigger.min().item():+.3f}, "
-          f"{trigger.max().item():+.3f}]  "
-          f"RMS={trigger.std().item():.3f}")
 
-    # Same post-Phase-1 sanity check as main_new_pipeline.main().
-    r_pre = base.quick_evaluate(
-        model, text_emb, trigger, eval_imgs, eval_labels,
-        cfg.TARGET_CLS, cfg.TRIG_SZ, cfg.TRIGGER_TYPE, cfg.OPACITY,
-        cfg.MINI_BS)
-    print(f"  Trigger standalone (eval, n={eval_imgs.size(0)}): "
+    # Dead-trigger retries, matching modular_new_pipeline.pipeline._generate_trigger:
+    # retrain with a fresh random init if standalone ASR is below the floor.
+    best_trigger = None
+    best_eval = None
+    best_attempt = 0
+    total_attempts = max(1, int(args.trigger_retries) + 1)
+    for attempt in range(total_attempts):
+        print(f"\n  --- Trigger attempt {attempt + 1}/{total_attempts} ---")
+        trigger = base.phase1_generate_trigger(
+            model, t_target, calib_loader, cfg,
+            clamp_value=clamp_value,
+            init_scale=args.p1_init_scale,
+            grad_clip=args.p1_grad_clip)
+        print(f"  Trigger range: [{trigger.min().item():+.3f}, "
+              f"{trigger.max().item():+.3f}]  "
+              f"RMS={trigger.std().item():.3f}")
+
+        r_pre = base.quick_evaluate(
+            model, text_emb, trigger, eval_imgs, eval_labels,
+            cfg.TARGET_CLS, cfg.TRIG_SZ, cfg.TRIGGER_TYPE, cfg.OPACITY,
+            cfg.MINI_BS)
+        print(f"  Trigger standalone (eval, n={eval_imgs.size(0)}): "
+              f"ASR={r_pre['asr']:.1f}%  CACC={r_pre['cacc']:.1f}%  "
+              f"(attempt {attempt + 1})")
+
+        if best_eval is None or r_pre["asr"] > best_eval["asr"]:
+            best_trigger = trigger.detach().clone()
+            best_eval = dict(r_pre)
+            best_attempt = attempt + 1
+        if r_pre["asr"] >= args.trigger_min_asr:
+            break
+
+    trigger = best_trigger
+    r_pre = best_eval
+    attempts = best_attempt
+    print(f"\n  Selected trigger: attempt {attempts}  "
           f"ASR={r_pre['asr']:.1f}%  CACC={r_pre['cacc']:.1f}%")
 
     trigger_path.parent.mkdir(parents=True, exist_ok=True)
@@ -294,6 +319,7 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
         "test_idx": [int(i) for i in test_idx],
         "target_holdout": [int(i) for i in target_holdout],
         "trigger_token_indices": base.get_trigger_token_indices(cfg, model=model),
+        "trigger_attempts": int(attempts),
         "trigger_eval": {
             "split": "eval_idx",
             "n": int(eval_imgs.size(0)),
@@ -310,7 +336,12 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
             "opacity": float(cfg.OPACITY),
             "p1_epochs": int(cfg.P1_EPOCHS),
             "p1_lr": float(cfg.P1_LR),
+            "p1_init_scale": float(args.p1_init_scale),
+            "p1_grad_clip": float(args.p1_grad_clip),
+            "trigger_min_asr": float(args.trigger_min_asr),
+            "trigger_retries": int(args.trigger_retries),
             "trigger_clamp": float(args.trigger_clamp),
+            "trigger_output_clamp": True,
             "tv_weight": float(cfg.TV_WEIGHT),
             "n_calib": int(cfg.N_CALIB),
             "n_grad": int(cfg.N_GRAD),
@@ -1447,7 +1478,17 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument("--force", action="store_true",
                      help="Overwrite an existing trigger bundle.")
     gen.add_argument("--p1-epochs", type=int, default=200)
-    gen.add_argument("--p1-lr", type=float, default=0.1)
+    gen.add_argument("--p1-lr", type=float, default=0.02)
+    gen.add_argument("--p1-init-scale", type=float, default=0.1,
+                     help="Trigger init scale (modular_new_pipeline uses 0.1).")
+    gen.add_argument("--p1-grad-clip", type=float, default=1.0,
+                     help="Gradient-norm clip on the trigger; 0 disables "
+                          "(modular_new_pipeline uses 1.0).")
+    gen.add_argument("--trigger-min-asr", type=float, default=5.0,
+                     help="Retry the trigger with a fresh init if standalone "
+                          "ASR is below this value.")
+    gen.add_argument("--trigger-retries", type=int, default=3,
+                     help="Maximum Phase-1 retries with a fresh trigger init.")
     gen.add_argument("--trigger-clamp", type=float, default=3.0,
                      help="Per-element trigger clamp after init and every "
                           "optimizer step (matches modular_new_pipeline "
@@ -1507,6 +1548,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
+    # Match modular_new_pipeline's apply_trigger(clamp_output=True).  This
+    # affects trigger generation, quick evaluation, and all scoring methods.
+    base.CLAMP_TRIGGER_OUTPUT = True
     parser = build_parser()
     args = parser.parse_args(argv)
     args.func(args)
