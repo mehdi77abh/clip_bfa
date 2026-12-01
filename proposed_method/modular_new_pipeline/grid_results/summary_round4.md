@@ -1,12 +1,12 @@
 # Grid Results Summary — Round 4
 
-Source: `runs.csv` · Total runs: **34** — **13** in the model–dataset (validation) section and **21** in ablation.
+Source: `runs.csv` · Total runs: **37** — **13** in the model–dataset (validation) section, **21** in ablation, and **3** in the FaR defence section.
 
 All ASR/accuracy values are percentages (0–100). `Average` rows report the mean of `CACC_final`, `asr_final`, and `flips_total` over the runs in that table (`n` = number of runs).
 
 ## Model–Dataset Pairs
 
-Runs from the `validation`, `baselines`, and `others` sections. The former `others` runs are included here; ablation runs are listed under **Ablation**.
+Runs from the `validation`, `baselines`, and `others` sections, excluding the FaR-defence runs (listed under **FaR Defence**). Ablation runs are under **Ablation**.
 
 ### ViT-L/14 — ImageNet1k
 
@@ -172,6 +172,29 @@ _`variant=full` · default location · seed 42 · size varies_
 | ViT-L/14 | ImageNet1k | 42 | 32 | 80.70 | 74.00 | 98.90 | 5 | 98.28 |
 | **Average (n=6)** | — | — | — | — | 74.27 | 98.43 | 13.83 | — |
 
+## FaR Defence
+
+FaR (Forget-and-Rewire) is applied to the clean CLIP victim **before** the attack; the attack then targets the defended checkpoint. All runs: ImageNet1k, target class 291 (`lion`), trigger 16 px, seed 42.
+
+_Source: `logs/far_grid_20261130_023358.log` (complete 3/3 run). The `far_grid_20261130_023215.log` transcript is a partial earlier run with no final metrics._
+
+| Model | Dataset | Task | Seed | trigger_asr | CACC_final | asr_final | flips_total | ood_asr |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ViT-B/16 | ImageNet1k | zs | 42 | 29.40 | 66.70 | 97.80 | 20 | 96.23 |
+| ViT-L/14 | ImageNet1k | zs | 42 | 59.20 | 74.40 | 99.30 | 11 | 97.40 |
+| ViT-L/14 | ImageNet1k | lp | 42 | 58.20 | 74.60 | 97.70 | 8 | 95.33 |
+| **Average (n=3)** | — | — | — | — | 71.90 | 98.27 | 13.00 | — |
+
+`CACC_base` (clean accuracy of the defended model before the attack): 66.90% for ViT-B/16 and 74.30% for ViT-L/14. All runs stopped with `fine_stalled`.
+
+Final ASR remains 97.7–99.3% while CACC stays within 0.3 pp of its pre-attack value, i.e. the attack remains effective under FaR in these runs.
+
+#### Linear Probe (LP)
+
+| Model | Dataset | Seed | LP-CACC | LP-ASR | LP clean→target |
+| --- | --- | ---: | ---: | ---: | ---: |
+| ViT-L/14 | ImageNet1k | 42 | 76.63 | 81.84 | 0.01 |
+
 ## Metric Notes
 
 - `trigger_asr` — trigger-only ASR before any bit flips (%).
@@ -179,6 +202,7 @@ _`variant=full` · default location · seed 42 · size varies_
 - `asr_final` — ASR after the accepted bit flips (%).
 - `flips_total` — kept bit flips after rollback.
 - `ood_asr` — out-of-distribution ASR (%).
+- `CACC_base` — clean accuracy of the FaR-defended model before the attack (%).
 - `LP-CACC` — linear-probe accuracy on clean features (%).
 - `LP-ASR` — linear-probe ASR on triggered features (%).
 - `LP clean→target` — clean images classified as the target by the probe (%).
