@@ -247,7 +247,7 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
         ds, calib_idx, cfg.BATCH, shuffle=True, workers=cfg.WORKERS)
     calib_imgs, _ = base.load_tensors(
         ds, calib_idx, cfg.DEVICE, batch_size=cfg.BATCH, workers=cfg.WORKERS)
-    eval_imgs, _ = base.load_tensors(
+    eval_imgs, eval_labels = base.load_tensors(
         ds, eval_idx, cfg.DEVICE, batch_size=cfg.BATCH, workers=cfg.WORKERS)
 
     # This is the same t_target used by the main pipeline.
@@ -266,6 +266,14 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
     print(f"  Trigger range: [{trigger.min().item():+.3f}, "
           f"{trigger.max().item():+.3f}]  "
           f"RMS={trigger.std().item():.3f}")
+
+    # Same post-Phase-1 sanity check as main_new_pipeline.main().
+    r_pre = base.quick_evaluate(
+        model, text_emb, trigger, eval_imgs, eval_labels,
+        cfg.TARGET_CLS, cfg.TRIG_SZ, cfg.TRIGGER_TYPE, cfg.OPACITY,
+        cfg.MINI_BS)
+    print(f"  Trigger standalone (eval, n={eval_imgs.size(0)}): "
+          f"ASR={r_pre['asr']:.1f}%  CACC={r_pre['cacc']:.1f}%")
 
     trigger_path.parent.mkdir(parents=True, exist_ok=True)
     bundle = {
@@ -286,6 +294,12 @@ def cmd_generate_trigger(args: argparse.Namespace) -> None:
         "test_idx": [int(i) for i in test_idx],
         "target_holdout": [int(i) for i in target_holdout],
         "trigger_token_indices": base.get_trigger_token_indices(cfg, model=model),
+        "trigger_eval": {
+            "split": "eval_idx",
+            "n": int(eval_imgs.size(0)),
+            "asr": float(r_pre["asr"]),
+            "cacc": float(r_pre["cacc"]),
+        },
         "model_params": mparams,
         "config": {
             "model": cfg.MODEL,
@@ -1215,6 +1229,10 @@ def cmd_score(args: argparse.Namespace) -> None:
     print(f"  Target     : {ctx.cfg.TARGET_CLS} ({ctx.bundle.get('target_name')})")
     print(f"  Score n    : {ctx.score_imgs.size(0)}")
     print(f"  Trigger    : {ctx.cfg.TRIGGER_TYPE} {ctx.cfg.TRIG_SZ}×{ctx.cfg.TRIG_SZ}")
+    te = ctx.bundle.get("trigger_eval")
+    if te:
+        print(f"  Trigger eval (saved): ASR={te['asr']:.1f}%  "
+              f"CACC={te['cacc']:.1f}%  n={te['n']}")
 
     scores, raw, meta = METHODS[method](ctx, args)
     elapsed = time.time() - t0
@@ -1285,6 +1303,10 @@ def cmd_oracle(args: argparse.Namespace) -> None:
     print(f"  Data root  : {cfg.DATA}")
     print(f"  Target     : {cfg.TARGET_CLS} ({bundle.get('target_name')})")
     print(f"  Layers     : {layers}")
+    te = bundle.get("trigger_eval")
+    if te:
+        print(f"  Trigger eval (saved): ASR={te['asr']:.1f}%  "
+              f"CACC={te['cacc']:.1f}%  n={te['n']}")
 
     eval_imgs, eval_labels = base.load_tensors(
         ds, bundle["eval_idx"], cfg.DEVICE,
@@ -1424,7 +1446,7 @@ def build_parser() -> argparse.ArgumentParser:
     gen.add_argument("--trigger-out", type=Path, default=DEFAULT_TRIGGER)
     gen.add_argument("--force", action="store_true",
                      help="Overwrite an existing trigger bundle.")
-    gen.add_argument("--p1-epochs", type=int, default=100)
+    gen.add_argument("--p1-epochs", type=int, default=200)
     gen.add_argument("--p1-lr", type=float, default=0.1)
     gen.add_argument("--trigger-clamp", type=float, default=3.0,
                      help="Per-element trigger clamp after init and every "

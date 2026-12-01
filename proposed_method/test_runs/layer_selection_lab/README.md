@@ -47,6 +47,15 @@ Phase 1 clamps the trigger to **[-3, 3]** after initialisation and after every
 optimizer step, matching `modular_new_pipeline/trigger.py`.  This bounds the
 trigger RMS by 3.  Use `--trigger-clamp 0` to disable it.
 
+After generation, the same standalone sanity check as `main_new_pipeline` is
+run on the 200-image eval split:
+
+```text
+Trigger standalone (eval, n=200): ASR=...%  CACC=...%
+```
+
+The values are stored in the bundle under `trigger_eval`.
+
 Use `--force` to overwrite an existing bundle.
 
 Useful options:
